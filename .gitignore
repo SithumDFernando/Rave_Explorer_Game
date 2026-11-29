@@ -1,0 +1,33 @@
+# Blender backups and autosaves
+*.blend1
+*.blend2
+*.blend@
+*.blend@@
+*.crash.txt
+
+# Operating System clutter
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Dependencies & Build artifacts
+node_modules/
+dist/
+build/
+.npm/
+.yarn/
+*.log

@@ -1,0 +1,82 @@
+# Rave Explorer — Work Summary
+
+## Project Overview
+**Rave Explorer** is a 3D character & browser-game prototype featuring **Rave**, a chibi humanoid mecha robot, built in **Blender 5.0** and rendered in the browser with **Three.js**.
+
+---
+
+## Repository Structure
+
+```text
+Rave_explorer/
+├── index.html                  # Three.js entry point & HUD
+├── style.css                   # HUD, controls legend, and loading overlay styles
+├── main.js                     # Scene, lighting, arena, character controller & collectible loop
+├── .gitignore                  # Ignores Blender backup files (*.blend1) and OS/build clutter
+├── assets/
+│   ├── blender/
+│   │   └── rave_v0.blend       # Master Blender project (mesh, Rave_Rig, actions)
+│   ├── models/
+│   │   └── Rave_Rigged.glb     # Exported glTF 2.0 character with skin + baked animations
+│   ├── raw/
+│   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose mesh before rigging
+│   └── references/             # Concept art and T-pose reference images
+└── docs/
+    └── worksummary.md          # This summary
+```
+
+---
+
+## 1. Character Mesh & Rigging (`assets/blender/rave_v0.blend`)
+- **Mesh Preparation (`Mesh_0`)**:
+  - Grounded so the bottom of the feet sit at `Z = 0.0` and centered on `X = 0.0` (`1.90 m` wide, `1.33 m` tall, facing `-Y`).
+  - Single-material PBR setup (`Material_0` with 2048×2048 base color, ORM, and normal maps).
+- **Armature (`Rave_Rig` — 62 bones total)**:
+  - **54 Deform Bones**:
+    - Core: `Root`, `Pelvis`, `Spine`, `Chest`, `Neck`, `Head`
+    - Ear Flaps: `EarFlap.L`, `EarFlap.R` — constrained with `SingleAxis_Pitch` (`LIMIT_ROTATION` in `LOCAL` space locking `Y` and `Z` to `0°`, rotating only around `X`), with a **30° backwards** rest pose baked into the mesh and skeleton.
+    - Arms & Full Fingers (`.L` / `.R`): `Clavicle`, `UpperArm`, `Forearm`, `Hand`, plus 3 phalanges each for `Thumb`, `Index`, `Middle`, `Ring`, and `Pinky`.
+    - Legs & Feet (`.L` / `.R`): `Thigh`, `Shin`, `Foot`, `Toe`.
+  - **8 Non-Deforming IK/Pole Controls** (`use_deform = False`): `IK_Hand.L/.R`, `Pole_Elbow.L/.R`, `IK_Foot.L/.R`, `Pole_Knee.L/.R` (excluded on glTF export via `export_def_bones=True`).
+- **Skinning**:
+  - Bound with Automatic Weights and cleaned up so `0` vertices remain unweighted.
+
+---
+
+## 2. Animations (`assets/models/Rave_Rigged.glb`)
+Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True`, `export_bake_animation=True`) so each action bakes cleanly without NLA track bleed:
+
+| Action | Frames (24 fps) | Description |
+| :--- | :--- | :--- |
+| **`Idle`** | `1–61` (2.5 s loop) | Natural standing posture with arms at sides, inward-facing palms, relaxed curled fingers, subtle breathing bob, gentle head look, and soft ear-flap motion. |
+| **`Walk`** | `1–25` (1.0 s loop) | Human-like stride with opposite forward/backward arm swing, natural forward elbow flexion, knee flexion, heel-to-toe foot pitch, pelvis bounce, and torso counter-twist. |
+| **`Run`** | `1–17` (0.67 s loop) | Athletic sprint cycle with opposite arm/leg swing, forward elbow flexion (+X), high knee drive, straight forward reach, double-bounce pelvis, and aerodynamic swept-back ear flaps. |
+| **`Jump_Start`** | `1–7` (0.25 s) | Anticipation crouch into explosive upward launch with forward-flung arms and lead knee drive. |
+| **`Jump_Air`** | `1–17` (0.67 s loop) | Hero mid-air tuck with high front knee, forward bent elbows, and fluttering ear flaps. |
+| **`Jump_Land`** | `1–9` (0.33 s) | Landing squash absorption and smooth recovery to `Idle`. |
+| **`Dash`** | `1–13` (0.50 s) | High-speed forward lunge burst with arms tucked along hips and ear flaps pinned back. |
+| **`Wave`** | `1–49` (2.0 s) | Arm-only friendly wave (left arm raises to head height with open fingers waving side-to-side; legs, hips, torso, and right arm remain still). |
+| **`Victory`** | `1–49` (2.0 s) | Celebratory anticipation crouch into joyful hop with dual-arm fist pump, perked ear flaps, second bounce pump, and smooth return to `Idle`. |
+
+---
+
+## 3. Browser Game Prototype (`index.html`, `style.css`, `main.js`)
+- **Rendering & Arena**: Three.js (`v0.170.0` via ES module importmap), soft shadows, ACES Filmic tone mapping, circular workshop floor with grid, perimeter pillars, elevated sci-fi platforms, floating metal pads, a sloped ramp, crate obstacles, and a Central Deposit Beacon.
+- **Collision & Platforming Physics**: AABB horizontal & vertical box collision plus sloped ramp interpolation (`getSupportHeight` and `resolveHorizontalCollisions`), allowing Rave to run up ramps, jump onto multi-tier platforms, and bonk ceilings.
+- **Character Controller & Locomotion State Machine**:
+  - `W A S D` / Arrow keys for camera-relative movement with smooth quaternion slerp rotation.
+  - `Shift` to run (switches dynamically between `Walk` and `Run` at `4.6 m/s`).
+  - `Space` to jump (`Jump_Start` → `Jump_Air` → `Jump_Land` with `6.8 m/s` launch velocity, `-18.0 m/s²` gravity, and air steering).
+  - `Q` to dash (`8.5 m/s` directional burst for 0.36 s with 0.75 s cooldown).
+  - `E` (or **Wave** button) to trigger `Wave` emote when grounded.
+  - Mouse drag / scroll via `OrbitControls` following Rave smoothly.
+- **Gameplay Loop, VFX & Audio**:
+  - 5 Energy Cores placed across elevated platforms, floating pads, and tower decks.
+  - Collecting cores triggers golden particle bursts and synthesized Web Audio API pickup chimes.
+  - Returning carried cores to the Central Deposit Beacon triggers cyan/gold particle bursts, deposit chimes, and upon depositing all 5 cores, triggers the `Victory` animation, victory fanfare, and HUD banner (with **Reset Cores** to replay).
+
+---
+
+## 4. Planned Next Steps
+1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
+2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.
