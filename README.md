@@ -52,12 +52,17 @@ Right-click `index.html` and select **"Open with Live Server"**.
 ```text
 Rave_explorer/
 ├── index.html                  # HTML entry point, HUD markup, importmap
-├── style.css                   # Cyberpunk HUD styling, overlay, buttons
-├── main.js                     # Three.js scene, lighting, player controller & game loop
-├── Rave_Rigged.glb             # Root hardlink fallback pointing to assets/models/Rave_Rigged.glb
 ├── README.md                   # Human-facing project overview and quick start guide
 ├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules for Blender backups and OS cache
+├── src/
+│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons
+│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
+│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
+│   ├── arena.js                # Floor, grid, pillars, beacon, platforms, ramps, cores, physics crates
+│   ├── effects.js              # Particle burst system and shockwave rings
+│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
+│   └── game.js                 # HUD, game state, input, main animate() loop (entry point)
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender 5.0 source file (mesh, 62-bone armature, actions)
@@ -67,6 +72,7 @@ Rave_explorer/
 │   │   └── Rave_T_Pose.glb     # Raw T-pose model before rigging
 │   └── references/             # Concept art, reference sheets, and design iterations
 └── docs/
+    ├── improvements.md         # Planned game feel & combat enhancement roadmap
     └── worksummary.md          # Comprehensive rig specs, bone hierarchy & export notes
 ```
 

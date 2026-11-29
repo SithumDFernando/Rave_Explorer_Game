@@ -63,5 +63,20 @@ export function playChime(kind) {
   } else if (kind === 'shield') {
     playTone(440, 0.0, 0.14, 'sine', 0.08);
     playTone(660, 0.03, 0.18, 'triangle', 0.06);
+  } else if (kind === 'dodge') {
+    playTone(340, 0.0, 0.12, 'triangle', 0.09);
+    playTone(210, 0.05, 0.16, 'sine', 0.10);
+  } else if (kind === 'mantle') {
+    playTone(330, 0.0, 0.10, 'triangle', 0.09);
+    playTone(494, 0.06, 0.14, 'sine', 0.10);
+  } else if (kind === 'pickupObj') {
+    playTone(440, 0.0, 0.09, 'triangle', 0.09);
+    playTone(620, 0.05, 0.12, 'sine', 0.10);
+  } else if (kind === 'throwLight') {
+    playTone(380, 0.0, 0.08, 'triangle', 0.09);
+    playTone(540, 0.03, 0.11, 'sine', 0.08);
+  } else if (kind === 'throwHeavy') {
+    playTone(150, 0.0, 0.16, 'sawtooth', 0.10);
+    playTone(240, 0.04, 0.18, 'triangle', 0.11);
   }
 }

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
 
-export const ARENA_RADIUS = 11.2;
+export const ARENA_RADIUS = 12.6;
+export const cylinderColliders = [];
 
 // --- Floor & Grid ---
 const floorGeo = new THREE.CircleGeometry(18, 64);
@@ -26,12 +27,18 @@ const pillarMat = new THREE.MeshStandardMaterial({ color: 0x2b3445, roughness: 0
 for (let i = 0; i < 10; i++) {
   const angle = (i / 10) * Math.PI * 2;
   const r = 12.0;
+  const px = Math.cos(angle) * r;
+  const pz = Math.sin(angle) * r;
   const pillar = new THREE.Mesh(pillarGeo, pillarMat);
-  pillar.position.set(Math.cos(angle) * r, 1.2, Math.sin(angle) * r);
+  pillar.position.set(px, 1.2, pz);
   pillar.castShadow = true;
   pillar.receiveShadow = true;
   scene.add(pillar);
+  cylinderColliders.push({ x: px, z: pz, radius: 0.45, minY: 0, maxY: 2.4 });
 }
+
+// Central Beacon core column collider
+cylinderColliders.push({ x: 0, z: 0, radius: 0.45, minY: 0, maxY: 1.35 });
 
 // --- Central Deposit Beacon ---
 export const beaconGroup = new THREE.Group();
@@ -181,7 +188,7 @@ addPlatformBox(3.2, 1.65, 5.2, 2.2, 0.26, 2.2, { isFloating: true, trimMat: trim
 // Ground obstacle barrier
 addPlatformBox(0.0, 0.35, 6.2, 2.8, 0.7, 0.6, { isCrate: true, trimMat: trimAmberMat });
 
-// --- Movable Physics Crates (Combat Targets) ---
+// --- Movable Physics Crates (Combat & Heavy Carry Targets) ---
 export const physicsCrates = [];
 export const CRATE_INITIAL_POSITIONS = [
   [-2.0, 0.36, 3.6],
@@ -198,7 +205,9 @@ const physCrateTrimMat = new THREE.MeshStandardMaterial({
 });
 
 export function initPhysicsCrates() {
-  for (const c of physicsCrates) scene.remove(c);
+  for (const c of physicsCrates) {
+    if (c.parent) c.parent.remove(c);
+  }
   physicsCrates.length = 0;
   for (const [x, y, z] of CRATE_INITIAL_POSITIONS) {
     const grp = new THREE.Group();
@@ -212,8 +221,50 @@ export function initPhysicsCrates() {
     grp.userData.vel = new THREE.Vector3();
     grp.userData.angVel = 0;
     grp.userData.radius = 0.48;
+    grp.userData.isHeavy = true;
+    grp.userData.isHeld = false;
+    grp.userData.halfHeight = 0.36;
     scene.add(grp);
     physicsCrates.push(grp);
+  }
+}
+
+// --- Light Throwable Mini-Cubes (One-Handed Carry & Toss) ---
+export const throwableCubes = [];
+export const CUBE_INITIAL_POSITIONS = [
+  [1.4, 0.14, 1.6],
+  [-1.5, 0.14, 1.4],
+  [-3.7, 0.14, 5.8],
+];
+const miniCubeGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+const miniCubeMat = new THREE.MeshStandardMaterial({
+  color: 0xf59e0b,
+  emissive: 0xd97706,
+  emissiveIntensity: 0.75,
+  roughness: 0.3,
+  metalness: 0.5,
+});
+
+export function initThrowableCubes() {
+  for (const c of throwableCubes) {
+    if (c.parent) c.parent.remove(c);
+  }
+  throwableCubes.length = 0;
+  for (const [x, y, z] of CUBE_INITIAL_POSITIONS) {
+    const grp = new THREE.Group();
+    grp.position.set(x, y, z);
+    const mesh = new THREE.Mesh(miniCubeGeo, miniCubeMat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    grp.add(mesh);
+    grp.userData.vel = new THREE.Vector3();
+    grp.userData.angVel = 0;
+    grp.userData.radius = 0.20;
+    grp.userData.isHeavy = false;
+    grp.userData.isHeld = false;
+    grp.userData.halfHeight = 0.14;
+    scene.add(grp);
+    throwableCubes.push(grp);
   }
 }
 

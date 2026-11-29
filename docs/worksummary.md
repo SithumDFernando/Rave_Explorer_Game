@@ -9,10 +9,18 @@
 
 ```text
 Rave_explorer/
-├── index.html                  # Three.js entry point & HUD
-├── style.css                   # HUD, controls legend, and loading overlay styles
-├── main.js                     # Scene, lighting, arena, character controller & collectible loop
-├── .gitignore                  # Ignores Blender backup files (*.blend1) and OS/build clutter
+├── index.html                  # HTML entry point, HUD markup, importmap
+├── README.md                   # Human-facing project overview and quick start guide
+├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
+├── .gitignore                  # Git ignore rules for Blender backups and OS cache
+├── src/
+│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons
+│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
+│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
+│   ├── arena.js                # Floor, grid, pillars, beacon, platforms, ramps, cores, physics crates
+│   ├── effects.js              # Particle burst system and shockwave rings
+│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
+│   └── game.js                 # HUD, game state, input, main animate() loop (entry point)
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender project (mesh, Rave_Rig, actions)
@@ -22,7 +30,8 @@ Rave_explorer/
 │   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose mesh before rigging
 │   └── references/             # Concept art and T-pose reference images
 └── docs/
-    └── worksummary.md          # This summary
+    ├── improvements.md         # Planned game feel & combat enhancement roadmap
+    └── worksummary.md          # Comprehensive rig specs, bone hierarchy & export notes
 ```
 
 ---
@@ -82,6 +91,12 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
     - `Shift+F` / `V`: 360° `Spin_Kick` with radial shockwave and knockback against physics crates.
     - `C` / `F` (while mid-air): `Ground_Slam_Dive` → `Ground_Slam_Impact` with camera shake, radial shockwave ring, and physics crate impulse.
     - Hold `B` / `Right-Click`: `Guard` stance with pulsing translucent cyan hexagonal energy shield.
+  - **Phase 3B Advanced Mobility & Acrobatics**:
+    - `Alt` / `X`: `Dodge_Roll` (`7.2 m/s` forward 360° somersault burst over `0.45 s` with `0.85 s` cooldown and dust burst).
+    - `Space` (moving at chest-high ledge): `Mantle` / ledge vault smoothly lifting Rave onto elevated platforms/crates.
+  - **Phase 3D Dynamic Object Manipulation & Throwing**:
+    - `G` (near object): Grab light mini-cubes into `handRSocket` (`Hand.R`, full speed) or heavy physics crates into `chestSocket` (dual-arm carry pose, `0.72x` speed).
+    - `G` / `Left-Click` (while holding): Throw with camera-aimed 3D gravity arc, real-time dashed trajectory preview line, platform/floor bounce physics, and synthesized throw SFX.
   - Mouse drag / scroll via `OrbitControls` following Rave smoothly.
 - **Gameplay Loop, VFX & Audio**:
   - 5 Energy Cores placed across elevated platforms, floating pads, and tower decks.

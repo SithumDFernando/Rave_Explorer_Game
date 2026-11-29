@@ -31,7 +31,6 @@ Agents must respect the following directory organization:
 ```text
 Rave_explorer/
 ├── index.html                  # HTML entry point, HUD markup, importmap
-├── Rave_Rigged.glb             # Root hardlink fallback pointing to assets/models/Rave_Rigged.glb
 ├── README.md                   # Human-facing project overview and quickstart
 ├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules (*.blend1, node_modules/, etc.)
@@ -52,6 +51,7 @@ Rave_explorer/
 │   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose model before rigging
 │   └── references/             # Concept art, reference sheets, and design iterations
 └── docs/
+    ├── improvements.md         # Planned game feel & combat enhancement roadmap
     └── worksummary.md          # Technical changelog, bone hierarchy & export history
 ```
 
@@ -59,7 +59,7 @@ Rave_explorer/
 > **Path Conventions Rule**:
 >
 > 1. **Documentation Paths**: In all documentation and markdown files, always use relative paths from the repository root (e.g. `docs/worksummary.md`, `assets/models/Rave_Rigged.glb`). Never use machine-specific absolute filesystem paths (`C:\...`, `/Users/...`) or `file:///` URLs.
-> 2. **Asset Path Rule**: In client scripts, always reference 3D models via `./assets/models/Rave_Rigged.glb`. A filesystem link exists at the root `Rave_Rigged.glb` as a backwards-compatibility fallback for cached browsers.
+> 2. **Asset Path Rule**: In client scripts, always reference 3D models via `./assets/models/Rave_Rigged.glb`.
 
 ---
 

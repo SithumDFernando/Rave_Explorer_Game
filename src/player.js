@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene } from './scene.js';
 import { ensureAudio, playChime } from './audio.js';
-import { boxColliders, rampColliders, physicsCrates } from './arena.js';
+import { boxColliders, rampColliders, cylinderColliders, physicsCrates, throwableCubes } from './arena.js';
 import { spawnBurst, spawnShockwave } from './effects.js';
 
 // --- DOM refs ---
@@ -19,9 +19,15 @@ export const MAX_JUMPS           = 2;
 export const DASH_SPEED          = 8.5;
 export const DASH_DURATION       = 0.36;
 export const DASH_COOLDOWN       = 0.75;
+export const DODGE_SPEED         = 7.2;
+export const DODGE_DURATION      = 0.45;
+export const DODGE_COOLDOWN      = 0.85;
+export const MANTLE_DURATION     = 0.28;
 export const SLAM_DIVE_SPEED     = -20.0;
 export const PLAYER_RADIUS       = 0.36;
 export const PLAYER_HEIGHT       = 1.33;
+export const THROW_LIGHT_SPEED   = 11.5;
+export const THROW_HEAVY_SPEED   = 8.2;
 
 // One-shot clips (LoopOnce + clampWhenFinished)
 const ONE_SHOT_CLIPS = ['Wave', 'Victory', 'Jump_Start', 'Jump_Land', 'Dash', 'Frontflip', 'Spin_Kick', 'Ground_Slam_Impact'];
@@ -60,10 +66,18 @@ let activeAction = null;
 let activeUpperAction = null;
 export let activeName = 'Idle';
 export let energyShield = null;
+export const bones = {};
+export let handRSocket = null;
+export let chestSocket = null;
+export let heldObject = null;
+let trajectoryLine = null;
+let visualRoot = null;
 
 const upperBoneNodes = [];
 const locoQuats = [];
 const tmpUpperQuat = new THREE.Quaternion();
+const tmpProcQuat = new THREE.Quaternion();
+const tmpEuler = new THREE.Euler();
 export let upperBlend = 0;
 
 export let isWaving        = false;
@@ -71,6 +85,14 @@ export let isCelebrating   = false;
 export let isGrounded      = true;
 export let isLanding       = false;
 export let isDashing       = false;
+export let isDodging       = false;
+export let dodgeTimer      = 0;
+export let dodgeCooldown   = 0;
+export const dodgeDir      = new THREE.Vector3(0, 0, 1);
+export let isMantling      = false;
+export let mantleTimer     = 0;
+export const mantleStart   = new THREE.Vector3();
+export const mantleEnd     = new THREE.Vector3();
 export let isPunching      = false;
 export let isSpinKicking   = false;
 export let isGroundSlamming = false;
@@ -111,6 +133,19 @@ export function setVelocityY(v)        { velocityY = v; }
 export function setDashTimer(v)        { dashTimer = v; }
 export function setDashCooldown(v)     { dashCooldown = v; }
 export function setUpperBlend(v)       { upperBlend = v; }
+export function setIsDodging(v)        { isDodging = v; }
+export function setDodgeTimer(v)       { dodgeTimer = v; }
+export function setDodgeCooldown(v)    { dodgeCooldown = v; }
+export function setIsMantling(v)       { isMantling = v; }
+export function setMantleTimer(v)      { mantleTimer = v; }
+export function clearHeldObject() {
+  if (heldObject) {
+    heldObject.userData.isHeld = false;
+    if (heldObject.parent) heldObject.parent.remove(heldObject);
+    heldObject = null;
+  }
+  if (trajectoryLine) trajectoryLine.visible = false;
+}
 
 // --- Animation helpers ---
 export function fadeTo(name, duration = 0.2, timeScale = 1.0) {
@@ -198,12 +233,76 @@ export function triggerVictory() {
   spawnBurst(new THREE.Vector3(rave.position.x, rave.position.y + 1.0, rave.position.z), 0x22d3ee, 24, 4.4);
 }
 
-export function triggerJump() {
-  if (!rave || isDashing || isSpinKicking || isGroundSlamming || isSlamImpacting) return;
+export function tryMantle() {
+  if (!rave || isDashing || isDodging || isMantling || isSpinKicking || isGroundSlamming || isSlamImpacting) return false;
+  if (moveVec.lengthSq() < 0.01) return false;
+  const pos = rave.position;
+  const probeX = pos.x + moveVec.x * (PLAYER_RADIUS + 0.35);
+  const probeZ = pos.z + moveVec.z * (PLAYER_RADIUS + 0.35);
+
+  for (const box of boxColliders) {
+    if (
+      probeX >= box.minX - 0.12 &&
+      probeX <= box.maxX + 0.12 &&
+      probeZ >= box.minZ - 0.12 &&
+      probeZ <= box.maxZ + 0.12
+    ) {
+      const ledgeH = box.maxY - pos.y;
+      if (ledgeH > 0.38 && ledgeH <= 1.18) {
+        isMantling = true;
+        mantleTimer = 0;
+        isGrounded = false;
+        velocityY = 0;
+        mantleStart.copy(pos);
+        mantleEnd.set(pos.x + moveVec.x * 0.62, box.maxY, pos.z + moveVec.z * 0.62);
+        const angle = Math.atan2(moveVec.x, moveVec.z);
+        rave.quaternion.setFromAxisAngle(upVec, angle);
+        fadeTo('Jump_Start', 0.06, 1.4);
+        playChime('mantle');
+        spawnBurst(pos.clone().add(new THREE.Vector3(0, 0.4, 0)), 0x38bdf8, 12, 2.8);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function triggerDodgeRoll() {
+  if (!rave || !isGrounded || isDashing || isDodging || dodgeCooldown > 0 || isMantling || isSpinKicking || isGroundSlamming || isSlamImpacting || heldObject) return;
   ensureAudio();
   isWaving = false;
   isCelebrating = false;
   isLanding = false;
+  isPunching = false;
+  comboStep = 0;
+  comboBuffered = false;
+  stopUpperAction();
+  setGuard(false);
+
+  isDodging = true;
+  dodgeTimer = DODGE_DURATION;
+  dodgeCooldown = DODGE_COOLDOWN;
+
+  if (moveVec.lengthSq() > 0.001) {
+    dodgeDir.copy(moveVec).normalize();
+  } else {
+    dodgeDir.set(0, 0, 1).applyQuaternion(rave.quaternion).normalize();
+  }
+  const angle = Math.atan2(dodgeDir.x, dodgeDir.z);
+  rave.quaternion.setFromAxisAngle(upVec, angle);
+  fadeTo('Jump_Air', 0.06, 1.2);
+  playChime('dodge');
+  spawnBurst(rave.position.clone().add(new THREE.Vector3(0, 0.15, 0)), 0x94a3b8, 14, 3.0);
+}
+
+export function triggerJump() {
+  if (!rave || isDashing || isDodging || isMantling || isSpinKicking || isGroundSlamming || isSlamImpacting) return;
+  ensureAudio();
+  isWaving = false;
+  isCelebrating = false;
+  isLanding = false;
+
+  if (tryMantle()) return;
 
   if (isGrounded) {
     isGrounded = false;
@@ -218,7 +317,7 @@ export function triggerJump() {
 }
 
 export function triggerDash() {
-  if (!rave || isDashing || dashCooldown > 0 || !actions['Dash']) return;
+  if (!rave || isDashing || isDodging || isMantling || dashCooldown > 0 || !actions['Dash']) return;
   ensureAudio();
   isWaving = false;
   isCelebrating = false;
@@ -238,7 +337,7 @@ export function triggerDash() {
 }
 
 export function triggerPunch() {
-  if (!rave || isDashing || isSpinKicking || isGroundSlamming || isSlamImpacting) return;
+  if (!rave || isDashing || isDodging || isMantling || isSpinKicking || isGroundSlamming || isSlamImpacting || heldObject) return;
   if (!isGrounded) {
     triggerGroundSlam();
     return;
@@ -352,6 +451,7 @@ export function getSupportHeight(x, z, currentY) {
 
   // Dynamic Physics Crates (0.72 x 0.72 x 0.72)
   for (const crate of physicsCrates) {
+    if (crate.userData.isHeld) continue;
     const half = 0.36;
     const topY = crate.position.y + half;
     if (
@@ -384,22 +484,49 @@ export function getSupportHeight(x, z, currentY) {
 }
 
 export function resolveHorizontalCollisions(pos) {
-  // Central Beacon core column
-  if (pos.y < 1.35) {
-    const distCenter = Math.hypot(pos.x, pos.z);
-    const minBeaconRadius = 0.45 + PLAYER_RADIUS;
-    if (distCenter < minBeaconRadius) {
-      if (distCenter > 1e-5) {
-        pos.x *= minBeaconRadius / distCenter;
-        pos.z *= minBeaconRadius / distCenter;
+  const playerH = PLAYER_HEIGHT;
+
+  // Cylinder colliders (10 perimeter pillars + Central Beacon core column)
+  for (const cyl of cylinderColliders) {
+    if (pos.y >= cyl.maxY - 0.1 || pos.y + playerH <= cyl.minY + 0.05) continue;
+    const dx = pos.x - cyl.x;
+    const dz = pos.z - cyl.z;
+    const dist = Math.hypot(dx, dz);
+    const minDist = cyl.radius + PLAYER_RADIUS;
+    if (dist < minDist) {
+      if (dist > 1e-5) {
+        pos.x = cyl.x + (dx / dist) * minDist;
+        pos.z = cyl.z + (dz / dist) * minDist;
       } else {
-        pos.z = minBeaconRadius;
+        pos.z = cyl.z + minDist;
       }
     }
   }
 
+  // Light throwable mini-cubes (physical nudge + separation)
+  for (const cube of throwableCubes) {
+    if (cube.userData.isHeld) continue;
+    const halfH = cube.userData.halfHeight || 0.14;
+    if (pos.y >= cube.position.y + halfH || pos.y + playerH <= cube.position.y - halfH) continue;
+    const dx = pos.x - cube.position.x;
+    const dz = pos.z - cube.position.z;
+    const dist = Math.hypot(dx, dz);
+    const minDist = PLAYER_RADIUS + (cube.userData.radius || 0.20);
+    if (dist < minDist && dist > 1e-5) {
+      const nx = dx / dist;
+      const nz = dz / dist;
+      const push = minDist - dist;
+      cube.position.x -= nx * push * 0.7;
+      cube.position.z -= nz * push * 0.7;
+      pos.x += nx * push * 0.3;
+      pos.z += nz * push * 0.3;
+      cube.userData.vel.x -= nx * 2.2;
+      cube.userData.vel.z -= nz * 2.2;
+    }
+  }
   const allBoxes = [...boxColliders];
   for (const crate of physicsCrates) {
+    if (crate.userData.isHeld) continue;
     const half = 0.36;
     allBoxes.push({
       minX: crate.position.x - half,
@@ -418,7 +545,7 @@ export function resolveHorizontalCollisions(pos) {
     const clampedZ = THREE.MathUtils.clamp(pos.z, zMin, zMax);
     const t = THREE.MathUtils.clamp((clampedZ - ramp.zStart) / (ramp.zEnd - ramp.zStart), 0, 1);
     const ry = THREE.MathUtils.lerp(ramp.yStart, ramp.yEnd, t);
-    if (pos.y < ry - 0.18 && pos.y + PLAYER_HEIGHT > 0.02) {
+    if (pos.y < ry - 0.18 && pos.y + playerH > 0.02) {
       allBoxes.push({
         minX: ramp.minX,
         maxX: ramp.maxX,
@@ -431,7 +558,7 @@ export function resolveHorizontalCollisions(pos) {
   }
 
   for (const box of allBoxes) {
-    if (pos.y >= box.maxY - 0.16 || pos.y + PLAYER_HEIGHT <= box.minY + 0.05) {
+    if (pos.y >= box.maxY - 0.16 || pos.y + playerH <= box.minY + 0.05) {
       continue;
     }
     const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
@@ -456,6 +583,92 @@ export function resolveHorizontalCollisions(pos) {
         else if (minPen === penR) pos.x = box.maxX + PLAYER_RADIUS;
         else if (minPen === penF) pos.z = box.minZ - PLAYER_RADIUS;
         else pos.z = box.maxZ + PLAYER_RADIUS;
+      }
+    }
+  }
+}
+
+// --- Dynamic Object Collisions (Crates & Mini-Cubes vs World & Each Other) ---
+export function resolveDynamicObjectCollisions(obj) {
+  if (obj.userData.isHeld) return;
+  const r = obj.userData.radius || 0.36;
+  const halfH = obj.userData.halfHeight || 0.36;
+  const pos = obj.position;
+  const vel = obj.userData.vel;
+
+  // vs Cylinder colliders (pillars + central beacon)
+  for (const cyl of cylinderColliders) {
+    if (pos.y - halfH >= cyl.maxY - 0.05 || pos.y + halfH <= cyl.minY + 0.02) continue;
+    const dx = pos.x - cyl.x;
+    const dz = pos.z - cyl.z;
+    const dist = Math.hypot(dx, dz);
+    const minDist = cyl.radius + r;
+    if (dist < minDist && dist > 1e-5) {
+      const nx = dx / dist;
+      const nz = dz / dist;
+      pos.x = cyl.x + nx * minDist;
+      pos.z = cyl.z + nz * minDist;
+      const vn = vel.x * nx + vel.z * nz;
+      if (vn < 0) {
+        vel.x -= 1.45 * vn * nx;
+        vel.z -= 1.45 * vn * nz;
+      }
+    }
+  }
+
+  // vs Static AABB boxColliders (platforms, walls, crouch archway, static crates)
+  for (const box of boxColliders) {
+    if (pos.y - halfH >= box.maxY - 0.08 || pos.y + halfH <= box.minY + 0.02) continue;
+    const cx = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
+    const cz = THREE.MathUtils.clamp(pos.z, box.minZ, box.maxZ);
+    const dx = pos.x - cx;
+    const dz = pos.z - cz;
+    const distSq = dx * dx + dz * dz;
+    if (distSq < r * r) {
+      if (distSq > 1e-6) {
+        const dist = Math.sqrt(distSq);
+        const nx = dx / dist;
+        const nz = dz / dist;
+        pos.x += nx * (r - dist);
+        pos.z += nz * (r - dist);
+        const vn = vel.x * nx + vel.z * nz;
+        if (vn < 0) {
+          vel.x -= 1.4 * vn * nx;
+          vel.z -= 1.4 * vn * nz;
+        }
+      } else {
+        pos.z = box.maxZ + r;
+      }
+    }
+  }
+
+  // vs Other dynamic objects (crates & mini-cubes)
+  for (const other of [...physicsCrates, ...throwableCubes]) {
+    if (other === obj || other.userData.isHeld) continue;
+    const oh = other.userData.halfHeight || 0.36;
+    if (Math.abs(pos.y - other.position.y) >= halfH + oh) continue;
+    const dx = pos.x - other.position.x;
+    const dz = pos.z - other.position.z;
+    const dist = Math.hypot(dx, dz);
+    const minDist = r + (other.userData.radius || 0.36);
+    if (dist < minDist && dist > 1e-5) {
+      const nx = dx / dist;
+      const nz = dz / dist;
+      const overlap = minDist - dist;
+      pos.x += nx * overlap * 0.5;
+      pos.z += nz * overlap * 0.5;
+      other.position.x -= nx * overlap * 0.5;
+      other.position.z -= nz * overlap * 0.5;
+
+      const rvx = vel.x - other.userData.vel.x;
+      const rvz = vel.z - other.userData.vel.z;
+      const vn = rvx * nx + rvz * nz;
+      if (vn < 0) {
+        const j = -0.75 * vn;
+        vel.x += j * nx;
+        vel.z += j * nz;
+        other.userData.vel.x -= j * nx;
+        other.userData.vel.z -= j * nz;
       }
     }
   }
@@ -490,25 +703,224 @@ export function updateMixer(dt) {
   if (mixer) mixer.update(dt);
 }
 
+// --- Phase 3D: Object Manipulation & Throwing ---
+export function computeThrowVelocity(camera, isHeavy) {
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  dir.y = THREE.MathUtils.clamp(dir.y + 0.34, 0.16, 0.80);
+  dir.normalize();
+  const speed = isHeavy ? THROW_HEAVY_SPEED : THROW_LIGHT_SPEED;
+  const vel = dir.multiplyScalar(speed);
+  vel.addScaledVector(moveVec, 1.8);
+  return vel;
+}
+
+export function triggerInteractOrThrow(camera) {
+  if (!rave || isDashing || isDodging || isMantling || isSpinKicking || isGroundSlamming || isSlamImpacting) return;
+  ensureAudio();
+
+  if (heldObject) {
+    const worldPos = new THREE.Vector3();
+    heldObject.getWorldPosition(worldPos);
+    if (heldObject.parent) heldObject.parent.remove(heldObject);
+    scene.add(heldObject);
+    heldObject.position.copy(worldPos);
+    heldObject.rotation.set(0, rave.rotation.y, 0);
+    heldObject.userData.isHeld = false;
+    heldObject.userData.vel.copy(computeThrowVelocity(camera, heldObject.userData.isHeavy));
+    heldObject.userData.angVel = (Math.random() - 0.5) * 6.0;
+    playChime(heldObject.userData.isHeavy ? 'throwHeavy' : 'throwLight');
+    spawnBurst(worldPos, heldObject.userData.isHeavy ? 0x22d3ee : 0xfbbf24, 12, 3.2);
+    heldObject = null;
+    if (trajectoryLine) trajectoryLine.visible = false;
+    return;
+  }
+
+  // Find nearest pickable object (prefer light mini-cubes, then heavy physics crates)
+  let best = null;
+  let bestDist = Infinity;
+  const raveCenter = rave.position;
+
+  for (const cube of throwableCubes) {
+    if (cube.userData.isHeld) continue;
+    const d = Math.hypot(cube.position.x - raveCenter.x, cube.position.z - raveCenter.z);
+    if (d < 1.5 && Math.abs(cube.position.y - raveCenter.y) < 1.4 && d < bestDist) {
+      best = cube;
+      bestDist = d;
+    }
+  }
+  if (!best) {
+    for (const crate of physicsCrates) {
+      if (crate.userData.isHeld) continue;
+      const d = Math.hypot(crate.position.x - raveCenter.x, crate.position.z - raveCenter.z);
+      if (d < 1.65 && Math.abs(crate.position.y - raveCenter.y) < 1.5 && d < bestDist) {
+        best = crate;
+        bestDist = d;
+      }
+    }
+  }
+
+  if (!best) return;
+
+  isWaving = false;
+  isCelebrating = false;
+  isPunching = false;
+  comboStep = 0;
+  comboBuffered = false;
+  setGuard(false);
+
+  best.userData.isHeld = true;
+  best.userData.vel.set(0, 0, 0);
+  best.userData.angVel = 0;
+  if (best.parent) best.parent.remove(best);
+
+  const socket = best.userData.isHeavy ? chestSocket : handRSocket;
+  if (socket) {
+    socket.add(best);
+    best.position.set(0, 0, 0);
+    best.rotation.set(0, 0, 0);
+  } else {
+    rave.add(best);
+    best.position.set(0, 0.72, 0.48);
+  }
+  heldObject = best;
+  playChime('pickupObj');
+}
+
+export function updateTrajectoryArc(camera) {
+  if (!trajectoryLine) return;
+  if (!heldObject || !rave) {
+    trajectoryLine.visible = false;
+    return;
+  }
+  const p0 = new THREE.Vector3();
+  heldObject.getWorldPosition(p0);
+  const v0 = computeThrowVelocity(camera, heldObject.userData.isHeavy);
+  const posAttr = trajectoryLine.geometry.getAttribute('position');
+  const count = posAttr.count;
+  let stopped = false;
+  for (let i = 0; i < count; i++) {
+    const t = (i / (count - 1)) * 1.15;
+    let x = p0.x + v0.x * t;
+    let y = p0.y + v0.y * t + 0.5 * GRAVITY * t * t;
+    let z = p0.z + v0.z * t;
+    if (y < 0.05 || stopped) {
+      if (!stopped && i > 0) {
+        const prevY = posAttr.getY(i - 1);
+        const frac = prevY / Math.max(0.001, prevY - y);
+        x = THREE.MathUtils.lerp(posAttr.getX(i - 1), x, frac);
+        z = THREE.MathUtils.lerp(posAttr.getZ(i - 1), z, frac);
+        y = 0.05;
+        stopped = true;
+      } else if (stopped) {
+        x = posAttr.getX(i - 1);
+        y = posAttr.getY(i - 1);
+        z = posAttr.getZ(i - 1);
+      }
+    }
+    posAttr.setXYZ(i, x, y, z);
+  }
+  posAttr.needsUpdate = true;
+  trajectoryLine.computeLineDistances();
+  trajectoryLine.visible = true;
+}
+
+// --- Phase 3B & 3D Procedural Pose Layer ---
+export function updateProceduralPose(dt) {
+  if (!rave || !visualRoot) return;
+
+  if (isDodging) {
+    const p = THREE.MathUtils.clamp(1 - dodgeTimer / DODGE_DURATION, 0, 1);
+    const angle = p * Math.PI * 2;
+    visualRoot.position.set(0, 0.55 - 0.55 * Math.cos(angle), -0.55 * Math.sin(angle));
+    visualRoot.rotation.set(angle, 0, 0);
+  } else {
+    visualRoot.position.set(0, 0, 0);
+    visualRoot.rotation.set(0, 0, 0);
+  }
+
+  // Two-handed heavy carry arm pose
+  if (heldObject && heldObject.userData.isHeavy && !isPunching && !isGuarding) {
+    if (bones['UpperArmL']) {
+      tmpEuler.set(-0.85, 0, -0.35);
+      tmpProcQuat.setFromEuler(tmpEuler);
+      bones['UpperArmL'].quaternion.slerp(tmpProcQuat, 0.85);
+    }
+    if (bones['UpperArmR']) {
+      tmpEuler.set(-0.85, 0, 0.35);
+      tmpProcQuat.setFromEuler(tmpEuler);
+      bones['UpperArmR'].quaternion.slerp(tmpProcQuat, 0.85);
+    }
+    if (bones['ForearmL']) {
+      tmpEuler.set(-0.65, 0, 0.25);
+      tmpProcQuat.setFromEuler(tmpEuler);
+      bones['ForearmL'].quaternion.slerp(tmpProcQuat, 0.85);
+    }
+    if (bones['ForearmR']) {
+      tmpEuler.set(-0.65, 0, -0.25);
+      tmpProcQuat.setFromEuler(tmpEuler);
+      bones['ForearmR'].quaternion.slerp(tmpProcQuat, 0.85);
+    }
+  }
+}
+
 // --- GLTF Loader ---
 export function loadRave(onLoaded) {
   const loader = new GLTFLoader();
   loader.load(
     './assets/models/Rave_Rigged.glb?v=9',
     (gltf) => {
-      rave = gltf.scene;
+      visualRoot = gltf.scene;
+      rave = new THREE.Group();
+      rave.add(visualRoot);
+
       upperBoneNodes.length = 0;
       locoQuats.length = 0;
-      rave.traverse((child) => {
+      for (const k of Object.keys(bones)) delete bones[k];
+
+      visualRoot.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
         }
-        if (child.isBone && UPPER_BODY_BONES.has(child.name.replace(/\./g, ''))) {
-          upperBoneNodes.push(child);
-          locoQuats.push(new THREE.Quaternion());
+        if (child.isBone) {
+          const cleanName = child.name.replace(/\./g, '');
+          bones[cleanName] = child;
+          if (UPPER_BODY_BONES.has(cleanName)) {
+            upperBoneNodes.push(child);
+            locoQuats.push(new THREE.Quaternion());
+          }
         }
       });
+
+      // Phase 3D: Bone sockets for 1-handed (HandR) & 2-handed (Chest) carry
+      handRSocket = new THREE.Group();
+      handRSocket.position.set(0, 0.10, 0.05);
+      if (bones['HandR']) {
+        bones['HandR'].add(handRSocket);
+      } else {
+        visualRoot.add(handRSocket);
+      }
+
+      chestSocket = new THREE.Group();
+      chestSocket.position.set(0, 0.72, 0.56);
+      rave.add(chestSocket);
+
+      // Phase 3D: Throw trajectory preview line
+      const arcGeo = new THREE.BufferGeometry();
+      arcGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3));
+      const arcMat = new THREE.LineDashedMaterial({
+        color: 0x38bdf8,
+        dashSize: 0.16,
+        gapSize: 0.10,
+        transparent: true,
+        opacity: 0.85,
+      });
+      trajectoryLine = new THREE.Line(arcGeo, arcMat);
+      trajectoryLine.visible = false;
+      trajectoryLine.frustumCulled = false;
+      scene.add(trajectoryLine);
+
       rave.position.set(0, 0, 3.0);
       rave.quaternion.setFromAxisAngle(upVec, Math.PI);
       scene.add(rave);
