@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rave Explorer — 3D Prototype</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div class="panel">
+      <h1>RAVE EXPLORER</h1>
+      <div class="stats">
+        <span>State: <strong id="anim-state">Loading...</strong></span>
+        <span>Carried: <strong id="carried-count">0</strong></span>
+        <span>Deposited: <strong id="core-count">0 / 5</strong></span>
+      </div>
+      <div id="objective">Collect Energy Cores &amp; deposit at the Beacon</div>
+      <div class="controls">
+        <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move</div>
+        <div><kbd>Shift</kbd> Run &bull; <kbd>Q</kbd> Dash</div>
+        <div><kbd>Space</kbd> Jump &bull; <kbd>E</kbd> Wave</div>
+        <div><kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="actions">
+    <button id="btn-wave">Wave (E)</button>
+    <button id="btn-reset">Reset Cores</button>
+  </div>
+
+  <div id="victory-banner" class="hidden">ALL CORES DEPOSITED — VICTORY!</div>
+
+  <div id="loading">Loading Rave_Rigged.glb...</div>
+
+  <script type="module" src="./main.js?v=7"></script>
+</body>
+</html>
