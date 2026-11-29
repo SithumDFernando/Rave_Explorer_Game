@@ -15,7 +15,12 @@ This document provides instructions, technical specifications, and architectural
 - **Master Files**:
   - `assets/blender/rave_v0.blend`: Source mesh, materials, 62-bone armature (`Rave_Rig`), and animation actions.
   - `assets/models/Rave_Rigged.glb`: Optimized glTF 2.0 binary asset with skinning and baked animation clips.
-  - `main.js`: Three.js rendering, physics, locomotion state machine, and camera controller.
+  - `src/game.js`: Entry module — HUD, game state, input, main `animate()` loop.
+  - `src/player.js`: Rave model loading, animation mixers, upper-body mask, physics, locomotion state machine, and all combat/emote triggers.
+  - `src/arena.js`: Floor, grid, pillars, beacon, platforms, ramps, physics crates, and energy core definitions.
+  - `src/scene.js`: Three.js scene, camera, renderer, orbit controls, and lighting.
+  - `src/audio.js`: Web Audio API synthesized chimes for all game events.
+  - `src/effects.js`: Particle burst system and shockwave rings.
 
 ---
 
@@ -26,12 +31,18 @@ Agents must respect the following directory organization:
 ```text
 Rave_explorer/
 ├── index.html                  # HTML entry point, HUD markup, importmap
-├── style.css                   # Cyberpunk HUD styling, overlay, buttons
-├── main.js                     # Three.js scene, lighting, player controller & game loop
 ├── Rave_Rigged.glb             # Root hardlink fallback pointing to assets/models/Rave_Rigged.glb
 ├── README.md                   # Human-facing project overview and quickstart
 ├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules (*.blend1, node_modules/, etc.)
+├── src/
+│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons
+│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
+│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
+│   ├── arena.js                # Floor, grid, pillars, beacon, platforms, ramps, cores, physics crates
+│   ├── effects.js              # Particle burst system and shockwave rings
+│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
+│   └── game.js                 # HUD, game state, input, main animate() loop (entry point)
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender 5.0 source file
@@ -154,11 +165,22 @@ To prevent NLA track bleed where one animation corrupts another (e.g., walk legs
 
 ---
 
-## 6. Web Runtime Architecture (`main.js`)
+## 6. Web Runtime Architecture (`src/`)
+
+### Module Map
+
+| File | Responsibility |
+|:--|:--|
+| `src/scene.js` | Scene, camera, renderer, OrbitControls, lighting, resize handler |
+| `src/audio.js` | Web Audio API synthesized chimes (`ensureAudio`, `playChime`) |
+| `src/arena.js` | Floor, grid, pillars, beacon, platforms, ramps, physics crates, energy cores |
+| `src/effects.js` | Particle bursts (`spawnBurst`), shockwave rings (`spawnShockwave`), `updateEffects` |
+| `src/player.js` | Rave model load, animation mixers, upper-body mask, locomotion state machine, collision, physics, all triggers |
+| `src/game.js` | HUD update, game state, input (keyboard + mouse), main `animate()` loop — **entry point** |
 
 ### Locomotion State Machine
 
-- **State variables**: `isGrounded`, `isDashing`, `isLanding`, `isWaving`, `velocityY`.
+- **State variables**: `isGrounded`, `isDashing`, `isLanding`, `isWaving`, `velocityY` (all in `src/player.js`).
 - **Transitions**:
   - Grounded: `Idle` ↔ `Walk` ↔ `Run` (toggled via `Shift`).
   - Jump triggered: `Jump_Start` (one-shot) → `Jump_Air` (looping while airborne) → `Jump_Land` (on touchdown) → `Idle` or locomotion.
@@ -169,8 +191,8 @@ To prevent NLA track bleed where one animation corrupts another (e.g., walk legs
 
 Modern browsers aggressively cache `.glb` assets and `.js` modules. When modifying assets or client logic:
 
-1. Increment the version parameter on scripts: `<script type="module" src="./main.js?v=N"></script>` in `index.html`.
-2. Increment the asset URL parameter: `'./assets/models/Rave_Rigged.glb?v=N'` in `main.js`.
+1. Increment the version parameter on the entry script: `<script type="module" src="./src/game.js?v=N"></script>` in `index.html`.
+2. Increment the asset URL parameter: `'./assets/models/Rave_Rigged.glb?v=N'` in `src/player.js`.
 
 ---
 

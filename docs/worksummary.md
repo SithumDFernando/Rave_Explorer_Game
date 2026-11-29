@@ -57,6 +57,14 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 | **`Dash`** | `1–13` (0.50 s) | High-speed forward lunge burst with arms tucked along hips and ear flaps pinned back. |
 | **`Wave`** | `1–49` (2.0 s) | Arm-only friendly wave (left arm raises to head height with open fingers waving side-to-side; legs, hips, torso, and right arm remain still). |
 | **`Victory`** | `1–49` (2.0 s) | Celebratory anticipation crouch into joyful hop with dual-arm fist pump, perked ear flaps, second bounce pump, and smooth return to `Idle`. |
+| **`Punch_1`** | `1–11` (0.42 s) | Fast Left Jab with torso twist, pronated fist, and right hand guard (upper-body masked). |
+| **`Punch_2`** | `1–13` (0.50 s) | Hard Right Cross with counter-twist and left hand guard (upper-body masked). |
+| **`Punch_3`** | `1–17` (0.67 s) | Heavy Upward Shoryuken / Uppercut finisher with skyward drive (upper-body masked). |
+| **`Spin_Kick`** | `1–19` (0.75 s) | Full-body 360° spinning roundhouse leg sweep with radial knockback. |
+| **`Ground_Slam_Dive`** | `1–9` (0.33 s loop) | Aerodynamic downward dive with both fists aimed at the floor. |
+| **`Ground_Slam_Impact`** | `1–13` (0.50 s) | Deep superhero crouch smashing both fists into the floor with recovery. |
+| **`Guard`** | `1–13` (0.50 s loop) | Crossed-forearm defensive stance projecting a hexagonal cyan energy barrier (upper-body masked). |
+| **`Frontflip`** | `1–15` (0.58 s) | Tucked 360° forward somersault for double jump with cyan thruster ring. |
 
 ---
 
@@ -69,6 +77,11 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - `Space` to jump (`Jump_Start` → `Jump_Air` → `Jump_Land` with `6.8 m/s` launch velocity, `-18.0 m/s²` gravity, and air steering).
   - `Q` to dash (`8.5 m/s` directional burst for 0.36 s with 0.75 s cooldown).
   - `E` (or **Wave** button) to trigger `Wave` emote when grounded.
+  - **Phase 3C Mecha Combat**:
+    - `F` / `Left-Click`: Chained 3-Hit Punch Combo (`Punch_1` → `Punch_2` → `Punch_3`) layered via `upperMixer` bone masking so Rave can punch while walking or running.
+    - `Shift+F` / `V`: 360° `Spin_Kick` with radial shockwave and knockback against physics crates.
+    - `C` / `F` (while mid-air): `Ground_Slam_Dive` → `Ground_Slam_Impact` with camera shake, radial shockwave ring, and physics crate impulse.
+    - Hold `B` / `Right-Click`: `Guard` stance with pulsing translucent cyan hexagonal energy shield.
   - Mouse drag / scroll via `OrbitControls` following Rave smoothly.
 - **Gameplay Loop, VFX & Audio**:
   - 5 Energy Cores placed across elevated platforms, floating pads, and tower decks.

@@ -1,0 +1,449 @@
+// game.js — HUD, game state, input, main animate loop
+import * as THREE from 'three';
+import { scene, camera, renderer, controls } from './scene.js';
+import { playChime } from './audio.js';
+import {
+  ARENA_RADIUS, beaconRingMat, beaconBeamMat, beaconOrbMat, beaconOrb,
+  floatingPads, physicsCrates, initPhysicsCrates,
+  CORE_POSITIONS, cores, coreMat, boxColliders as arenaBoxColliders,
+} from './arena.js';
+import { spawnBurst, spawnShockwave, updateEffects } from './effects.js';
+import {
+  rave, actions, activeName, energyShield,
+  isGrounded, isDashing, isWaving, isCelebrating, isLanding,
+  isPunching, isSpinKicking, isGroundSlamming, isSlamImpacting, isGuarding,
+  comboStep, comboWindowTimer, comboBuffered,
+  cameraShakeTimer, cameraShakeIntensity,
+  jumpsUsed, velocityY, dashTimer, dashCooldown, dashDir, upVec, moveVec, upperBlend,
+  // setters
+  setIsWaving, setIsCelebrating, setIsGrounded, setIsLanding, setIsDashing,
+  setIsPunching, setIsSpinKicking, setIsGroundSlamming, setIsSlamImpacting, setIsGuarding,
+  setComboStep, setComboWindowTimer, setComboBuffered,
+  setCameraShakeTimer, setCameraShakeIntensity,
+  setJumpsUsed, setVelocityY, setDashTimer, setDashCooldown, setUpperBlend,
+  // functions
+  fadeTo, startUpperAction, stopUpperAction,
+  triggerWave, triggerVictory, triggerJump, triggerDash,
+  triggerPunch, triggerSpinKick, triggerGroundSlam, setGuard, applyCombatImpulse,
+  getSupportHeight, resolveHorizontalCollisions,
+  updateMixer, updateUpperBody,
+  loadRave,
+  GRAVITY, DASH_SPEED, DASH_DURATION, DASH_COOLDOWN, PLAYER_HEIGHT,
+  JUMP_VELOCITY, DOUBLE_JUMP_VELOCITY, MAX_JUMPS, SLAM_DIVE_SPEED, PLAYER_RADIUS,
+} from './player.js';
+
+// --- DOM refs ---
+const animStateEl    = document.getElementById('anim-state');
+const carriedCountEl = document.getElementById('carried-count');
+const coreCountEl    = document.getElementById('core-count');
+const objectiveEl    = document.getElementById('objective');
+const victoryBannerEl = document.getElementById('victory-banner');
+const btnWave        = document.getElementById('btn-wave');
+const btnReset       = document.getElementById('btn-reset');
+
+// --- Game state ---
+let carriedCount    = 0;
+let depositedCount  = 0;
+let victoryTriggered = false;
+
+// --- HUD Update ---
+function updateHUD() {
+  carriedCountEl.textContent = `${carriedCount}`;
+  coreCountEl.textContent    = `${depositedCount} / ${CORE_POSITIONS.length}`;
+  if (depositedCount === CORE_POSITIONS.length) {
+    objectiveEl.textContent = 'Objective Complete! All Cores Deposited!';
+    victoryBannerEl.classList.remove('hidden');
+  } else if (carriedCount > 0) {
+    objectiveEl.textContent = `Return to Central Beacon to deposit (${carriedCount} carried)`;
+    victoryBannerEl.classList.add('hidden');
+  } else {
+    objectiveEl.textContent = 'Collect Energy Cores & deposit at the Beacon';
+    victoryBannerEl.classList.add('hidden');
+  }
+
+  // Beacon visual intensity based on progress
+  const progress = depositedCount / CORE_POSITIONS.length;
+  beaconBeamMat.opacity = 0.16 + progress * 0.38;
+  beaconOrbMat.emissiveIntensity = 1.4 + progress * 1.8;
+  if (depositedCount === CORE_POSITIONS.length) {
+    beaconRingMat.color.setHex(0xffc400);
+    beaconRingMat.emissive.setHex(0xff9800);
+    beaconBeamMat.color.setHex(0xffc400);
+    beaconOrbMat.color.setHex(0xffd54f);
+    beaconOrbMat.emissive.setHex(0xff9800);
+  } else {
+    beaconRingMat.color.setHex(0x22d3ee);
+    beaconRingMat.emissive.setHex(0x06b6d4);
+    beaconBeamMat.color.setHex(0x22d3ee);
+    beaconOrbMat.color.setHex(0x67e8f9);
+    beaconOrbMat.emissive.setHex(0x22d3ee);
+  }
+}
+
+// --- Reset Game ---
+function resetGame() {
+  for (const c of cores) scene.remove(c);
+  cores.length = 0;
+  carriedCount = 0;
+  depositedCount = 0;
+  victoryTriggered = false;
+
+  for (const [x, y, z] of CORE_POSITIONS) {
+    const mesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 0),
+      coreMat
+    );
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.userData.baseY = y;
+    mesh.userData.collected = false;
+    scene.add(mesh);
+    cores.push(mesh);
+  }
+
+  initPhysicsCrates();
+
+  const raveObj = rave;
+  if (raveObj) {
+    raveObj.position.set(0, 0, 3.0);
+    raveObj.quaternion.setFromAxisAngle(upVec, Math.PI);
+    setIsGrounded(true);
+    setJumpsUsed(0);
+    setVelocityY(0);
+    setIsDashing(false);
+    setIsWaving(false);
+    setIsCelebrating(false);
+    setIsLanding(false);
+    setIsPunching(false);
+    setIsSpinKicking(false);
+    setIsGroundSlamming(false);
+    setIsSlamImpacting(false);
+    setIsGuarding(false);
+    setComboStep(0);
+    setComboWindowTimer(0);
+    setComboBuffered(false);
+    if (energyShield) energyShield.visible = false;
+    setUpperBlend(0);
+    stopUpperAction();
+    fadeTo('Idle', 0.15, 1.0);
+  }
+  updateHUD();
+}
+
+// --- Input ---
+const keys = new Set();
+window.addEventListener('keydown', (e) => {
+  keys.add(e.code);
+  if (e.code === 'KeyE') {
+    e.preventDefault();
+    triggerWave();
+  } else if (e.code === 'Space') {
+    e.preventDefault();
+    triggerJump();
+  } else if (e.code === 'KeyQ') {
+    e.preventDefault();
+    triggerDash();
+  } else if (e.code === 'KeyF') {
+    e.preventDefault();
+    if (!isGrounded) {
+      triggerGroundSlam();
+    } else if (e.shiftKey) {
+      triggerSpinKick();
+    } else {
+      triggerPunch();
+    }
+  } else if (e.code === 'KeyV') {
+    e.preventDefault();
+    triggerSpinKick();
+  } else if (e.code === 'KeyC') {
+    if (!isGrounded) {
+      e.preventDefault();
+      triggerGroundSlam();
+    }
+  } else if (e.code === 'KeyB') {
+    e.preventDefault();
+    setGuard(true);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  keys.delete(e.code);
+  if (e.code === 'KeyB') {
+    setGuard(false);
+  }
+});
+
+// Mouse combat: Left-Click = Punch / Aerial Slam, Right-Click (hold) = Energy Shield
+let leftDownPos  = null;
+let leftDownTime = 0;
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button === 0) {
+    leftDownPos  = { x: e.clientX, y: e.clientY };
+    leftDownTime = performance.now();
+  } else if (e.button === 2) {
+    setGuard(true);
+  }
+});
+window.addEventListener('pointerup', (e) => {
+  if (e.button === 0 && leftDownPos) {
+    const dx   = e.clientX - leftDownPos.x;
+    const dy   = e.clientY - leftDownPos.y;
+    const dtMs = performance.now() - leftDownTime;
+    leftDownPos = null;
+    if (dx * dx + dy * dy < 36 && dtMs < 260) {
+      if (!isGrounded) triggerGroundSlam();
+      else triggerPunch();
+    }
+  } else if (e.button === 2) {
+    setGuard(false);
+  }
+});
+
+btnWave.addEventListener('click', triggerWave);
+btnReset.addEventListener('click', resetGame);
+
+// --- Main Loop ---
+const clock     = new THREE.Clock();
+const camForward = new THREE.Vector3();
+const camRight   = new THREE.Vector3();
+const targetQuat = new THREE.Quaternion();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt      = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  updateMixer(dt);
+  updateUpperBody(dt);
+
+  // Combo window decay
+  if (comboWindowTimer > 0) {
+    setComboWindowTimer(Math.max(0, comboWindowTimer - dt));
+    if (comboWindowTimer === 0 && !isPunching) {
+      setComboStep(0);
+    }
+  }
+
+  // Energy shield pulse
+  if (energyShield && energyShield.visible) {
+    const pulse = 0.96 + Math.sin(elapsed * 10.0) * 0.04;
+    energyShield.scale.setScalar(pulse);
+  }
+
+  // Floating pads & beacon orb
+  for (const pad of floatingPads) {
+    pad.mesh.position.y = pad.baseY + Math.sin(elapsed * 2.0 + pad.phase) * 0.04;
+  }
+  beaconOrb.rotation.y += dt * 1.6;
+  beaconOrb.position.y = 0.85 + Math.sin(elapsed * 2.6) * 0.08;
+
+  // Spin & bob energy cores
+  for (const c of cores) {
+    if (!c.userData.collected) {
+      c.rotation.y += dt * 1.8;
+      c.position.y = c.userData.baseY + Math.sin(elapsed * 2.5 + c.position.x) * 0.08;
+    }
+  }
+
+  updateEffects(dt);
+
+  // Physics crates
+  for (const crate of physicsCrates) {
+    if (crate.userData.vel.lengthSq() > 1e-4) {
+      crate.position.addScaledVector(crate.userData.vel, dt);
+      crate.rotation.y += crate.userData.angVel * dt;
+      const damp = Math.exp(-5.5 * dt);
+      crate.userData.vel.multiplyScalar(damp);
+      crate.userData.angVel *= damp;
+
+      const dist = Math.hypot(crate.position.x, crate.position.z);
+      if (dist > ARENA_RADIUS - 0.5) {
+        crate.position.x *= (ARENA_RADIUS - 0.5) / dist;
+        crate.position.z *= (ARENA_RADIUS - 0.5) / dist;
+        crate.userData.vel.multiplyScalar(-0.4);
+      }
+    }
+  }
+
+  // Player movement & physics
+  const raveObj = rave;
+  if (raveObj) {
+    if (dashCooldown > 0) setDashCooldown(Math.max(0, dashCooldown - dt));
+
+    let forward = 0;
+    let strafe  = 0;
+    if (keys.has('KeyW') || keys.has('ArrowUp'))    forward += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown'))  forward -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) strafe  += 1;
+    if (keys.has('KeyA') || keys.has('ArrowLeft'))  strafe  -= 1;
+
+    const moving    = forward !== 0 || strafe !== 0;
+    const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
+
+    if (moving) {
+      camera.getWorldDirection(camForward);
+      camForward.y = 0;
+      camForward.normalize();
+      camRight.crossVectors(camForward, upVec).normalize();
+
+      moveVec.set(0, 0, 0)
+        .addScaledVector(camForward, forward)
+        .addScaledVector(camRight, strafe)
+        .normalize();
+    } else {
+      moveVec.set(0, 0, 0);
+    }
+
+    if (isDashing) {
+      setDashTimer(dashTimer - dt);
+      raveObj.position.addScaledVector(dashDir, DASH_SPEED * dt);
+      if (dashTimer <= 0) {
+        setIsDashing(false);
+      }
+    } else if (moving && !isSpinKicking && !isGroundSlamming && !isSlamImpacting) {
+      if (isWaving)      setIsWaving(false);
+      if (isCelebrating) setIsCelebrating(false);
+      if (isLanding)     setIsLanding(false);
+
+      const baseSpeed = isGuarding ? 1.6 : sprinting ? 4.6 : 2.5;
+      const speed     = isGrounded ? baseSpeed : baseSpeed * 0.85;
+      raveObj.position.addScaledVector(moveVec, speed * dt);
+
+      const angle = Math.atan2(moveVec.x, moveVec.z);
+      targetQuat.setFromAxisAngle(upVec, angle);
+      raveObj.quaternion.slerp(targetQuat, Math.min(1, dt * 10));
+    }
+
+    resolveHorizontalCollisions(raveObj.position);
+
+    const supportY = getSupportHeight(raveObj.position.x, raveObj.position.z, raveObj.position.y);
+
+    if (isGrounded) {
+      if (supportY >= raveObj.position.y - 0.24) {
+        raveObj.position.y = supportY;
+      } else {
+        setIsGrounded(false);
+        setVelocityY(0);
+      }
+    } else {
+      setVelocityY(velocityY + GRAVITY * dt);
+      raveObj.position.y += velocityY * dt;
+
+      // Ceiling bonk
+      if (velocityY > 0) {
+        for (const box of arenaBoxColliders) {
+          if (
+            raveObj.position.x >= box.minX - 0.2 &&
+            raveObj.position.x <= box.maxX + 0.2 &&
+            raveObj.position.z >= box.minZ - 0.2 &&
+            raveObj.position.z <= box.maxZ + 0.2 &&
+            raveObj.position.y + PLAYER_HEIGHT > box.minY &&
+            raveObj.position.y < box.minY
+          ) {
+            raveObj.position.y = box.minY - PLAYER_HEIGHT;
+            setVelocityY(0);
+          }
+        }
+      }
+
+      if (velocityY <= 0 && raveObj.position.y <= supportY) {
+        raveObj.position.y = supportY;
+        setVelocityY(0);
+        setIsGrounded(true);
+        setJumpsUsed(0);
+        if (isGroundSlamming) {
+          setIsGroundSlamming(false);
+          setIsSlamImpacting(true);
+          setCameraShakeTimer(0.30);
+          setCameraShakeIntensity(0.22);
+          fadeTo('Ground_Slam_Impact', 0.05, 1.15);
+          playChime('slam');
+          spawnShockwave(raveObj.position, 0x22d3ee, 3.6);
+          spawnBurst(raveObj.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0xffc400, 26, 5.5);
+          applyCombatImpulse(3.2, 11.5, true);
+        } else if (!isDashing && !moving) {
+          setIsLanding(true);
+          fadeTo('Jump_Land', 0.08, 1.0);
+        }
+      }
+    }
+
+    // Arena boundary
+    const distFromCenter = Math.hypot(raveObj.position.x, raveObj.position.z);
+    if (distFromCenter > ARENA_RADIUS) {
+      raveObj.position.x *= ARENA_RADIUS / distFromCenter;
+      raveObj.position.z *= ARENA_RADIUS / distFromCenter;
+    }
+
+    // Animation state selection
+    if (!isDashing && !isSpinKicking && !isGroundSlamming && !isSlamImpacting) {
+      if (!isGrounded) {
+        if (activeName !== 'Jump_Start' && activeName !== 'Frontflip') {
+          fadeTo('Jump_Air', 0.14, 1.0);
+        }
+      } else if (moving) {
+        fadeTo(sprinting && !isGuarding ? 'Run' : 'Walk', 0.15, 1.0);
+      } else if (!isWaving && !isCelebrating && !isLanding) {
+        fadeTo('Idle', 0.22, 1.0);
+      }
+    }
+
+    // Collect Energy Cores
+    for (const c of cores) {
+      if (!c.userData.collected) {
+        const dx = raveObj.position.x - c.position.x;
+        const dy = (raveObj.position.y + 0.65) - c.position.y;
+        const dz = raveObj.position.z - c.position.z;
+        if (dx * dx + dy * dy + dz * dz < 0.95 * 0.95) {
+          c.userData.collected = true;
+          c.visible = false;
+          carriedCount++;
+          playChime('pickup');
+          spawnBurst(c.position, 0xffc400, 18, 3.8);
+          updateHUD();
+        }
+      }
+    }
+
+    // Deposit at Central Beacon
+    if (carriedCount > 0 && raveObj.position.y < 0.6) {
+      const distBeacon = Math.hypot(raveObj.position.x, raveObj.position.z);
+      if (distBeacon < 1.85) {
+        depositedCount += carriedCount;
+        carriedCount = 0;
+        spawnBurst(new THREE.Vector3(0, 0.9, 0), 0x22d3ee, 22, 4.2);
+        updateHUD();
+
+        if (depositedCount === CORE_POSITIONS.length && !victoryTriggered) {
+          victoryTriggered = true;
+          triggerVictory();
+        } else {
+          playChime('deposit');
+        }
+      }
+    }
+
+    // Smooth camera follow + Ground Slam shake
+    const desiredTarget = new THREE.Vector3(raveObj.position.x, raveObj.position.y + 0.8, raveObj.position.z);
+    if (cameraShakeTimer > 0) {
+      setCameraShakeTimer(Math.max(0, cameraShakeTimer - dt));
+      const mag = cameraShakeIntensity * (cameraShakeTimer / 0.30);
+      desiredTarget.x += (Math.random() - 0.5) * mag;
+      desiredTarget.y += (Math.random() - 0.5) * mag;
+      desiredTarget.z += (Math.random() - 0.5) * mag;
+    }
+    const deltaTarget = desiredTarget.clone().sub(controls.target);
+    controls.target.addScaledVector(deltaTarget, Math.min(1, dt * 6));
+    camera.position.addScaledVector(deltaTarget, Math.min(1, dt * 6));
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// --- Boot ---
+resetGame();
+loadRave(() => {
+  // rave loaded; resetGame already placed it at start position
+});
+animate();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rave Explorer — 3D Prototype</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./src/style.css" />
   <script type="importmap">
     {
       "imports": {
@@ -27,7 +27,11 @@
       <div class="controls">
         <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move</div>
         <div><kbd>Shift</kbd> Run &bull; <kbd>Q</kbd> Dash</div>
-        <div><kbd>Space</kbd> Jump &bull; <kbd>E</kbd> Wave</div>
+        <div><kbd>Space</kbd> Jump / Double Jump &bull; <kbd>E</kbd> Wave</div>
+        <div><kbd>F</kbd> / <kbd>L-Click</kbd> 3-Hit Punch</div>
+        <div><kbd>Shift+F</kbd> / <kbd>V</kbd> Spin Kick</div>
+        <div><kbd>C</kbd> / <kbd>F</kbd> (Air) Ground Slam</div>
+        <div><kbd>B</kbd> / <kbd>R-Click</kbd> Energy Shield</div>
         <div><kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
       </div>
     </div>
@@ -42,6 +46,6 @@
 
   <div id="loading">Loading Rave_Rigged.glb...</div>
 
-  <script type="module" src="./main.js?v=7"></script>
+  <script type="module" src="./src/game.js?v=12"></script>
 </body>
 </html>
