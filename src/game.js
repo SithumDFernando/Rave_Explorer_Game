@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { scene, camera, renderer, controls } from './scene.js';
 import { playChime } from './audio.js';
 import {
-  ARENA_RADIUS, beaconRingMat, beaconBeamMat, beaconOrbMat, beaconOrb,
-  floatingPads, physicsCrates, initPhysicsCrates,
-  throwableCubes, initThrowableCubes,
-  CORE_POSITIONS, cores, coreMat, boxColliders as arenaBoxColliders,
-} from './arena.js';
+  boxColliders as arenaBoxColliders,
+  physicsCrates, throwableCubes,
+  cameraColliders, interactables,
+  activeWorld, clearWorldArrays,
+} from './worlds/worldState.js';
+import { createArenaWorld } from './worlds/arenaWorld.js';
+import { createScifiPlaygroundWorld } from './worlds/scifiPlayground.js';
 import { spawnBurst, spawnShockwave, updateEffects } from './effects.js';
 import {
   rave, actions, activeName, energyShield,
@@ -39,108 +41,105 @@ import {
 } from './player.js';
 
 // --- DOM refs ---
-const animStateEl    = document.getElementById('anim-state');
-const carriedCountEl = document.getElementById('carried-count');
-const coreCountEl    = document.getElementById('core-count');
-const objectiveEl    = document.getElementById('objective');
+const animStateEl     = document.getElementById('anim-state');
+const carriedCountEl  = document.getElementById('carried-count');
+const coreCountEl     = document.getElementById('core-count');
+const objectiveEl     = document.getElementById('objective');
 const victoryBannerEl = document.getElementById('victory-banner');
-const btnWave        = document.getElementById('btn-wave');
-const btnReset       = document.getElementById('btn-reset');
+const interactPromptEl = document.getElementById('interact-prompt');
+const toastEl         = document.getElementById('toast');
+const terminalModalEl = document.getElementById('terminal-modal');
+const doorStatusBadge = document.getElementById('terminal-door-status');
+const btnCloseTerminal = document.getElementById('btn-close-terminal');
+const btnTerminalClose = document.getElementById('btn-terminal-close');
+const btnTerminalDoor  = document.getElementById('btn-terminal-door');
+const worldSelectEl   = document.getElementById('world-select');
+const btnWave         = document.getElementById('btn-wave');
+const btnReset        = document.getElementById('btn-reset');
 
-// --- Game state ---
-let carriedCount    = 0;
-let depositedCount  = 0;
-let victoryTriggered = false;
+// --- Worlds ---
+const worlds = {
+  arena: createArenaWorld(),
+  scifi: createScifiPlaygroundWorld(),
+};
 
-// --- HUD Update ---
-function updateHUD() {
-  carriedCountEl.textContent = `${carriedCount}`;
-  coreCountEl.textContent    = `${depositedCount} / ${CORE_POSITIONS.length}`;
-  if (depositedCount === CORE_POSITIONS.length) {
-    objectiveEl.textContent = 'Objective Complete! All Cores Deposited!';
-    victoryBannerEl.classList.remove('hidden');
-  } else if (carriedCount > 0) {
-    objectiveEl.textContent = `Return to Central Beacon to deposit (${carriedCount} carried)`;
-    victoryBannerEl.classList.add('hidden');
-  } else {
-    objectiveEl.textContent = 'Collect Energy Cores & deposit at the Beacon';
-    victoryBannerEl.classList.add('hidden');
-  }
+const ui = {
+  carriedCountEl,
+  coreCountEl,
+  objectiveEl,
+  victoryBannerEl,
+  toastEl,
+  doorStatusBadge,
+  openTerminalModal() {
+    terminalModalEl.classList.remove('hidden');
+  },
+  closeTerminalModal() {
+    terminalModalEl.classList.add('hidden');
+  },
+};
 
-  // Beacon visual intensity based on progress
-  const progress = depositedCount / CORE_POSITIONS.length;
-  beaconBeamMat.opacity = 0.16 + progress * 0.38;
-  beaconOrbMat.emissiveIntensity = 1.4 + progress * 1.8;
-  if (depositedCount === CORE_POSITIONS.length) {
-    beaconRingMat.color.setHex(0xffc400);
-    beaconRingMat.emissive.setHex(0xff9800);
-    beaconBeamMat.color.setHex(0xffc400);
-    beaconOrbMat.color.setHex(0xffd54f);
-    beaconOrbMat.emissive.setHex(0xff9800);
-  } else {
-    beaconRingMat.color.setHex(0x22d3ee);
-    beaconRingMat.emissive.setHex(0x06b6d4);
-    beaconBeamMat.color.setHex(0x22d3ee);
-    beaconOrbMat.color.setHex(0x67e8f9);
-    beaconOrbMat.emissive.setHex(0x22d3ee);
-  }
+function resetPlayerToWorld(world) {
+  clearHeldObject();
+  const raveObj = rave;
+  if (!raveObj) return;
+  raveObj.position.copy(world.spawnPosition);
+  raveObj.quaternion.setFromAxisAngle(upVec, world.spawnYaw);
+  setIsGrounded(true);
+  setJumpsUsed(0);
+  setVelocityY(0);
+  setIsDashing(false);
+  setIsDodging(false);
+  setDodgeTimer(0);
+  setDodgeCooldown(0);
+  setIsMantling(false);
+  setMantleTimer(0);
+  setIsWaving(false);
+  setIsCelebrating(false);
+  setIsLanding(false);
+  setIsPunching(false);
+  setIsSpinKicking(false);
+  setIsGroundSlamming(false);
+  setIsSlamImpacting(false);
+  setIsGuarding(false);
+  setComboStep(0);
+  setComboWindowTimer(0);
+  setComboBuffered(false);
+  if (energyShield) energyShield.visible = false;
+  setUpperBlend(0);
+  stopUpperAction();
+  fadeTo('Idle', 0.15, 1.0);
+
+  controls.target.set(world.spawnPosition.x, world.spawnPosition.y + 0.8, world.spawnPosition.z);
+  camera.position.set(world.spawnPosition.x, world.spawnPosition.y + 3.0, world.spawnPosition.z + 4.4);
 }
 
-// --- Reset Game ---
+function switchWorld(worldId) {
+  const next = worlds[worldId] || worlds.arena;
+  if (activeWorld.instance) {
+    activeWorld.instance.unmount();
+  }
+  clearWorldArrays();
+  activeWorld.id = next.id;
+  activeWorld.name = next.name;
+  activeWorld.instance = next;
+  btnReset.textContent = next.resetButtonLabel;
+  if (worldSelectEl.value !== next.id) worldSelectEl.value = next.id;
+  next.mount(ui);
+  resetPlayerToWorld(next);
+}
+
 function resetGame() {
-  for (const c of cores) scene.remove(c);
-  cores.length = 0;
-  carriedCount = 0;
-  depositedCount = 0;
-  victoryTriggered = false;
-
-  for (const [x, y, z] of CORE_POSITIONS) {
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      coreMat
-    );
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.userData.baseY = y;
-    mesh.userData.collected = false;
-    scene.add(mesh);
-    cores.push(mesh);
-  }
-
+  if (!activeWorld.instance) return;
   clearHeldObject();
-  initPhysicsCrates();
-  initThrowableCubes();
+  activeWorld.instance.reset(ui);
+  resetPlayerToWorld(activeWorld.instance);
+}
 
-  const raveObj = rave;
-  if (raveObj) {
-    raveObj.position.set(0, 0, 3.0);
-    raveObj.quaternion.setFromAxisAngle(upVec, Math.PI);
-    setIsGrounded(true);
-    setJumpsUsed(0);
-    setVelocityY(0);
-    setIsDashing(false);
-    setIsDodging(false);
-    setDodgeTimer(0);
-    setDodgeCooldown(0);
-    setIsMantling(false);
-    setMantleTimer(0);
-    setIsWaving(false);
-    setIsCelebrating(false);
-    setIsLanding(false);
-    setIsPunching(false);
-    setIsSpinKicking(false);
-    setIsGroundSlamming(false);
-    setIsSlamImpacting(false);
-    setIsGuarding(false);
-    setComboStep(0);
-    setComboWindowTimer(0);
-    setComboBuffered(false);
-    if (energyShield) energyShield.visible = false;
-    setUpperBlend(0);
-    stopUpperAction();
-    fadeTo('Idle', 0.15, 1.0);
+let nearestInteractable = null;
+function triggerNearestInteractable() {
+  if (nearestInteractable && nearestInteractable.onInteract) {
+    nearestInteractable.onInteract();
   }
-  updateHUD();
 }
 
 // --- Input ---
@@ -182,6 +181,11 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyB') {
     e.preventDefault();
     setGuard(true);
+  } else if (e.code === 'KeyT') {
+    e.preventDefault();
+    triggerNearestInteractable();
+  } else if (e.code === 'Escape') {
+    ui.closeTerminalModal();
   }
 });
 window.addEventListener('keyup', (e) => {
@@ -221,12 +225,25 @@ window.addEventListener('pointerup', (e) => {
 
 btnWave.addEventListener('click', triggerWave);
 btnReset.addEventListener('click', resetGame);
+worldSelectEl.addEventListener('change', (e) => {
+  switchWorld(e.target.value);
+  worldSelectEl.blur();
+});
+btnCloseTerminal.addEventListener('click', () => ui.closeTerminalModal());
+btnTerminalClose.addEventListener('click', () => ui.closeTerminalModal());
+btnTerminalDoor.addEventListener('click', () => {
+  if (worlds.scifi.toggleDoorFromTerminal) {
+    worlds.scifi.toggleDoorFromTerminal();
+  }
+});
 
 // --- Main Loop ---
 const clock     = new THREE.Clock();
 const camForward = new THREE.Vector3();
 const camRight   = new THREE.Vector3();
 const targetQuat = new THREE.Quaternion();
+const camRaycaster = new THREE.Raycaster();
+const camRayDir = new THREE.Vector3();
 
 function animate() {
   requestAnimationFrame(animate);
@@ -252,19 +269,9 @@ function animate() {
     energyShield.scale.setScalar(pulse);
   }
 
-  // Floating pads & beacon orb
-  for (const pad of floatingPads) {
-    pad.mesh.position.y = pad.baseY + Math.sin(elapsed * 2.0 + pad.phase) * 0.04;
-  }
-  beaconOrb.rotation.y += dt * 1.6;
-  beaconOrb.position.y = 0.85 + Math.sin(elapsed * 2.6) * 0.08;
-
-  // Spin & bob energy cores
-  for (const c of cores) {
-    if (!c.userData.collected) {
-      c.rotation.y += dt * 1.8;
-      c.position.y = c.userData.baseY + Math.sin(elapsed * 2.5 + c.position.x) * 0.08;
-    }
+  // Active world update (platforms, cores, door, NPC, drone)
+  if (activeWorld.instance) {
+    activeWorld.instance.update(dt, elapsed, rave, ui, triggerVictory);
   }
 
   updateEffects(dt);
@@ -301,12 +308,8 @@ function animate() {
         obj.userData.angVel *= damp;
       }
 
-      const dist = Math.hypot(obj.position.x, obj.position.z);
-      if (dist > ARENA_RADIUS - 0.5) {
-        obj.position.x *= (ARENA_RADIUS - 0.5) / dist;
-        obj.position.z *= (ARENA_RADIUS - 0.5) / dist;
-        obj.userData.vel.x *= -0.4;
-        obj.userData.vel.z *= -0.4;
+      if (activeWorld.instance && activeWorld.instance.clampDynamicObject) {
+        activeWorld.instance.clampDynamicObject(obj);
       }
     }
   }
@@ -440,11 +443,9 @@ function animate() {
       }
     }
 
-    // Arena boundary
-    const distFromCenter = Math.hypot(raveObj.position.x, raveObj.position.z);
-    if (distFromCenter > ARENA_RADIUS) {
-      raveObj.position.x *= ARENA_RADIUS / distFromCenter;
-      raveObj.position.z *= ARENA_RADIUS / distFromCenter;
+    // World boundary
+    if (activeWorld.instance && activeWorld.instance.clampPosition) {
+      activeWorld.instance.clampPosition(raveObj.position);
     }
 
     // Animation state selection
@@ -464,39 +465,21 @@ function animate() {
       }
     }
 
-    // Collect Energy Cores
-    for (const c of cores) {
-      if (!c.userData.collected) {
-        const dx = raveObj.position.x - c.position.x;
-        const dy = (raveObj.position.y + 0.65) - c.position.y;
-        const dz = raveObj.position.z - c.position.z;
-        if (dx * dx + dy * dy + dz * dz < 0.95 * 0.95) {
-          c.userData.collected = true;
-          c.visible = false;
-          carriedCount++;
-          playChime('pickup');
-          spawnBurst(c.position, 0xffc400, 18, 3.8);
-          updateHUD();
-        }
+    // Nearest interactable prompt
+    nearestInteractable = null;
+    let bestDist = Infinity;
+    for (const item of interactables) {
+      const d = raveObj.position.distanceTo(item.position);
+      if (d <= item.radius && d < bestDist) {
+        bestDist = d;
+        nearestInteractable = item;
       }
     }
-
-    // Deposit at Central Beacon
-    if (carriedCount > 0 && raveObj.position.y < 0.6) {
-      const distBeacon = Math.hypot(raveObj.position.x, raveObj.position.z);
-      if (distBeacon < 1.85) {
-        depositedCount += carriedCount;
-        carriedCount = 0;
-        spawnBurst(new THREE.Vector3(0, 0.9, 0), 0x22d3ee, 22, 4.2);
-        updateHUD();
-
-        if (depositedCount === CORE_POSITIONS.length && !victoryTriggered) {
-          victoryTriggered = true;
-          triggerVictory();
-        } else {
-          playChime('deposit');
-        }
-      }
+    if (nearestInteractable) {
+      interactPromptEl.textContent = nearestInteractable.getLabel();
+      interactPromptEl.classList.remove('hidden');
+    } else {
+      interactPromptEl.classList.add('hidden');
     }
 
     // Smooth camera follow + Ground Slam shake
@@ -514,12 +497,30 @@ function animate() {
   }
 
   controls.update();
+
+  // Indoor camera-wall occlusion clamp
+  if (cameraColliders.length > 0 && rave) {
+    camRayDir.subVectors(camera.position, controls.target);
+    const camDist = camRayDir.length();
+    if (camDist > 0.2) {
+      camRayDir.normalize();
+      camRaycaster.set(controls.target, camRayDir);
+      camRaycaster.far = camDist;
+      const hits = camRaycaster.intersectObjects(cameraColliders, false);
+      if (hits.length > 0 && hits[0].distance < camDist - 0.25) {
+        const clampedDist = Math.max(1.2, hits[0].distance - 0.25);
+        camera.position.copy(controls.target).addScaledVector(camRayDir, clampedDist);
+      }
+    }
+  }
+
   renderer.render(scene, camera);
 }
 
 // --- Boot ---
-resetGame();
+const initialWorld = new URLSearchParams(window.location.search).get('world') === 'scifi' ? 'scifi' : 'arena';
+switchWorld(initialWorld);
 loadRave(() => {
-  // rave loaded; resetGame already placed it at start position
+  if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
 });
 animate();

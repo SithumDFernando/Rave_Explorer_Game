@@ -105,6 +105,19 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 
 ---
 
-## 4. Planned Next Steps
+## 4. Multi-World Architecture & Sci-Fi Asset Exploration Playground
+- **World Switcher (`src/worlds/worldState.js`, `src/worlds/arenaWorld.js`, `src/worlds/scifiPlayground.js`)**:
+  - Preserved the original circular platforming arena in `src/worlds/arenaWorld.js` and added a HUD **World Selector** (`#world-select`) to switch dynamically between **Arena Prototype** and **Sci-Fi Playground** without modifying `assets/models/Rave_Rigged.glb`.
+  - Routed world colliders, dynamic physics props, interactables, and indoor camera-wall raycast clamping through `src/worlds/worldState.js`.
+- **Sci-Fi Playground (`assets/external/`, CC0 1.0)**:
+  - **Modular Architecture**: Kenney Modular Space Kit (`room-large.glb`, `corridor.glb`, `corridor-end.glb`) with AABB wall/floor colliders and capped unused doorways (`Door_Frame_Square_Blocked.gltf`).
+  - **Environmental Props**: Quaternius Sci-Fi Essentials & Modular SciFi MegaKit (`Prop_Desk_Medium.gltf`, `Prop_Chair.gltf`, `Prop_Crate.gltf`, `Prop_Crate_Large.gltf`, `Prop_Barrel1.gltf`, `Prop_Locker.gltf`, `Prop_Shelves_WideShort.gltf`, `Prop_Chest.gltf`, `Prop_Fan_Small.gltf`, `Prop_Light_Floor.gltf`).
+  - **Interactive Mechanical Door**: `Door_Frame_Square.gltf` + dual sliding `Door_Metal.gltf` leaves at the room-to-corridor threshold (`T` to toggle), dynamically enabling/disabling its blocking AABB collider.
+  - **Interactive Computer Terminal**: `Prop_Computer.gltf` (`T` to open `#terminal-modal` with facility diagnostics and remote door override).
+  - **Friendly Robot NPC & Patrolling Drone**: Quaternius `Enemy_QuadShell.gltf` (cyan-accented friendly companion with `Idle`/`Look`, proximity facing, and `T` greeting) and `Enemy_EyeDrone.gltf` (animated waypoint patrol through the corridor and main room with scanner spotlight).
+
+---
+
+## 5. Planned Next Steps
 1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
 2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.

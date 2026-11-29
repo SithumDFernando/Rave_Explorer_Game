@@ -31,3 +31,7 @@ build/
 .npm/
 .yarn/
 *.log
+
+# Large external 3D asset packs
+assets/external/
+

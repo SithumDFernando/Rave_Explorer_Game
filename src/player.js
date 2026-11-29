@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene } from './scene.js';
 import { ensureAudio, playChime } from './audio.js';
-import { boxColliders, rampColliders, cylinderColliders, physicsCrates, throwableCubes } from './arena.js';
+import { boxColliders, rampColliders, cylinderColliders, physicsCrates, throwableCubes } from './worlds/worldState.js';
 import { spawnBurst, spawnShockwave } from './effects.js';
 
 // --- DOM refs ---

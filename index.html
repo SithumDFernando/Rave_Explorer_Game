@@ -31,20 +31,45 @@
         <div><kbd>Alt</kbd>/<kbd>X</kbd> Dodge Roll &bull; <kbd>G</kbd> Grab / Throw</div>
         <div><kbd>F</kbd> / <kbd>L-Click</kbd> 3-Hit Punch &bull; <kbd>V</kbd> Spin Kick</div>
         <div><kbd>C</kbd> / <kbd>F</kbd> (Air) Ground Slam &bull; <kbd>B</kbd> / <kbd>R-Click</kbd> Shield</div>
-        <div><kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
+        <div><kbd>T</kbd> Interact (Door / Terminal / NPC) &bull; <kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
       </div>
     </div>
   </div>
 
   <div id="actions">
+    <select id="world-select" aria-label="Select World">
+      <option value="arena">World: Arena Prototype</option>
+      <option value="scifi">World: Sci-Fi Playground</option>
+    </select>
     <button id="btn-wave">Wave (E)</button>
     <button id="btn-reset">Reset Cores</button>
   </div>
 
   <div id="victory-banner" class="hidden">ALL CORES DEPOSITED — VICTORY!</div>
+  <div id="interact-prompt" class="hidden">[T] Interact</div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="terminal-modal" class="hidden">
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span>SECTOR 7 // TERMINAL MK-IV</span>
+        <button id="btn-close-terminal" aria-label="Close Terminal">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <p><strong>STATUS:</strong> Facility Power Nominal</p>
+        <p><strong>CORRIDOR GATE:</strong> <span id="terminal-door-status">LOCKED / CLOSED</span></p>
+        <p><strong>SECURITY DRONE:</strong> EyeDrone-01 Active Patrol</p>
+        <p><strong>COMPANION UNIT:</strong> Quad-Bot Online (Main Bay)</p>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-terminal-door">Toggle Mechanical Door</button>
+        <button id="btn-terminal-close">Exit Terminal</button>
+      </div>
+    </div>
+  </div>
 
   <div id="loading">Loading Rave_Rigged.glb...</div>
 
-  <script type="module" src="./src/game.js?v=15"></script>
+  <script type="module" src="./src/game.js?v=16"></script>
 </body>
 </html>
