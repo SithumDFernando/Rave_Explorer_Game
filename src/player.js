@@ -23,13 +23,13 @@ export const SLAM_DIVE_SPEED     = -20.0;
 export const PLAYER_RADIUS       = 0.36;
 export const PLAYER_HEIGHT       = 1.33;
 export const MAX_STEP_HEIGHT     = 0.34; // ~1/3 unit (33.3cm) step-up/step-down tolerance without jumping
-export const THROW_LIGHT_SPEED     = 7.0;
-export const THROW_LIGHT_MAX_SPEED = 19.0;
-export const THROW_HEAVY_SPEED     = 5.2;
-export const THROW_HEAVY_MAX_SPEED = 13.5;
+export const THROW_LIGHT_SPEED     = 8.5;
+export const THROW_LIGHT_MAX_SPEED = 24.0;
+export const THROW_HEAVY_SPEED     = 6.5;
+export const THROW_HEAVY_MAX_SPEED = 18.0;
 export const DEFAULT_AIM_PITCH     = 0.46; // ~26 deg
-export const MIN_AIM_PITCH         = 0.10; // ~6 deg
-export const MAX_AIM_PITCH         = 1.12; // ~64 deg
+export const MIN_AIM_PITCH         = 0.08; // ~4.5 deg
+export const MAX_AIM_PITCH         = 1.25; // ~71.6 deg
 
 // One-shot clips (LoopOnce + clampWhenFinished)
 const ONE_SHOT_CLIPS = ['Wave', 'Victory', 'Jump_Start', 'Jump_Land', 'Dash', 'Frontflip', 'Spin_Kick', 'Ground_Slam_Impact'];
@@ -811,7 +811,7 @@ export function startSlingshotAim() {
 export function updateSlingshotDrag(dx, dy, camera) {
   if (!isSlingshotAiming || !rave || !heldObject) return;
   const pullMag = Math.hypot(dx, dy);
-  throwPower = THREE.MathUtils.clamp(0.20 + (pullMag / 220) * 0.80, 0.20, 1.0);
+  throwPower = THREE.MathUtils.clamp(0.20 + (pullMag / 180) * 0.80, 0.20, 1.0);
 
   if (pullMag > 8) {
     // Screen-space slingshot pullback: pulling down-left shoots forward-right
@@ -973,7 +973,7 @@ export function triggerInteractOrThrow() {
   playChime('pickupObj');
 }
 
-const ARC_POINTS = 40;
+const ARC_POINTS = 64;
 const ARC_DT = 0.035;
 const tmpArcColor = new THREE.Color();
 const tmpHitNormal = new THREE.Vector3(0, 1, 0);
