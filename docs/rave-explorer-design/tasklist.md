@@ -11,7 +11,7 @@
 | Phase / Component | Target | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **Phase 0: Agent Mandates & Architecture** | Codebase-wide | **COMPLETED** | Guidelines in `AGENTS.md` and specialized docs created |
-| **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **IN PROGRESS** | Atrium, portals, `manager.js`, `registry.js`, `progress.js` |
+| **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **PENDING** | Skybound (Parkour), Catapult (Slingshot), The Vault (Escape) |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **PENDING** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
@@ -39,32 +39,33 @@
 
 ---
 
-## Phase 1: Central Hub & Shared Mini-Game Framework
+## Phase 1: Central Hub & Shared Mini-Game Framework (Completed)
 
-- [ ] **1.1 Central Hub World (`src/worlds/hubWorld.js`)**
-  - [ ] Construct compact circular/hexagonal central atrium geometry.
-  - [ ] Add 6 color-coded portal arches with district previews and distinct props:
-    - [ ] Skybound (Sky-Blue arch, vertical launch pad preview)
-    - [ ] Catapult (Orange arch, target ring preview)
-    - [ ] The Vault (Violet arch, security laser preview)
-    - [ ] Overdrive (Green arch, speed gate preview)
-    - [ ] Deadeye (Crimson arch, target rail preview)
-    - [ ] Rampage (Yellow arch, hazard crate preview)
-  - [ ] Add proximity prompt triggers (`T` / mobile tap) on each portal arch.
-  - [ ] Integrate central progress kiosk displaying unlocked tokens (0/6).
-  - [ ] Register all hub boundaries and floor colliders in `worldState.js`.
-- [ ] **1.2 Shared Mini-game Lifecycle Orchestrator (`src/minigames/manager.js`)**
-  - [ ] Implement state machine: `READY` → `COUNTDOWN` → `PLAYING` → `PAUSED` → `RESULT` → `HUB`.
-  - [ ] Standardize lifecycle interface: `mount(context)`, `start()`, `update(dt)`, `finish(result)`, `dispose()`.
-  - [ ] Input mode isolation: restore default WASD and OrbitControls on return to Hub.
-  - [ ] Clean resource disposal: zero leaked event listeners, timers, or colliders on exit.
-- [ ] **1.3 Mini-game Registry (`src/minigames/registry.js`)**
-  - [ ] Register metadata (ID, title, color, rules, controls, token requirements) for all 6 mini-games.
-  - [ ] Dynamic world factory loaders for seamless lazy-loading.
-- [ ] **1.4 Persistence & Token System (`src/minigames/progress.js`)**
-  - [ ] LocalStorage schema for tokens earned (`tokens: { skybound: true, ... }`).
-  - [ ] Best completion times and high score tracking.
-  - [ ] Reset progress button for testing.
+- [x] **1.1 Central Hub World (`src/worlds/hubWorld.js`)**
+  - [x] Construct compact circular central atrium geometry with dais, pillars, and boundary curb.
+  - [x] Add 6 color-coded portal arches with district previews and distinct props:
+    - [x] Skybound (Sky-Blue arch, floating steps motif)
+    - [x] Catapult (Orange arch, target bullseye stand motif)
+    - [x] The Vault (Violet arch, power socket pillars motif)
+    - [x] Overdrive (Green arch, chevron speed markings motif)
+    - [x] Deadeye (Crimson arch, crosshair turret motif)
+    - [x] Rampage (Yellow arch, stacked warning crates motif)
+  - [x] Add proximity prompt triggers (`T` / modal click) on each portal arch.
+  - [x] Integrate central progress kiosk displaying unlocked tokens (0/6) and directory modal.
+  - [x] Register all hub boundaries, props, dais, and curb colliders in `worldState.js`.
+  - [x] Step-up tolerance (< 1/3 unit) allowing walking onto dais and low platforms without jumping.
+- [x] **1.2 Shared Mini-game Lifecycle Orchestrator (`src/minigames/manager.js`)**
+  - [x] Implement state machine: `HUB` → `READY` → `PLAYING` → `PAUSED` → `RESULT` → `HUB`.
+  - [x] Standardize lifecycle interface: `mount(context)`, `start()`, `update(dt)`, `finish(result)`, `dispose()`.
+  - [x] Input mode isolation: restore default WASD and OrbitControls on return to Hub.
+  - [x] Clean resource disposal: zero leaked event listeners, timers, or colliders on exit.
+- [x] **1.3 Mini-game Registry (`src/minigames/registry.js`)**
+  - [x] Register metadata (ID, title, color, rules, controls, token requirements) for all 6 mini-games.
+  - [x] Dynamic world factory loaders for seamless lazy-loading.
+- [x] **1.4 Persistence & Token System (`src/minigames/progress.js`)**
+  - [x] LocalStorage schema for tokens earned (`tokens: { skybound: true, ... }`).
+  - [x] Best completion times and high score tracking.
+  - [x] Reset progress button for testing.
 
 ---
 

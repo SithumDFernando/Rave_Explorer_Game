@@ -462,7 +462,7 @@ export function createHubWorld(manager) {
           if (c.isMesh) c.castShadow = true;
         });
         worldGroup.add(bot);
-        cylinderColliders.push({ x: 2.0, z: 0.8, radius: 0.55, minY: 0, maxY: 1.3 });
+        cylinderColliders.push({ x: 2.0, z: 0.8, radius: 0.55, minY: 0.14, maxY: 1.45 });
       })
       .catch(() => {});
   }

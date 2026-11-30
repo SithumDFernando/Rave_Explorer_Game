@@ -22,6 +22,7 @@ export const MANTLE_DURATION     = 0.28;
 export const SLAM_DIVE_SPEED     = -20.0;
 export const PLAYER_RADIUS       = 0.36;
 export const PLAYER_HEIGHT       = 1.33;
+export const MAX_STEP_HEIGHT     = 0.34; // ~1/3 unit (33.3cm) step-up/step-down tolerance without jumping
 export const THROW_LIGHT_SPEED     = 7.0;
 export const THROW_LIGHT_MAX_SPEED = 19.0;
 export const THROW_HEAVY_SPEED     = 5.2;
@@ -482,7 +483,7 @@ export function getSupportHeight(x, z, currentY) {
   const footMargin = 0.22;
 
   // Central Deposit Beacon dais (radius ~1.62, top y = 0.18)
-  if (Math.hypot(x, z) <= 1.62 && 0.18 <= currentY + 0.36 && 0.18 > highest) {
+  if (Math.hypot(x, z) <= 1.62 && 0.18 <= currentY + MAX_STEP_HEIGHT && 0.18 > highest) {
     highest = 0.18;
   }
 
@@ -493,8 +494,20 @@ export function getSupportHeight(x, z, currentY) {
       z >= box.minZ - footMargin &&
       z <= box.maxZ + footMargin
     ) {
-      if (box.maxY <= currentY + 0.36 && box.maxY > highest) {
+      if (box.maxY <= currentY + MAX_STEP_HEIGHT && box.maxY > highest) {
         highest = box.maxY;
+      }
+    }
+  }
+
+  // Cylinder colliders & circular dais/platforms
+  for (const cyl of cylinderColliders) {
+    const dx = x - cyl.x;
+    const dz = z - cyl.z;
+    const maxR = cyl.radius + footMargin;
+    if (dx * dx + dz * dz <= maxR * maxR) {
+      if (cyl.maxY <= currentY + MAX_STEP_HEIGHT && cyl.maxY > highest) {
+        highest = cyl.maxY;
       }
     }
   }
@@ -510,7 +523,7 @@ export function getSupportHeight(x, z, currentY) {
       z >= crate.position.z - half - footMargin &&
       z <= crate.position.z + half + footMargin
     ) {
-      if (topY <= currentY + 0.36 && topY > highest) {
+      if (topY <= currentY + MAX_STEP_HEIGHT && topY > highest) {
         highest = topY;
       }
     }
@@ -538,7 +551,7 @@ export function resolveHorizontalCollisions(pos) {
 
   // Cylinder colliders (10 perimeter pillars + Central Beacon core column)
   for (const cyl of cylinderColliders) {
-    if (pos.y >= cyl.maxY - 0.1 || pos.y + playerH <= cyl.minY + 0.05) continue;
+    if (pos.y >= cyl.maxY - MAX_STEP_HEIGHT || pos.y + playerH <= cyl.minY + 0.05) continue;
     const dx = pos.x - cyl.x;
     const dz = pos.z - cyl.z;
     const dist = Math.hypot(dx, dz);
@@ -608,7 +621,7 @@ export function resolveHorizontalCollisions(pos) {
   }
 
   for (const box of allBoxes) {
-    if (pos.y >= box.maxY - 0.16 || pos.y + playerH <= box.minY + 0.05) {
+    if (pos.y >= box.maxY - MAX_STEP_HEIGHT || pos.y + playerH <= box.minY + 0.05) {
       continue;
     }
     const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
@@ -1327,7 +1340,7 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
   if (isMantling) {
     // Position is driven by mantle interpolation
   } else if (isGrounded) {
-    if (supportY >= rave.position.y - 0.24) {
+    if (supportY >= rave.position.y - MAX_STEP_HEIGHT) {
       rave.position.y = supportY;
     } else {
       isGrounded = false;
