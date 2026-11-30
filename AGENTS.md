@@ -15,11 +15,15 @@ This document provides instructions, technical specifications, and architectural
 - **Master Files**:
   - `assets/blender/rave_v0.blend`: Source mesh, materials, 62-bone armature (`Rave_Rig`), and animation actions.
   - `assets/models/Rave_Rigged.glb`: Optimized glTF 2.0 binary asset with skinning and baked animation clips.
-  - `src/game.js`: Entry module — HUD, game state, input, main `animate()` loop.
-  - `src/player.js`: Rave model loading, animation mixers, upper-body mask, physics, locomotion state machine, and all combat/emote triggers.
-  - `src/arena.js`: Floor, grid, pillars, beacon, platforms, ramps, physics crates, and energy core definitions.
-  - `src/scene.js`: Three.js scene, camera, renderer, orbit controls, and lighting.
-  - `src/audio.js`: Web Audio API synthesized chimes for all game events.
+  - `src/game.js`: Input orchestrator, main `animate()` loop, camera follow, and world lifecycle management.
+  - `src/player.js`: Rave model loading, animation mixers, upper-body mask, locomotion/combat state machine, dynamic object carry/slingshot throwing, and collision resolution.
+  - `src/ui.js`: Cyberpunk HUD updates, diagnostics modals, toast notifications, world switcher dropdown, and interaction buttons.
+  - `src/worlds/worldState.js`: Centralized registry for active colliders, dynamic physics props, interactables, and camera boundary limits.
+  - `src/worlds/arenaWorld.js`: Circular platforming arena with ramps, perimeter pillars, floating pads, and Energy Core deposit beacon.
+  - `src/worlds/scifiPlayground.js`: Modular Kenney sci-fi interior with interactive sliding blast doors, diagnostics computer terminal, QuadShell NPC, and patrolling drone.
+  - `src/worlds/outpostWorld.js`: Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulation props.
+  - `src/scene.js`: Three.js scene, camera, renderer, OrbitControls, and lighting.
+  - `src/audio.js`: Web Audio API synthesized sound generator for pickups, deposits, combat strikes, and slingshot throws.
   - `src/effects.js`: Particle burst system and shockwave rings.
 
 ---
@@ -35,20 +39,27 @@ Rave_explorer/
 ├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules (*.blend1, node_modules/, etc.)
 ├── src/
-│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons
+│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals
 │   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
 │   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
-│   ├── arena.js                # Floor, grid, pillars, beacon, platforms, ramps, cores, physics crates
+│   ├── arena.js                # Legacy arena geometry exports (preserved for standalone tests)
 │   ├── effects.js              # Particle burst system and shockwave rings
-│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
-│   └── game.js                 # HUD, game state, input, main animate() loop (entry point)
+│   ├── ui.js                   # HUD management, modal dialogs, toasts, world switcher
+│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, slingshot, physics
+│   ├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
+│   └── worlds/
+│       ├── worldState.js       # Collider registry, dynamic prop tracking, clearWorldArrays
+│       ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
+│       ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
+│       └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, campfire, surge button)
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender 5.0 source file
 │   ├── models/
-│   │   └── Rave_Rigged.glb     # Primary glTF 2.0 export with baked animations
+│   │   └── Rave_Rigged.glb     # Primary glTF 2.0 export with 17 baked animations
 │   ├── raw/
 │   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose model before rigging
+│   ├── external/               # CC0 1.0 modular kits (Kenney Space/Nature/Conveyor, Quaternius)
 │   └── references/             # Concept art, reference sheets, and design iterations
 └── docs/
     ├── improvements.md         # Planned game feel & combat enhancement roadmap
@@ -129,16 +140,25 @@ Blender runs on port `9876`. When using `execute_blender_code`:
 
 ## 5. Animation Catalog (24 fps)
 
-| Action Name  | Frame Range   | Behavior / Dynamics                                                                 |
-| :----------- | :------------ | :---------------------------------------------------------------------------------- |
-| `Idle`       | 1–61 (2.5 s)  | Neutral standing, inward palms, subtle breathing, head look, soft ear twitch        |
-| `Walk`       | 1–25 (1.0 s)  | Natural stride (2.5 m/s), opposing forward/back arm swing, knee lift, heel-toe roll |
-| `Run`        | 1–17 (0.67 s) | High-speed forward sprint (4.6 m/s), forward bent elbows, double pelvis bounce      |
-| `Jump_Start` | 1–7 (0.25 s)  | Compression anticipation into explosive upward launch                               |
-| `Jump_Air`   | 1–17 (0.67 s) | Mid-air tuck pose with high front knee, fluttering ear flaps                        |
-| `Jump_Land`  | 1–9 (0.33 s)  | Ground impact squash absorption and recovery                                        |
-| `Dash`       | 1–13 (0.50 s) | Forward horizontal burst (8.5 m/s), arms pinned to hips, aerodynamic ears           |
-| `Wave`       | 1–49 (2.0 s)  | Isolated emote: left arm raises and waves; lower body, hips, and torso stay still   |
+| Action Name | Frame Range | Behavior / Dynamics |
+| :--- | :--- | :--- |
+| `Idle` | 1–61 (2.5 s loop) | Neutral standing, inward palms, relaxed curled fingers, subtle breathing, head look, soft ear twitch |
+| `Walk` | 1–25 (1.0 s loop) | Natural stride (2.5 m/s), opposing forward/back arm swing, forward elbow flexion, knee lift, heel-toe roll |
+| `Run` | 1–17 (0.67 s loop) | High-speed forward sprint (4.6 m/s), forward bent elbows, lead knee drive, double pelvis bounce |
+| `Jump_Start` | 1–7 (0.25 s) | Compression anticipation into explosive upward launch |
+| `Jump_Air` | 1–17 (0.67 s loop) | Mid-air tuck pose with high front knee, fluttering ear flaps |
+| `Jump_Land` | 1–9 (0.33 s) | Ground impact squash absorption and recovery |
+| `Dash` | 1–13 (0.50 s) | Forward horizontal burst (8.5 m/s), arms pinned to hips, aerodynamic ears |
+| `Wave` | 1–49 (2.0 s) | Isolated emote: left arm raises and waves; lower body, hips, and torso stay still |
+| `Victory` | 1–49 (2.0 s) | Celebratory anticipation crouch into joyful hop, dual-arm fist pump, and perked ear flaps |
+| `Punch_1` | 1–11 (0.42 s) | Fast Left Jab with torso twist and pronated fist (upper-body masked) |
+| `Punch_2` | 1–13 (0.50 s) | Hard Right Cross with counter-twist and left guard (upper-body masked) |
+| `Punch_3` | 1–17 (0.67 s) | Heavy Upward Shoryuken / Uppercut finisher (upper-body masked) |
+| `Spin_Kick` | 1–19 (0.75 s) | Full-body 360° spinning roundhouse leg sweep with radial knockback |
+| `Ground_Slam_Dive` | 1–9 (0.33 s loop) | Aerodynamic downward dive with fists aimed at the floor |
+| `Ground_Slam_Impact`| 1–13 (0.50 s) | Deep superhero crouch smashing both fists into the floor with recovery |
+| `Guard` | 1–13 (0.50 s loop) | Crossed-forearm defensive guard projecting a hexagonal cyan shield (upper-body masked) |
+| `Frontflip` | 1–15 (0.58 s) | Tucked 360° forward somersault for acrobatic double jump with cyan thruster ring |
 
 ### Export Rules (Crucial!)
 
@@ -171,21 +191,26 @@ To prevent NLA track bleed where one animation corrupts another (e.g., walk legs
 
 | File | Responsibility |
 |:--|:--|
+| `src/game.js` | Main entry point, animation loop, camera follow, input handling, and world lifecycle |
+| `src/player.js` | Rave model loading, animation mixers, upper-body bone mask, locomotion/combat state machine, slingshot aiming, physics |
+| `src/ui.js` | DOM UI management, HUD updates, modal dialogs, toasts, world switcher dropdown, mobile controls |
+| `src/worlds/worldState.js` | Shared world collider registry, dynamic prop tracking (`physicsCrates`, `throwableCubes`), and camera raycast boundaries |
+| `src/worlds/arenaWorld.js` | Circular platforming arena with ramps, pillars, floating pads, and Central Deposit Beacon |
+| `src/worlds/scifiPlayground.js` | Modular Kenney sci-fi interior with interactive sliding blast doors, diagnostics terminal, QuadShell NPC, and patrol drone |
+| `src/worlds/outpostWorld.js` | Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulator props |
 | `src/scene.js` | Scene, camera, renderer, OrbitControls, lighting, resize handler |
-| `src/audio.js` | Web Audio API synthesized chimes (`ensureAudio`, `playChime`) |
-| `src/arena.js` | Floor, grid, pillars, beacon, platforms, ramps, physics crates, energy cores |
+| `src/audio.js` | Web Audio API synthesized sound generator (`ensureAudio`, `playChime`) |
 | `src/effects.js` | Particle bursts (`spawnBurst`), shockwave rings (`spawnShockwave`), `updateEffects` |
-| `src/player.js` | Rave model load, animation mixers, upper-body mask, locomotion state machine, collision, physics, all triggers |
-| `src/game.js` | HUD update, game state, input (keyboard + mouse), main `animate()` loop — **entry point** |
 
-### Locomotion State Machine
+### Locomotion & Combat State Machine
 
-- **State variables**: `isGrounded`, `isDashing`, `isLanding`, `isWaving`, `velocityY` (all in `src/player.js`).
-- **Transitions**:
-  - Grounded: `Idle` ↔ `Walk` ↔ `Run` (toggled via `Shift`).
-  - Jump triggered: `Jump_Start` (one-shot) → `Jump_Air` (looping while airborne) → `Jump_Land` (on touchdown) → `Idle` or locomotion.
-  - Dash triggered: `Dash` (one-shot, overrides movement for 0.36 s at 8.5 m/s with 0.75 s cooldown).
-  - Emote (`Wave`): Only allowable when `isGrounded` and not dashing.
+- **State variables**: `isGrounded`, `isDashing`, `isDodging`, `isMantling`, `isLanding`, `isWaving`, `isCelebrating`, `isPunching`, `comboStep`, `isSpinKicking`, `isGroundSlamming`, `isSlamImpacting`, `isGuarding`, `isSlingshotAiming`, `heldObject`, `velocityY`.
+- **Transitions & Capabilities**:
+  - **Locomotion**: `Idle` ↔ `Walk` ↔ `Run` (toggled via `Shift`).
+  - **Jumping & Vaulting**: Grounded `Space` triggers `Jump_Start` → `Jump_Air` → `Jump_Land`. Airborne `Space` triggers `Frontflip` double jump (+5.8 m/s). Approaching a chest-high ledge with `Space` triggers smooth `Mantle` vault.
+  - **Acrobatics & Dash**: `Q` triggers high-speed forward `Dash` (8.5 m/s). `Alt` / `X` triggers tactical `Dodge_Roll` (7.2 m/s forward 360° somersault with dust burst).
+  - **Upper-Body Mecha Combat**: `F` / `Left-Click` triggers chained 3-hit combo (`Punch_1` → `Punch_2` → `Punch_3`) layered via upper-body bone masking. `Shift+F` / `V` triggers full-body `Spin_Kick`. Airborne `C` / `F` triggers `Ground_Slam_Dive` → `Ground_Slam_Impact` with camera shake and radial shockwave. Hold `B` / `Right-Click` triggers `Guard` with hexagonal energy barrier.
+  - **Dynamic Manipulation & Slingshot**: `G` picks up light mini-cubes (`Hand.R`) or heavy crates (`Chest`). Holding & dragging `Right-Click` while carrying freezes camera orbit to pull back an Angry Birds-style 3D slingshot with tension band, 40-point ballistic collision arc, and landing reticle. Releasing throws along the aim vector.
 
 ### Browser Caching Mitigation
 

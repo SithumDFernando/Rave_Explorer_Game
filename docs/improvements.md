@@ -1,120 +1,100 @@
 # Rave Explorer — Future Improvements & Roadmap
 
-This document outlines key enhancement paths for **Rave Explorer** across character expression, gameplay environment, procedural controls, and audiovisual feedback.
+This document outlines key enhancement paths for **Rave Explorer** across character expression, sound design, procedural animation, interactive mini-games, and combat encounters.
 
 ---
 
-## Option 1: Swappable Facial Expressions & Visor Emotes (Character Expression)
+## Current Prototype Implementation Status
 
-Currently, Rave's blue digital eyes and smile are baked statically into the main diffuse texture (`Image_0`). Adding dynamic facial expressions will give the mascot distinct personality and situational feedback.
+As of the latest milestone, the following foundational systems have been built into the runtime engine:
+- **Locomotion & Acrobatics**: 17 baked animations, Double Jump (`Frontflip`), Tactical Dodge Roll (`Alt`/`X`), Ledge Vault & Mantle.
+- **Mecha Combat**: Upper-body bone masking, 3-Hit Punch Combo (`F`/`Left-Click`), Spinning Sweep (`Shift+F`/`V`), Mid-Air Ground Slam (`C`/`F`), and Energy Shield (`B`/`Right-Click`).
+- **Dynamic Props & Slingshot**: Light cube & heavy crate manipulation, 3D Angry Birds slingshot trajectory aiming with tension line, 40-point ballistic collision arc, and landing reticle.
+- **Multi-World Architecture**: World switcher supporting **Arena Prototype**, **Sci-Fi Playground** (interior with sliding blast doors, diagnostics terminal, NPC companion), and **Scrapyard Oasis** (open-air valley with conveyor belts, campfire, interactive props).
+- **Core Audio & VFX**: Synthesized Web Audio API chimes for pickups, deposits, combat strikes, and particle bursts.
 
-### Implementation Plan:
-1. **Curved Visor Overlay Mesh**:
-   - Model a light curved quad/visor shield slightly offset (`~1-2 mm`) in front of the dark visor face.
-   - Parent to the `Head` deform bone in `assets/blender/rave_v0.blend` and weight 100% to `Head`.
-2. **Digital Sprite Sheet / Dynamic Canvas Material**:
-   - Create an emissive material with an unlit shader or glowing additive blending.
-   - Design classic mecha/chibi eye states:
-     - **Neutral / Blink**: Normal curved slit eyes with subtle periodic blinking.
-     - **Happy (`^ ^`)**: Triggered upon collecting an Energy Core or when waving.
-     - **Focused / Determined (`> <` or slanted)**: Triggered during sprint (`Run`), jump takeoff (`Jump_Start`), or `Dash`.
-     - **Surprised / Shocked (`O O`)**: Triggered during mid-air float (`Jump_Air`) or hard landings (`Jump_Land`).
+---
+
+## 1. Dynamic Visor Face & Digital Emotes (Character Personality)
+
+Currently, Rave's blue digital eyes and smile are baked statically into the main diffuse texture (`Image_0`). Adding a dynamic visor face system elevates Rave from a static robot into an expressive, living mascot character.
+
+### Technical Implementation:
+1. **Dynamic Visor Overlay**:
+   - Model or procedurally construct a lightweight curved quad shield offset slightly (`~1–2 mm`) in front of the helmet visor, parented to the `Head` bone (`bones['Head']`).
+   - Alternatively, bind a dynamic 2D HTML Canvas texture to an emissive material with additive blending (`THREE.AdditiveBlending`).
+2. **Digital Eye States & Sprite Frames**:
+   - **Idle / Blink**: Curved calm eyes with periodic natural blinks and subtle gaze drift.
+   - **Happy (`^ ^`)**: Triggered upon collecting an Energy Core, triggering `Wave`, petting the QuadShell NPC, or during `Victory`.
+   - **Determined / Focused (`> <` or slanted angular mecha eyes)**: Triggered during `Run`, `Dash`, chained punch strikes, and slingshot pullback aiming.
+   - **Surprised / Shocked (`O O` or spiral dizzy eyes)**: Triggered during mid-air float (`Jump_Air`), hard landings (`Jump_Land`), or taking heavy impacts.
+   - **Scanning / Guard Matrix (`[ - - ]` with scanline sweep)**: Triggered when raising the hexagonal Energy Shield.
 3. **State Machine Hookup**:
-   - In `main.js`, bind sprite frame/UV offset switching directly to the character controller state transitions.
+   - In `src/player.js`, bind visor texture/UV state switching directly to the character controller state transitions (`activeName`, `isPunching`, `isGuarding`, `isSlingshotAiming`).
 
 ---
 
-## Option 2: Arena & Platforming Gameplay (World & Mechanics)
+## 2. Locomotion SFX & Synthesized Robotic Audio (Sound Design & Immersion)
 
-Upgrade the test environment from a flat circular floor into an interactive platforming playground that fully exercises Rave's jump and dash capabilities.
+While combat, pickup, and throw audio are functional, character locomotion and character vocalization remain silent. We can expand `src/audio.js` using the Web Audio API without requiring heavy external audio files.
 
-### Implementation Plan:
-1. **Verticality & Elevated Platforms**:
-   - Add elevated sci-fi platforms, floating metal pads, ramps, and obstacles within the arena.
-   - Implement simple bounding-box (AABB) or raycast platform collision in `main.js` so Rave can jump onto surfaces at varying heights.
-2. **Core Collection VFX & Central Deposit**:
-   - Add glowing particle bursts and sound chimes when collecting an Energy Core.
-   - Add an arena central beacon / receptacle where collected cores must be deposited to complete the objective.
-3. **Celebratory Victory Sequence**:
-   - Author a dedicated victory animation in Blender (e.g., dual-arm fist pump, victory jump, or joyful spin) to replace the generic `Wave` trigger upon core completion.
+### Technical Implementation:
+1. **Dynamic Mechanical Footsteps**:
+   - Synthesize rhythmic metallic foot taps/clinks matching the `Walk` cycle (1.0 s / 2 steps) and `Run` sprint (0.67 s / 2 steps).
+   - Frequency and filter modulation based on ground surface (metallic clink on platforms/crates, soft thud on ground/terrain).
+2. **Acrobatic Thruster Audio**:
+   - White-noise bandpass filter sweeps creating jet booster whoosh effects during `Dash` and double jump `Frontflip`.
+3. **Landing Impact Thud**:
+   - Low-frequency sine pitch-drop shock thump when touching down from falls and high jumps.
+4. **Cute Robotic Chirps & Vox**:
+   - Procedural FM-synthesized chirps, beeps, and melodic whistles (Wall-E / R2-D2 inspired) triggered on `Wave`, pressing interactive buttons, or interacting with terminals and NPCs.
 
 ---
 
-## Option 3: Advanced Movement, Acrobatics & Combat Abilities (Feel, Juice & Mechanics)
+## 3. Procedural Secondary Motion & Leaning (Game Feel & Polish)
 
-Expand Rave's locomotion and action capabilities into a rich mecha platformer/brawler move set. By leveraging Three.js procedural bone manipulation, upper-body animation masking, and focused action cycles baked in Blender, Rave can seamlessly perform acrobatic maneuvers, combat strikes, and dynamic object manipulation without locking locomotion.
+Leverage Three.js procedural bone manipulation on top of active animation cycles to give Rave natural weight, physics responsiveness, and organic character behavior.
 
-### Phase 3A: Core Procedural Polish & Upper-Body Decoupling (Foundation)
+### Technical Implementation:
 1. **Dynamic Leaning & Banking**:
-   - Procedurally roll and pitch Rave's `Root` and `Spine` bones into sharp steering turns during `Run` and `Dash`, giving natural weight, inertia, and momentum.
-2. **Dynamic Head Tracking (Look-At)**:
-   - Compute look-at vectors toward points of interest (nearest Energy Core, held objects, interactive beacons, or camera target).
-   - Procedurally offset `Head` Euler angles with clamped limits when in `Idle` or approaching targets.
-3. **Upper-Body Animation Masking / Layering**:
-   - Decouple the upper body (`Spine`, `Chest`, `Clavicle`, arms, and hands) from the lower body (`Pelvis`, legs, feet) using Three.js animation masking/additive layers.
-   - Enables executing upper-body emotes, punches, and carries *while* walking, sprinting, or jumping rather than forcing an abrupt full stop.
+   - Procedurally roll and pitch Rave's `Root` and `Spine` bones into sharp steering turns during `Run` and `Dash` based on player angular velocity.
+   - Apply gentle deceleration pitch tilt when releasing movement keys (leaning back on sudden stops).
+2. **Head Look-At Tracking**:
+   - Procedurally orient Rave's `Head` bone to gaze toward points of interest (nearest Energy Core, held props, interactive terminals, NPC QuadShell, or camera crosshair).
+   - Clamp rotation to realistic anatomical limits (`±45°` yaw, `±25°` pitch) and smoothly blend in/out when targets enter or leave detection range.
+3. **Ear-Flap Physics Inertia**:
+   - Procedurally add subtle secondary spring/flutter to `EarFlap.L` and `EarFlap.R` pitch angles during high-velocity falls, sudden directional snaps, and jump takeoffs.
 
 ---
 
-### Phase 3B: Advanced Mobility & Acrobatics
-1. **Crouch & Crouch-Walk**:
-   - **Input**: Hold `C` / `Ctrl`.
-   - **Behavior**: Lowers `Pelvis` with deep knee and hip flexion. Dynamically adjusts player collision box height (`PLAYER_HEIGHT` reduced from `1.33` to `0.85`), allowing Rave to slide under low obstacles and access concealed passages.
-2. **Tactical Dodge Roll**:
-   - **Input**: Press `C` while moving / `Alt`.
-   - **Behavior**: Forward tuck-and-roll somersault (`360°` `Root` pitch rotation over 0.45 s) providing a burst of speed and temporary invulnerability frames with dust particle bursts.
-3. **Frontflip (Double Jump)**:
-   - **Input**: Press `Space` while airborne (`!isGrounded`).
-   - **Behavior**: Upward aerodynamic propulsion boost (`+5.8 m/s`) paired with a high tucked forward somersault (`Frontflip` action) accompanied by cyan jet thruster particle rings.
-4. **Ledge Vault & Mantle** *(Bonus)*:
-   - **Input**: `Space` while moving toward a chest-high platform or crate edge.
-   - **Behavior**: Raycast/collider detection triggers a smooth mantle animation, lifting Rave onto the ledge.
+## 4. Destructible Target Alley & Slingshot Bowling Mini-Game (Interactive Gameplay)
+
+Put Rave's Angry Birds slingshot throwing, dynamic crate manipulation, and melee strikes to work in a dedicated interactive playground activity.
+
+### Technical Implementation:
+1. **Target Alley / Destruction Zone**:
+   - Place stackable pyramid targets, bowling pin props, and holographic bullseye targets in the **Arena Prototype** or **Scrapyard Oasis**.
+2. **Physics Impact & Destruction**:
+   - When struck by thrown cubes/crates, roundhouse kicks, or ground slam shockwaves, stacked targets topple and shatter into lightweight physics debris with spark bursts.
+3. **Score & Feedback System**:
+   - Floating "+100 PTS", "BULLSEYE!", and "STRIKE!" text popups in world space.
+   - Dynamic combo multiplier and HUD high-score tracker.
+   - Timed target challenge mode with core rewards upon reaching target thresholds.
 
 ---
 
-### Phase 3C: Mecha Combat & Fighting Actions
-1. **3-Hit Punch Combo**:
-   - **Input**: `F` or `Left-Click` (chained inputs).
-   - **Behavior**:
-     - **Strike 1**: Fast Left Jab.
-     - **Strike 2**: Hard Right Cross.
-     - **Strike 3**: Heavy Upward Shoryuken / Uppercut finisher.
-     - Supported by Upper-Body Masking so jabs can be thrown while advancing or retreating.
-2. **Spinning Sweep / Roundhouse Kick**:
-   - **Input**: `Shift + F` or `V`.
-   - **Behavior**: 360° spinning leg sweep with high knockback that can stagger targets or shove physics crates.
-3. **Ground Slam (Aerial Dive)**:
-   - **Input**: `C` or `F` while mid-air.
-   - **Behavior**: Fast downward dive rocket attack, smashing both fists into the floor with camera shake and a radial shockwave particle ring on impact.
-4. **Energy Shield / Guard Stance** *(Bonus)*:
-   - **Input**: Hold `Right-Click` or `B`.
-   - **Behavior**: Raises forearms in a crossed defensive guard with a translucent glowing cyan hexagonal energy barrier.
+## 5. Combat Training Drones & Hostile Bot Encounters (Combat Loop & AI)
 
----
+Give Rave's 3-hit combo, roundhouse kick, ground slam, and defensive guard active challenges to confront.
 
-### Phase 3D: Dynamic Object Manipulation & Throwing
-1. **Bone Socket Attachment**:
-   - Define dedicated socket attachment points: single-hand socket at `Hand.R` and dual-hand hold socket centered at `Chest` level.
-2. **One-Handed Carry & Side-Arm Toss**:
-   - **Input**: `G` near light collectibles / mini-cubes.
-   - **Behavior**: Attaches object to `Hand.R`. Rave maintains full walk and jump speed. Pressing `G` or `Left-Click` hurls the object along the camera aim vector.
-3. **Two-Handed Heavy Carry & Overhead Heave**:
-   - **Input**: `G` near large crates or heavy power modules.
-   - **Behavior**: Procedural dual-arm grip around the prop with slight movement speed penalty. Pressing `G` triggers an explosive two-handed overhead heave forward with gravity arc trajectory calculation.
-4. **Trajectory Arc & Aiming**:
-   - Combine camera pitch with Rave's movement velocity to allow lobbing objects onto elevated platforms or directly into the Central Deposit Beacon.
-
----
-
-## Option 4: Audio & Synthesized Sound Effects (SFX)
-
-Add audio feedback using the Web Audio API or lightweight audio clips to match character actions and interactions.
-
-### Implementation Plan:
-1. **Locomotion Audio**:
-   - Footstep thuds with distinct timing and pitch for `Walk` vs. `Run`.
-   - Jump whoosh on takeoff (`Jump_Start`) and impact thud on landing (`Jump_Land`).
-2. **Action & Interaction SFX**:
-   - Booster jet burst / futuristic sci-fi whoosh for `Dash`.
-   - High-energy chimes / pickup tones when gathering Energy Cores.
-   - Cute robotic chirp or electronic wave sound when triggering the `Wave` emote.
+### Technical Implementation:
+1. **Patrol & Aggro AI**:
+   - Small hovering rogue drones or walking scout bots patrolling designated zones in the **Sci-Fi Playground** corridor or **Arena Prototype**.
+   - Simple state machine: `Patrol` → `Detect / Alert` → `Pursuit` → `Attack Windup` → `Strike`.
+2. **Hit Reactions & Recoil**:
+   - Mesh flash (red emissive highlight) when hit by punches, kicks, or thrown props.
+   - Directional knockback impulse pushing drones backward.
+3. **Guard & Shield Parrying**:
+   - Raising the Energy Shield (`Right-Click` / `B`) right as an incoming projectile or melee hit lands triggers a parry shockwave, temporarily staggering the attacker.
+4. **Defeat Explosion & Rewards**:
+   - Explodes into harmless sparks and metal scrap when health depletes, dropping Energy Cores or collectible repair gears.
