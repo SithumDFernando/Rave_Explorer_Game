@@ -54,12 +54,13 @@ function animate() {
   }
 
   const holding = isHoldingObject();
-  if (suppressed) {
+  const customCam = Boolean(activeWorld.instance?.overrideLocomotion);
+  if (suppressed || customCam) {
     controls.enabled = false;
   } else if (!holding && !controls.enabled) {
     controls.enabled = true;
   }
-  ui.setAimReticle(!suppressed && holding && isAimingSlingshot(), getThrowPower());
+  ui.setAimReticle(!suppressed && !customCam && holding && isAimingSlingshot(), getThrowPower());
 
   const raveObj = getRave();
   if (activeWorld.instance && !pausedOrResult) {
@@ -77,7 +78,9 @@ function animate() {
     updateInteractPrompt(raveObj);
   }
 
-  updateFollowCamera(raveObj, dt);
+  if (!activeWorld.instance?.updateCamera?.(camera, controls, raveObj, dt)) {
+    updateFollowCamera(raveObj, dt);
+  }
 
   renderer.render(scene, camera);
 }

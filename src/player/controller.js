@@ -143,6 +143,10 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
 
   if (!rave) return;
 
+  if (worldInstance && worldInstance.overrideLocomotion) {
+    return;
+  }
+
   if (dashCooldown > 0) setMotionState({ dashCooldown: Math.max(0, dashCooldown - dt) });
   if (dodgeCooldown > 0) setMotionState({ dodgeCooldown: Math.max(0, dodgeCooldown - dt) });
 

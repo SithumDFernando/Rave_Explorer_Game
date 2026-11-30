@@ -2,6 +2,7 @@
 import { createSkyboundWorld } from './skybound/world.js';
 import { createCatapultWorld } from './catapult/world.js';
 import { createVaultWorld } from './vault/world.js';
+import { createOverdriveWorld } from './overdrive/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -52,9 +53,9 @@ export const MINIGAME_LIST = [
     colorInt: 0x22c55e,
     scoreType: 'time',
     objective: 'Sprint the hazard corridor to the finish line with 3 shields.',
-    controlsHint: 'A / D Switch Lanes • Space Jump • X Roll',
-    implemented: false,
-    worldFactory: null,
+    controlsHint: 'A / D Switch Lanes • Space Jump • X / S Roll',
+    implemented: true,
+    worldFactory: (context) => createOverdriveWorld(context),
   },
   {
     id: 'deadeye',

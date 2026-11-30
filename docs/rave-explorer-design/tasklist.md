@@ -101,13 +101,13 @@
 ## Wave 2: Alternate Modes
 
 ### 04. Overdrive (Three-Lane Runner)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/04-overdrive.md`.
-- [ ] Continuous moving tunnel / speedway with fixed forward velocity.
-- [ ] 3-lane snap locomotion (`A`/`D` or `Left`/`Right` swipe).
-- [ ] Low barriers requiring `Space` jump / `Frontflip`.
-- [ ] High laser gates requiring `Alt` / `X` slide / roll.
-- [ ] Collectible energy sparks and speed boost pads.
-- [ ] 60-second survival distance goal.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/04-overdrive.md`.
+- [x] Continuous moving tunnel / speedway with fixed forward velocity.
+- [x] 3-lane snap locomotion (`A`/`D` or `Left`/`Right` swipe).
+- [x] Low barriers requiring `Space` jump / `Frontflip`.
+- [x] High laser gates requiring `Alt` / `X` slide / roll.
+- [x] Collectible energy sparks and speed boost pads.
+- [x] 60-second survival distance goal.
 
 ### 05. Deadeye (First-Person Target Gallery)
 - [ ] Spec reference: `docs/rave-explorer-design/minigames/05-deadeye.md`.

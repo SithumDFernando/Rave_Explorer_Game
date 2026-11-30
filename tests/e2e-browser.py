@@ -326,14 +326,70 @@ def main():
                 throw new Error('Hub stat labels were not restored after Vault exit');
               }
 
+              // 5d. Overdrive mini-game (countdown, auto-run, lane switch, jump, roll, finish, retry, hub return)
+              m.enterMinigame('overdrive');
+              if (m.state !== 'PLAYING' || w.activeWorld.id !== 'overdrive') {
+                throw new Error('Failed to enter Overdrive');
+              }
+              if (document.querySelector('#stat-label-1').textContent !== 'Shields:') {
+                throw new Error('Overdrive HUD did not set Shields label');
+              }
+              // Wait out 2.4s countdown + 0.5s run
+              for (let j = 0; j < 60; j++) tick(0.05);
+              if (p.getRave().position.z >= -2.0) {
+                throw new Error(`Overdrive Rave did not auto-run forward: z=${p.getRave().position.z}`);
+              }
+              // Single discrete lane switch right (D) -> moves toward x = +2.2
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', repeat: false }));
+              for (let j = 0; j < 8; j++) tick(0.05);
+              if (p.getRave().position.x <= 1.2) {
+                throw new Error(`Overdrive lane switch right failed: x=${p.getRave().position.x}`);
+              }
+              // Roll (X) sets isDodging
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyX', repeat: false }));
+              tick(0.05);
+              if (!p.isDodging) throw new Error('Overdrive roll did not activate isDodging');
+              // Jump (Space)
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', repeat: false }));
+              tick(0.05);
+              if (p.getRave().position.y <= 0.05) {
+                throw new Error(`Overdrive jump failed: y=${p.getRave().position.y}`);
+              }
+              // Retry for clean shield count, wait out countdown, then run over gap without jumping -> deducts 1 shield
+              m.retryMinigame();
+              for (let j = 0; j < 50; j++) tick(0.05);
+              const shieldsBeforeGap = document.querySelector('#carried-count').textContent;
+              p.getRave().position.set(0, 0, -179.5);
+              for (let j = 0; j < 14; j++) tick(0.05);
+              const shieldsAfterGap = document.querySelector('#carried-count').textContent;
+              if (shieldsAfterGap === shieldsBeforeGap) {
+                throw new Error(`Overdrive gap did not reduce shields: ${shieldsAfterGap}`);
+              }
+              // Reach finish line
+              p.getRave().position.set(0, 0, -779.9);
+              tick(0.05);
+              tick(0.05);
+              if (m.state !== 'RESULT') throw new Error('Overdrive finish line did not transition to RESULT');
+              const overdriveMetric = document.querySelector('#result-metric').textContent;
+
+              // Retry Overdrive & return to Hub
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || Math.abs(p.getRave().position.z) > 0.1) {
+                throw new Error('Overdrive retry did not cleanly reset position');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+                throw new Error('Hub stat labels were not restored after Overdrive exit');
+              }
+
               // 6. Kiosk & Progress verification
               const progress = JSON.parse(localStorage.getItem('rave_explorer_progress_v1'));
-              for (const g of ['skybound', 'catapult', 'vault']) {
+              for (const g of ['skybound', 'catapult', 'vault', 'overdrive']) {
                 if (!progress?.games?.[g]?.completed) throw new Error(`Progress token missing for ${g}`);
               }
               m.openKioskModal();
               const kioskTokens = document.querySelector('#kiosk-token-count').textContent;
-              if (kioskTokens !== '3 / 6') throw new Error(`Expected 3 / 6 kiosk tokens, got ${kioskTokens}`);
+              if (kioskTokens !== '4 / 6') throw new Error(`Expected 4 / 6 kiosk tokens, got ${kioskTokens}`);
               document.querySelector('#btn-close-kiosk').click();
 
               // 7. 20 rapid hub returns & async load / WebGL memory hygiene
@@ -343,7 +399,7 @@ def main():
               const geoBeforeCycles = renderer.info.memory.geometries;
               const texBeforeCycles = renderer.info.memory.textures;
               for (let cycle = 0; cycle < 20; cycle++) {
-                const gameId = ['skybound', 'catapult', 'vault'][cycle % 3];
+                const gameId = ['skybound', 'catapult', 'vault', 'overdrive'][cycle % 4];
                 m.enterMinigame(gameId);
                 renderer.render(scene, camera);
                 m.returnToHub();

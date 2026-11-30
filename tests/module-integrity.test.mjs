@@ -219,4 +219,16 @@ test('Skybound and Catapult data configs are structurally valid', async () => {
   skyConfig.CHECKPOINT_DEFS.forEach((cp, idx) => {
     assert.equal(cp.index, idx + 1, 'Skybound checkpoints must be sequentially indexed 1..5');
   });
+
+  const odConfig = await import('../src/minigames/overdrive/config.js');
+  assert.ok(odConfig.COURSE_ELEMENTS.length > 20, 'Overdrive should define an authored course');
+  for (const el of odConfig.COURSE_ELEMENTS) {
+    assert.ok(el.z < 0 && el.z > -odConfig.COURSE_LENGTH, `Overdrive element z=${el.z} out of bounds`);
+    if (el.type === 'gap') {
+      assert.ok(Array.isArray(el.lanes) && el.lanes.length > 0);
+      for (const l of el.lanes) assert.ok(l >= 0 && l <= 2);
+    } else {
+      assert.ok(el.lane >= 0 && el.lane <= 2, `Invalid Overdrive lane ${el.lane}`);
+    }
+  }
 });

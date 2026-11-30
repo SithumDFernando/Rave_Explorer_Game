@@ -20,6 +20,7 @@ import {
 import { controls, renderer, camera } from '../scene.js';
 import { ui } from '../ui.js';
 import { minigameManager } from '../minigames/manager.js';
+import { activeWorld } from '../worlds/worldState.js';
 import { triggerNearestInteractable } from './interactions.js';
 
 // --- Input ---
@@ -73,6 +74,10 @@ export function bindInput() {
 
     if (minigameManager.isInputSuppressed()) {
       keys.clear();
+      return;
+    }
+
+    if (activeWorld.instance?.overrideLocomotion) {
       return;
     }
 
@@ -137,7 +142,7 @@ export function bindInput() {
 
   renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
   renderer.domElement.addEventListener('pointerdown', (e) => {
-    if (minigameManager.isInputSuppressed()) return;
+    if (minigameManager.isInputSuppressed() || activeWorld.instance?.overrideLocomotion) return;
     if (e.button === 0) {
       leftDownPos  = { x: e.clientX, y: e.clientY };
       leftDownTime = performance.now();
@@ -168,6 +173,12 @@ export function bindInput() {
     }
   }, { passive: false });
   window.addEventListener('pointerup', (e) => {
+    if (activeWorld.instance?.overrideLocomotion) {
+      leftDownPos = null;
+      rightDownPos = null;
+      rightDragged = false;
+      return;
+    }
     if (e.button === 0 && leftDownPos) {
       const dx   = e.clientX - leftDownPos.x;
       const dy   = e.clientY - leftDownPos.y;
