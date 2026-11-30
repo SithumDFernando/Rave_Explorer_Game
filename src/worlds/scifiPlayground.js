@@ -9,10 +9,7 @@ import {
   cameraColliders, interactables,
 } from './worldState.js';
 
-const KENNEY_BASE = './assets/external/Models/GLB%20format/';
-const QUAT_GLTF_BASE = './assets/external/glTF/';
-const MEGAKIT_GLTF_BASE = './assets/external/Modular%20SciFi%20MegaKit%5BStandard%5D/glTF/';
-const MEGAKIT_TEX_BASE = './assets/external/Modular%20SciFi%20MegaKit%5BStandard%5D/Textures/';
+import { ASSET_KITS } from './assetPaths.js';
 
 export function createScifiPlaygroundWorld() {
   let worldGroup = null;
@@ -201,7 +198,7 @@ export function createScifiPlaygroundWorld() {
 
     // 1. Kenney Modular Room & Corridor
     const addKenney = (file, pos, rotY = 0, addCamCol = true) =>
-      loadModel(KENNEY_BASE, file).then((gltf) => {
+      loadModel(ASSET_KITS.SCIFI_ARCH, file).then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         const m = gltf.scene;
         m.position.copy(pos);
@@ -216,15 +213,15 @@ export function createScifiPlaygroundWorld() {
         worldGroup.add(m);
       });
 
-    tasks.push(addKenney('room-large.glb', new THREE.Vector3(0, 0, 0)));
+    tasks.push(addKenney('room_large.glb', new THREE.Vector3(0, 0, 0)));
     tasks.push(addKenney('corridor.glb', new THREE.Vector3(0, 0, -12)));
     tasks.push(addKenney('corridor.glb', new THREE.Vector3(0, 0, -16)));
     tasks.push(addKenney('corridor.glb', new THREE.Vector3(0, 0, -20)));
-    tasks.push(addKenney('corridor-end.glb', new THREE.Vector3(0, 0, -24), Math.PI));
+    tasks.push(addKenney('corridor_end.glb', new THREE.Vector3(0, 0, -24), Math.PI));
 
     // Cap unused room doorways with MegaKit blocked door frames
     const addBlockedDoor = (pos, rotY) =>
-      loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Frame_Square_Blocked.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
+      loadModel(ASSET_KITS.SCIFI_ARCH, 'door_frame_square_blocked.gltf').then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         const m = gltf.scene;
         m.position.copy(pos);
@@ -240,9 +237,9 @@ export function createScifiPlaygroundWorld() {
     // 2. Mechanical Door at (0, 0, -10.0)
     tasks.push(
       Promise.all([
-        loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Frame_Square.gltf', MEGAKIT_TEX_BASE),
-        loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Metal.gltf', MEGAKIT_TEX_BASE),
-        loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Metal.gltf', MEGAKIT_TEX_BASE),
+        loadModel(ASSET_KITS.SCIFI_ARCH, 'door_frame_square.gltf'),
+        loadModel(ASSET_KITS.SCIFI_ARCH, 'door_metal.gltf'),
+        loadModel(ASSET_KITS.SCIFI_ARCH, 'door_metal.gltf'),
       ]).then(([frameGltf, leafLGltf, leafRGltf]) => {
         if (!mounted || epoch !== mountEpoch) return;
         const frame = frameGltf.scene;
@@ -275,9 +272,9 @@ export function createScifiPlaygroundWorld() {
       })
     );
 
-    // 3. Interactive Computer Terminal (MegaKit Prop_Computer)
+    // 3. Interactive Computer Terminal (MegaKit prop_computer)
     tasks.push(
-      loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Computer.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
+      loadModel(ASSET_KITS.SCIFI_PROPS, 'prop_computer.gltf').then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         const comp = gltf.scene;
         comp.position.set(-5.2, 0, -4.5);
@@ -294,7 +291,7 @@ export function createScifiPlaygroundWorld() {
 
     // 4. Environmental Props (Quaternius Sci-Fi Essentials + MegaKit)
     const addQuatProp = (file, pos, rotY = 0, scale = 1.0, withCollider = true) =>
-      loadModel(QUAT_GLTF_BASE, file).then((gltf) => {
+      loadModel(ASSET_KITS.SCIFI_PROPS, file).then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return gltf;
         const m = gltf.scene;
         m.position.copy(pos);
@@ -305,18 +302,18 @@ export function createScifiPlaygroundWorld() {
         return gltf;
       });
 
-    tasks.push(addQuatProp('Prop_Desk_Medium.gltf', new THREE.Vector3(-6.2, 0, -2.0), Math.PI * 0.5, 0.95));
-    tasks.push(addQuatProp('Prop_Chair.gltf', new THREE.Vector3(-5.0, 0, -2.0), -Math.PI * 0.5, 0.9));
-    tasks.push(addQuatProp('Prop_Crate_Large.gltf', new THREE.Vector3(6.8, 0, -6.5), 0.15, 0.85));
-    tasks.push(addQuatProp('Prop_Crate.gltf', new THREE.Vector3(7.2, 0, -3.8), -0.3, 0.85));
-    tasks.push(addQuatProp('Prop_Barrel1.gltf', new THREE.Vector3(6.4, 0, 6.2), 0, 1.0));
-    tasks.push(addQuatProp('Prop_Barrel1.gltf', new THREE.Vector3(7.2, 0, 5.5), 0.7, 1.0));
-    tasks.push(addQuatProp('Prop_Locker.gltf', new THREE.Vector3(-7.8, 0, 5.5), Math.PI * 0.5, 0.9));
-    tasks.push(addQuatProp('Prop_Shelves_WideShort.gltf', new THREE.Vector3(-7.6, 0, 1.5), Math.PI * 0.5, 0.9));
+    tasks.push(addQuatProp('prop_desk_medium.gltf', new THREE.Vector3(-6.2, 0, -2.0), Math.PI * 0.5, 0.95));
+    tasks.push(addQuatProp('prop_chair.gltf', new THREE.Vector3(-5.0, 0, -2.0), -Math.PI * 0.5, 0.9));
+    tasks.push(addQuatProp('prop_crate_large.gltf', new THREE.Vector3(6.8, 0, -6.5), 0.15, 0.85));
+    tasks.push(addQuatProp('prop_crate.gltf', new THREE.Vector3(7.2, 0, -3.8), -0.3, 0.85));
+    tasks.push(addQuatProp('prop_barrel.gltf', new THREE.Vector3(6.4, 0, 6.2), 0, 1.0));
+    tasks.push(addQuatProp('prop_barrel.gltf', new THREE.Vector3(7.2, 0, 5.5), 0.7, 1.0));
+    tasks.push(addQuatProp('prop_locker.gltf', new THREE.Vector3(-7.8, 0, 5.5), Math.PI * 0.5, 0.9));
+    tasks.push(addQuatProp('prop_shelves_wide_short.gltf', new THREE.Vector3(-7.6, 0, 1.5), Math.PI * 0.5, 0.9));
 
     // Animated Chest
     tasks.push(
-      addQuatProp('Prop_Chest.gltf', new THREE.Vector3(0, 0, -20.8), 0, 0.9, true).then((gltf) => {
+      addQuatProp('prop_chest.gltf', new THREE.Vector3(0, 0, -20.8), 0, 0.9, true).then((gltf) => {
         if (!mounted || !gltf) return;
         const mx = new THREE.AnimationMixer(gltf.scene);
         mixers.push(mx);
@@ -329,7 +326,7 @@ export function createScifiPlaygroundWorld() {
 
     // MegaKit animated fan & corridor floor lights
     tasks.push(
-      loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Fan_Small.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
+      loadModel(ASSET_KITS.SCIFI_PROPS, 'prop_fan_small.gltf').then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         const fan = gltf.scene;
         fan.position.set(0, 3.85, -14.0);
@@ -344,7 +341,7 @@ export function createScifiPlaygroundWorld() {
 
     for (const zPos of [-12.5, -16.5, -20.5]) {
       tasks.push(
-        loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Light_Floor.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
+        loadModel(ASSET_KITS.SCIFI_PROPS, 'prop_light_floor.gltf').then((gltf) => {
           if (!mounted || epoch !== mountEpoch) return;
           const l = gltf.scene;
           l.position.set(-1.35, 0, zPos);
@@ -355,9 +352,9 @@ export function createScifiPlaygroundWorld() {
       );
     }
 
-    // 5. Friendly Robot NPC (Quaternius Enemy_QuadShell re-themed friendly cyan)
+    // 5. Friendly Robot NPC (Quaternius enemy_quadshell re-themed friendly cyan)
     tasks.push(
-      loadModel(QUAT_GLTF_BASE, 'Enemy_QuadShell.gltf').then((gltf) => {
+      loadModel(ASSET_KITS.ROBOTS, 'enemy_quadshell.gltf').then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         quadNpc = gltf.scene;
         quadNpc.position.set(4.2, 0, -2.5);
@@ -386,9 +383,9 @@ export function createScifiPlaygroundWorld() {
       })
     );
 
-    // 6. Animated Patrolling Drone (Quaternius Enemy_EyeDrone)
+    // 6. Animated Patrolling Drone (Quaternius enemy_eyedrone)
     tasks.push(
-      loadModel(QUAT_GLTF_BASE, 'Enemy_EyeDrone.gltf').then((gltf) => {
+      loadModel(ASSET_KITS.ROBOTS, 'enemy_eyedrone.gltf').then((gltf) => {
         if (!mounted || epoch !== mountEpoch) return;
         eyeDrone = gltf.scene;
         eyeDrone.position.copy(DRONE_WAYPOINTS[0]);

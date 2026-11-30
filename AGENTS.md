@@ -33,7 +33,7 @@ These rules are non-negotiable. Every agent must adhere to them on every task.
 
 ### Rule 3: Reusable Assets & Modular Kit Discipline
 - **Reuse Over Reinvention**: Always prefer reusable assets, shared geometries, shared materials, and modular CC0 kits over one-off primitives or duplicated mesh models.
-- **Kit Hierarchy**: Prioritize standardized assets from `assets/external/` (Kenney Space/Sci-Fi, Nature, Conveyor kits, Quaternius packs).
+- **Kit Hierarchy**: Prioritize standardized assets from `assets/kits/` (curated, git-tracked CC0/Standard subsets organized into `scifi_architecture/`, `industrial/`, `scifi_props/`, `robots/`, `nature_ruins/`, `clutter/`, referenced via `ASSET_KITS` in `src/worlds/assetPaths.js`; raw source packs remain archived in `assets/external/`).
 - **Instancing & Texture Hygiene**: Clone preloaded models and share material instances across repeated props (e.g., crates, coins, pillars). Use `THREE.InstancedMesh` for repeated scene elements to minimize GPU draw calls.
 - *Deep Dive*: See [Physics, World Building & Asset Discipline](docs/physics-and-world-building.md).
 
@@ -150,6 +150,7 @@ src/
 │   └── progress.js         # LocalStorage persistence for tokens, best times, and scores
 └── worlds/
     ├── worldState.js       # Shared collider registry, dynamic prop tracking, clearWorldArrays
+    ├── assetPaths.js       # Centralized ASSET_KITS path registry for assets/kits/
     ├── hubWorld.js         # Central Hub atrium with 6 portals, kiosk, and district previews
     ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
     ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
@@ -179,7 +180,7 @@ Before reporting completion on any task, every agent must execute the following 
 
 1. [ ] **Colliders & Physics Check**: Verify that all newly added objects, platforms, and props have active colliders in `worldState.js` and do not allow player or prop pass-through.
 2. [ ] **3D Rendering Check**: Verify in the browser that there is no Z-fighting, shadow acne, inverted normals, or alpha sorting glitching on new meshes and materials.
-3. [ ] **Asset Reusability Check**: Ensure new assets utilize modular kits from `assets/external/` or shared material/geometry instances instead of redundant duplicate meshes.
+3. [ ] **Asset Reusability Check**: Ensure new assets utilize modular kits from `assets/kits/` (via `ASSET_KITS`) or shared material/geometry instances instead of redundant duplicate meshes.
 4. [ ] **Decoupled Architecture Check**: Ensure new features cleanly integrate through registries, lifecycle hooks, or managers without tightly coupling modules.
 5. [ ] **Human Biomechanics Check**: If animations or poses were modified, visually verify in Blender via `look` (front, side, three-quarter) that limbs swing oppositely, elbows flex forward, knees bend backward, and palms face inward.
 6. [ ] **Asset Gap Escalation**: If any needed asset, animation, or Blender extension was missing, verify it was clearly communicated to the user with actionable requirements.

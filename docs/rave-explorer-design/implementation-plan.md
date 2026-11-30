@@ -7,23 +7,24 @@
 
 ## 1. Asset Audit & Inventory Findings
 
-All required core 3D model assets specified across the design documents are **already present** in the repository under `assets/external/`. No immediate external 3D model downloads are required to commence development.
+All required core 3D model assets specified across the design documents are **curated and git-tracked** under `assets/kits/` (organized via `src/worlds/assetPaths.js`, with original source packs preserved in gitignored `assets/external/`). No immediate external 3D model downloads are required to commence Wave 1 or Wave 2 development.
 
-### Verified Existing Assets
-- **Sci-Fi & Hub Structure:**
-  - `Prop_Computer.gltf` (Kiosk & terminals)
-  - `Prop_Chest.gltf`, `Prop_Locker.gltf`, `Prop_Shelves_WideShort.gltf` (Vault & hub props)
-  - `Door_Frame_Square.gltf`, `Door_Metal.gltf` (Portals & blast doors)
-  - `room-large-variation.glb`, `corridor-corner.glb` (Modular rooms and hallways)
-  - `button-floor-square-small.glb`, `conveyor-stripe-corner.glb`, `piston-round.glb` (Switches, transit, and hazards)
-- **Props & Destructibles:**
-  - `Prop_Crate.gltf`, `Prop_Crate_Large.gltf`, `Prop_Barrel1.gltf` (Physics props, destructibles)
+### Verified Existing Assets (`assets/kits/`)
+- **Sci-Fi Architecture (`assets/kits/scifi_architecture/`):**
+  - `door_frame_square.gltf`, `door_frame_square_blocked.gltf`, `door_metal.gltf`, `gate_lasers.gltf`, `gate_door.gltf` (Portals, blast doors, laser barriers)
+  - `room_large.glb`, `room_large_variation.glb`, `room_small.glb`, `corridor.glb`, `corridor_corner.glb`, `corridor_wide.glb` (Modular rooms and hallways)
+  - `platform_metal.gltf`, `platform_round.gltf`, `platform_ramp_2.gltf`, `platform_stairs_2.gltf` (Elevated decks & stairs)
+- **Industrial (`assets/kits/industrial/`):**
+  - `button_floor_square.glb`, `button_floor_square_small.glb`, `conveyor_stripe.glb`, `conveyor_stripe_corner.glb`, `piston_round.glb`, `robot_arm_a.glb`, `lever_single.glb` (Switches, transit, and hazards)
+- **Sci-Fi Props & Destructibles (`assets/kits/scifi_props/`, `assets/kits/clutter/`):**
+  - `prop_computer.gltf`, `prop_access_point.gltf`, `prop_item_holder.gltf`, `prop_keycard.gltf` (Kiosk, terminals, sockets, keycards)
+  - `prop_chest.gltf`, `prop_locker.gltf`, `prop_shelves_wide_short.gltf` (Vault & hub props)
+  - `prop_crate.gltf`, `prop_crate_large.gltf`, `prop_barrel.gltf`, `prop_barrel_closed.gltf`, `crate_closed.glb`, `barrel_steel.glb` (Physics props, destructibles)
   - Procedural throwable mini-cubes (already integrated in runtime)
-- **Nature & Ruins (Skybound):**
-  - `kenney_nature-kit/Models/GLTF format/` (`bridge_wood.glb`, `bridge_stone.glb`, `platform_beach.glb`, `statue_obelisk.glb`)
-  - `Ultimate Modular Ruins Pack`
-- **Robots & Decorative NPCs:**
-  - `Enemy_QuadShell.gltf`, `Enemy_EyeDrone.gltf` (Hub decoration, drone hazards)
+- **Nature & Ruins (`assets/kits/nature_ruins/`):**
+  - `bridge_wood.glb`, `bridge_stone.glb`, `platform_stone.glb`, `platform_grass.glb`, `platform_beach.glb`, `statue_obelisk.glb`, `statue_column.glb`, `statue_column_damaged.glb`, `statue_ring.glb`, `cliff_block_stone.glb` (Note: `Ultimate Modular Ruins Pack` in `assets/external/` only ships FBX/OBJ/Blend; Kenney Nature Kit + MegaKit Platforms supply all GLB/glTF pieces)
+- **Robots & Decorative NPCs (`assets/kits/robots/`):**
+  - `enemy_quadshell.gltf`, `enemy_eyedrone.gltf` (Hub decoration, drone hazards)
 - **Character Asset:**
   - `assets/models/Rave_Rigged.glb` (62-bone armature, 17 baked animations)
 

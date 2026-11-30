@@ -48,11 +48,11 @@ Dynamic objects (crates, throwable items, balls, debris) must simulate realistic
 Avoid duplicating 3D models, creating one-off untextured primitives, or scattering custom geometries across worlds.
 
 ### A. Modular CC0 Kits First
-Before modeling custom objects from scratch, prioritize assets from the repository's standardized CC0 kits in `assets/external/`:
-- **Kenney Space Kit / Sci-Fi Kit**: Corridors, blast doors, control consoles, floor grates, antennae, wall panels.
-- **Kenney Nature Kit**: Rocks, cliffs, terrain platforms, trees, foliage.
-- **Kenney Conveyor Kit**: Belts, rollers, mechanical lifts, industrial props.
-- **Quaternius Modular Kits**: Sci-fi and mecha props.
+Before modeling custom objects from scratch, prioritize assets from the repository's curated, git-tracked kits in `assets/kits/` (imported via `ASSET_KITS` in `src/worlds/assetPaths.js`, sourced from `assets/external/`):
+- **Sci-Fi Architecture (`assets/kits/scifi_architecture/`)**: Rooms, corridors, blast doors, laser gates, ramps, stairs, platforms.
+- **Nature & Ruins (`assets/kits/nature_ruins/`)**: Bridges, stone/grass/beach platforms, obelisks, columns, cliffs, rocks, trees, camp props.
+- **Industrial (`assets/kits/industrial/`)**: Conveyors, pistons, robot arms, cranes, levers, floor buttons, safety barriers.
+- **Sci-Fi Props, Robots & Clutter (`assets/kits/scifi_props/`, `robots/`, `clutter/`)**: Terminals, crates, barrels, lockers, drones, and throwable props.
 
 ### B. Asset Instancing & Shared Resources
 - Never load the same `.glb` model multiple times with `GLTFLoader`. Load once into an asset cache and clone hierarchy:
@@ -70,7 +70,7 @@ Before modeling custom objects from scratch, prioritize assets from the reposito
 > AI agents must never silently compromise game quality, deliver broken animations, or hack bad temporary placeholders when an asset or tool capability is missing.
 
 If a task requires:
-1. **Missing 3D Models / Textures**: A prop, enemy, environmental centerpiece, or texture that is not available in `assets/external/` or `assets/models/`.
+1. **Missing 3D Models / Textures**: A prop, enemy, environmental centerpiece, or texture that is not available in `assets/kits/`, `assets/external/`, or `assets/models/`.
 2. **Missing Animation Actions**: An acrobatic or combat move that cannot be constructed properly with existing bones or keyframing.
 3. **Blender Extensions or Python Capabilities**: An advanced Blender feature (e.g., geometry nodes, rigid body cache bake, specific add-on) requiring human approval or installation.
 

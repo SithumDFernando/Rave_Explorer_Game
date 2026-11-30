@@ -14,16 +14,37 @@ Rave_explorer/
 ├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules for Blender backups and OS cache
 ├── src/
-│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons
+│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals
 │   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
 │   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
-│   ├── arena.js                # Floor, grid, pillars, beacon, platforms, ramps, cores, physics crates
 │   ├── effects.js              # Particle burst system and shockwave rings
+│   ├── ui.js                   # Encapsulated DOM HUD, modals, toasts, and loading screen
 │   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
-│   └── game.js                 # HUD, game state, input, main animate() loop (entry point)
+│   ├── game.js                 # HUD, game state, input, main animate() loop (entry point)
+│   ├── minigames/              # Shared mini-game lifecycle framework
+│   │   ├── manager.js          # Lifecycle state machine (HUB/READY/PLAYING/PAUSED/RESULT)
+│   │   ├── registry.js         # Selected 6 mini-game metadata & world factories
+│   │   └── progress.js         # LocalStorage completion tokens & personal bests
+│   └── worlds/                 # Decoupled 3D worlds & centralized asset paths
+│       ├── worldState.js       # Shared collider, dynamic prop, and interactable registries
+│       ├── assetPaths.js       # ASSET_KITS path registry for curated assets/kits/
+│       ├── hubWorld.js         # Central Hub atrium with 6 portals & progress kiosk
+│       ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
+│       ├── scifiPlayground.js  # Sci-Fi Playground (modular interior, blast door, terminal, NPCs)
+│       └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, camp, dynamic props)
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender project (mesh, Rave_Rig, actions)
+│   ├── kits/                   # Curated, git-tracked CC0/Standard 3D asset kits (112 models)
+│   │   ├── PROVENANCE.md       # Pack attributions, licenses, and asset optimization notes
+│   │   ├── licenses/           # Source pack license notices
+│   │   ├── textures/           # Shared PNG textures referenced via ../textures/
+│   │   ├── scifi_architecture/ # Rooms, corridors, doors, laser gates, ramps, platforms
+│   │   ├── industrial/         # Conveyors, pistons, robot arms, switches, barriers
+│   │   ├── scifi_props/        # Terminals, crates, barrels, lockers, chests, keycards
+│   │   ├── robots/             # enemy_quadshell.gltf, enemy_eyedrone.gltf
+│   │   ├── nature_ruins/       # Bridges, platforms, obelisks, columns, cliffs, trees
+│   │   └── clutter/            # Carryable/throwable objects & depot clutter
 │   ├── models/
 │   │   └── Rave_Rigged.glb     # Exported glTF 2.0 character with skin + baked animations
 │   ├── raw/
@@ -109,14 +130,14 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **World Switcher (`src/worlds/worldState.js`, `src/worlds/arenaWorld.js`, `src/worlds/scifiPlayground.js`)**:
   - Preserved the original circular platforming arena in `src/worlds/arenaWorld.js` and added a HUD **World Selector** (`#world-select`) to switch dynamically between **Arena Prototype** and **Sci-Fi Playground** without modifying `assets/models/Rave_Rigged.glb`.
   - Routed world colliders, dynamic physics props, interactables, and indoor camera-wall raycast clamping through `src/worlds/worldState.js`.
-- **Sci-Fi Playground (`assets/external/`, CC0 1.0)**:
-  - **Modular Architecture**: Kenney Modular Space Kit (`room-large.glb`, `corridor.glb`, `corridor-end.glb`) with AABB wall/floor colliders and capped unused doorways (`Door_Frame_Square_Blocked.gltf`).
-  - **Environmental Props**: Quaternius Sci-Fi Essentials & Modular SciFi MegaKit (`Prop_Desk_Medium.gltf`, `Prop_Chair.gltf`, `Prop_Crate.gltf`, `Prop_Crate_Large.gltf`, `Prop_Barrel1.gltf`, `Prop_Locker.gltf`, `Prop_Shelves_WideShort.gltf`, `Prop_Chest.gltf`, `Prop_Fan_Small.gltf`, `Prop_Light_Floor.gltf`).
-  - **Interactive Mechanical Door**: `Door_Frame_Square.gltf` + dual sliding `Door_Metal.gltf` leaves at the room-to-corridor threshold (`T` to toggle), dynamically enabling/disabling its blocking AABB collider.
-  - **Interactive Computer Terminal**: `Prop_Computer.gltf` (`T` to open `#terminal-modal` with facility diagnostics and remote door override).
-  - **Friendly Robot NPC & Patrolling Drone**: Quaternius `Enemy_QuadShell.gltf` (cyan-accented friendly companion with `Idle`/`Look`, proximity facing, and `T` greeting) and `Enemy_EyeDrone.gltf` (animated waypoint patrol through the corridor and main room with scanner spotlight).
-- **World 3 — Scrapyard Oasis (`src/worlds/outpostWorld.js`)**:
-  - Open-air mashup valley combining **Kenney Nature Kit** (`bridge_wood.glb`, `bridge_stone.glb`, `tent_detailedOpen.glb`, `campfire_stones.glb`, `tree_oak.glb`, `tree_pineTallA.glb`, `platform_*`, `statue_obelisk.glb`), **Kenney Conveyor / Industrial Kit** (`conveyor-stripe.glb`, `robot-arm-a.glb`, `piston-round.glb`, `crane.glb`, `lever-single.glb`, `button-floor-square.glb`), **Simulator Kits Sampler** (Gas Station, Factory, Apartment, Store `.glb` props), and **SciFi Props FreePack** (`terminal de control.glb`, `cofre.glb`, `barril.glb`, `lampara.glb`).
+- **Sci-Fi Playground (`src/worlds/scifiPlayground.js`, `assets/kits/`)**:
+  - **Modular Architecture**: Kenney Modular Space Kit (`room_large.glb`, `corridor.glb`, `corridor_end.glb`) with AABB wall/floor colliders and capped unused doorways (`door_frame_square_blocked.gltf`).
+  - **Environmental Props**: Quaternius Sci-Fi Essentials & Modular SciFi MegaKit (`prop_desk_medium.gltf`, `prop_chair.gltf`, `prop_crate.gltf`, `prop_crate_large.gltf`, `prop_barrel.gltf`, `prop_locker.gltf`, `prop_shelves_wide_short.gltf`, `prop_chest.gltf`, `prop_fan_small.gltf`, `prop_light_floor.gltf`).
+  - **Interactive Mechanical Door**: `door_frame_square.gltf` + dual sliding `door_metal.gltf` leaves at the room-to-corridor threshold (`T` to toggle), dynamically enabling/disabling its blocking AABB collider.
+  - **Interactive Computer Terminal**: `prop_computer.gltf` (`T` to open `#terminal-modal` with facility diagnostics and remote door override).
+  - **Friendly Robot NPC & Patrolling Drone**: Quaternius `enemy_quadshell.gltf` (cyan-accented friendly companion with `Idle`/`Look`, proximity facing, and `T` greeting) and `enemy_eyedrone.gltf` (animated waypoint patrol through the corridor and main room with scanner spotlight).
+- **World 3 — Scrapyard Oasis (`src/worlds/outpostWorld.js`, `assets/kits/`)**:
+  - Open-air mashup valley combining **Kenney Nature Kit** (`bridge_wood.glb`, `bridge_stone.glb`, `tent_detailed_open.glb`, `campfire_stones.glb`, `tree_oak.glb`, `tree_pine_tall_a.glb`, `platform_*`, `statue_obelisk.glb`), **Kenney Conveyor / Industrial Kit** (`conveyor_long_sides.glb`, `robot_arm_a.glb`, `piston_round.glb`, `crane.glb`, `lever_single.glb`, `button_floor_square.glb`), **Simulator Kits Sampler** (Gas Station, Factory, Apartment, Store `.glb` props), and lightweight Quaternius sci-fi props (`prop_computer.gltf`, `prop_chest.gltf`, `prop_light_floor.gltf`, `prop_barrel_closed.gltf`).
   - Interactive campfire toggle, conveyor power lever, floor surge button, cash register chime, and animated moving conveyor packages/robot arm/piston; selectable via `#world-select` or `?world=outpost`.
 - **3D Angry Birds Slingshot Throwing (`src/player.js`, `src/game.js`, `src/style.css`, `index.html`)**:
   - **POV-Locked Slingshot Drag**: `Left-Click` drag and `Scroll` always remain free to orbit/zoom the camera while carrying an object. Holding & dragging `Right-Click` while carrying freezes `OrbitControls` so the screen POV stays unchanged while pulling back controls throw force (`throwPower` `0.20` → `1.0`, `7.0–19.0 m/s` light / `5.2–13.5 m/s` heavy) and steering direction; scrolling while aiming adjusts launch pitch (`6°`–`64°`), and releasing throws (or cancels if dragged `< 12 px`). Empty-handed `Right-Click` still activates the Energy Shield.
@@ -135,6 +156,13 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
     - `docs/rigging-and-animation.md`: 62-bone armature hierarchy, bone constraints, neutral posture rules, 17-action animation catalog, and Blender export script.
     - `docs/rendering-and-performance.md`: Anti-Z-fighting, shadow bias calibration, alpha sorting, viewport resize, mobile UI responsiveness, and GPU memory disposal.
     - `docs/physics-and-world-building.md`: Collision registries, dynamic physics props, CC0 modular kits, instancing, and asset gap escalation protocol.
+- **Central Hub, Mini-Game Lifecycle Framework & Step-Up Physics (`src/worlds/hubWorld.js`, `src/minigames/`, `src/player.js`)**:
+  - Added **Central Hub** (`src/worlds/hubWorld.js`) as the default spawn atrium featuring a raised central dais, `prop_computer.gltf` Progress Kiosk, decorative `enemy_quadshell.gltf`, 6 color-coded portals (`Skybound`, `Catapult`, `The Vault`, `Overdrive`, `Deadeye`, `Rampage`) with motif props and `[T]` prompts, while preserving all 3 existing sandbox worlds in `#world-select`.
+  - Built shared mini-game infrastructure (`src/minigames/manager.js`, `registry.js`, `progress.js`) and HUD modals (`#portal-modal`, `#kiosk-modal`, `#pause-modal`, `#result-modal`) with `localStorage` persistence.
+  - Added `MAX_STEP_HEIGHT = 0.34` (~1/3 unit) and `cylinderColliders` support height resolution in `src/player.js` so Rave smoothly steps onto and off low platforms and circular daises without jumping.
+- **Curated Asset Kits & Dependency Refactor (`assets/kits/`, `src/worlds/assetPaths.js`)**:
+  - Copied 112 reusable `.glb`/`.gltf` assets (171 total files, ~68 MB) from gitignored `assets/external/` into a git-tracked, `snake_case` structure under `assets/kits/` (`scifi_architecture/`, `industrial/`, `scifi_props/`, `robots/`, `nature_ruins/`, `clutter/`, `textures/`, `licenses/`, and `PROVENANCE.md`) while keeping `assets/external/` intact.
+  - Normalized all `.gltf` buffer `.bin` URIs and shared `../textures/` image URIs to eliminate `setResourcePath` `.bin` 404 failures, replaced 4 unoptimized ~95 MB meshes in `outpostWorld.js` with lightweight Quaternius equivalents, and centralized kit paths in `src/worlds/assetPaths.js`.
 
 ---
 

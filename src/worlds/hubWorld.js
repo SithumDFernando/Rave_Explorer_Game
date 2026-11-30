@@ -8,9 +8,7 @@ import {
 import { getAllMinigames, getSelectedGameIds } from '../minigames/registry.js';
 import { getGameProgress, getTotalTokens, formatBestResult } from '../minigames/progress.js';
 
-const MEGAKIT_GLTF_BASE = './assets/external/Modular%20SciFi%20MegaKit%5BStandard%5D/glTF/';
-const MEGAKIT_TEX_BASE = './assets/external/Modular%20SciFi%20MegaKit%5BStandard%5D/Textures/';
-const QUAT_GLTF_BASE = './assets/external/glTF/';
+import { ASSET_KITS } from './assetPaths.js';
 
 // Spatial plan angles (radians around Y, 0 = +X East, -PI/2 = -Z North)
 const PORTAL_LAYOUT = {
@@ -423,7 +421,7 @@ export function createHubWorld(manager) {
 
   function loadHubProps(epoch) {
     // Central Progress Kiosk computer
-    loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Computer.gltf', MEGAKIT_TEX_BASE)
+    loadModel(ASSET_KITS.SCIFI_PROPS, 'prop_computer.gltf')
       .then((gltf) => {
         if (!mounted || epoch !== mountEpoch || !worldGroup) return;
         const comp = gltf.scene;
@@ -451,7 +449,7 @@ export function createHubWorld(manager) {
       });
 
     // Friendly decorative QuadShell bot beside kiosk
-    loadModel(QUAT_GLTF_BASE, 'Enemy_QuadShell.gltf')
+    loadModel(ASSET_KITS.ROBOTS, 'enemy_quadshell.gltf')
       .then((gltf) => {
         if (!mounted || epoch !== mountEpoch || !worldGroup) return;
         const bot = gltf.scene;
