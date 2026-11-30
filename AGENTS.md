@@ -63,7 +63,11 @@ Rave_explorer/
 │   └── references/             # Concept art, reference sheets, and design iterations
 └── docs/
     ├── improvements.md         # Planned game feel & combat enhancement roadmap
-    └── worksummary.md          # Technical changelog, bone hierarchy & export history
+    ├── worksummary.md          # Technical changelog, bone hierarchy & export history
+    └── rave-explorer-design/   # Central Hub & 6 Mini-game design specs and roadmap
+        ├── README.md           # Hub layout, selected roster, and core rules
+        ├── implementation-plan.md # Phased implementation plan, asset audit & roadmap
+        └── minigames/          # Detailed individual mini-game design specifications
 ```
 
 > [!IMPORTANT]
@@ -140,25 +144,25 @@ Blender runs on port `9876`. When using `execute_blender_code`:
 
 ## 5. Animation Catalog (24 fps)
 
-| Action Name | Frame Range | Behavior / Dynamics |
-| :--- | :--- | :--- |
-| `Idle` | 1–61 (2.5 s loop) | Neutral standing, inward palms, relaxed curled fingers, subtle breathing, head look, soft ear twitch |
-| `Walk` | 1–25 (1.0 s loop) | Natural stride (2.5 m/s), opposing forward/back arm swing, forward elbow flexion, knee lift, heel-toe roll |
-| `Run` | 1–17 (0.67 s loop) | High-speed forward sprint (4.6 m/s), forward bent elbows, lead knee drive, double pelvis bounce |
-| `Jump_Start` | 1–7 (0.25 s) | Compression anticipation into explosive upward launch |
-| `Jump_Air` | 1–17 (0.67 s loop) | Mid-air tuck pose with high front knee, fluttering ear flaps |
-| `Jump_Land` | 1–9 (0.33 s) | Ground impact squash absorption and recovery |
-| `Dash` | 1–13 (0.50 s) | Forward horizontal burst (8.5 m/s), arms pinned to hips, aerodynamic ears |
-| `Wave` | 1–49 (2.0 s) | Isolated emote: left arm raises and waves; lower body, hips, and torso stay still |
-| `Victory` | 1–49 (2.0 s) | Celebratory anticipation crouch into joyful hop, dual-arm fist pump, and perked ear flaps |
-| `Punch_1` | 1–11 (0.42 s) | Fast Left Jab with torso twist and pronated fist (upper-body masked) |
-| `Punch_2` | 1–13 (0.50 s) | Hard Right Cross with counter-twist and left guard (upper-body masked) |
-| `Punch_3` | 1–17 (0.67 s) | Heavy Upward Shoryuken / Uppercut finisher (upper-body masked) |
-| `Spin_Kick` | 1–19 (0.75 s) | Full-body 360° spinning roundhouse leg sweep with radial knockback |
-| `Ground_Slam_Dive` | 1–9 (0.33 s loop) | Aerodynamic downward dive with fists aimed at the floor |
-| `Ground_Slam_Impact`| 1–13 (0.50 s) | Deep superhero crouch smashing both fists into the floor with recovery |
-| `Guard` | 1–13 (0.50 s loop) | Crossed-forearm defensive guard projecting a hexagonal cyan shield (upper-body masked) |
-| `Frontflip` | 1–15 (0.58 s) | Tucked 360° forward somersault for acrobatic double jump with cyan thruster ring |
+| Action Name          | Frame Range        | Behavior / Dynamics                                                                                        |
+| :------------------- | :----------------- | :--------------------------------------------------------------------------------------------------------- |
+| `Idle`               | 1–61 (2.5 s loop)  | Neutral standing, inward palms, relaxed curled fingers, subtle breathing, head look, soft ear twitch       |
+| `Walk`               | 1–25 (1.0 s loop)  | Natural stride (2.5 m/s), opposing forward/back arm swing, forward elbow flexion, knee lift, heel-toe roll |
+| `Run`                | 1–17 (0.67 s loop) | High-speed forward sprint (4.6 m/s), forward bent elbows, lead knee drive, double pelvis bounce            |
+| `Jump_Start`         | 1–7 (0.25 s)       | Compression anticipation into explosive upward launch                                                      |
+| `Jump_Air`           | 1–17 (0.67 s loop) | Mid-air tuck pose with high front knee, fluttering ear flaps                                               |
+| `Jump_Land`          | 1–9 (0.33 s)       | Ground impact squash absorption and recovery                                                               |
+| `Dash`               | 1–13 (0.50 s)      | Forward horizontal burst (8.5 m/s), arms pinned to hips, aerodynamic ears                                  |
+| `Wave`               | 1–49 (2.0 s)       | Isolated emote: left arm raises and waves; lower body, hips, and torso stay still                          |
+| `Victory`            | 1–49 (2.0 s)       | Celebratory anticipation crouch into joyful hop, dual-arm fist pump, and perked ear flaps                  |
+| `Punch_1`            | 1–11 (0.42 s)      | Fast Left Jab with torso twist and pronated fist (upper-body masked)                                       |
+| `Punch_2`            | 1–13 (0.50 s)      | Hard Right Cross with counter-twist and left guard (upper-body masked)                                     |
+| `Punch_3`            | 1–17 (0.67 s)      | Heavy Upward Shoryuken / Uppercut finisher (upper-body masked)                                             |
+| `Spin_Kick`          | 1–19 (0.75 s)      | Full-body 360° spinning roundhouse leg sweep with radial knockback                                         |
+| `Ground_Slam_Dive`   | 1–9 (0.33 s loop)  | Aerodynamic downward dive with fists aimed at the floor                                                    |
+| `Ground_Slam_Impact` | 1–13 (0.50 s)      | Deep superhero crouch smashing both fists into the floor with recovery                                     |
+| `Guard`              | 1–13 (0.50 s loop) | Crossed-forearm defensive guard projecting a hexagonal cyan shield (upper-body masked)                     |
+| `Frontflip`          | 1–15 (0.58 s)      | Tucked 360° forward somersault for acrobatic double jump with cyan thruster ring                           |
 
 ### Export Rules (Crucial!)
 
@@ -189,18 +193,35 @@ To prevent NLA track bleed where one animation corrupts another (e.g., walk legs
 
 ### Module Map
 
-| File | Responsibility |
-|:--|:--|
-| `src/game.js` | Main entry point, animation loop, camera follow, input handling, and world lifecycle |
-| `src/player.js` | Rave model loading, animation mixers, upper-body bone mask, locomotion/combat state machine, slingshot aiming, physics |
-| `src/ui.js` | DOM UI management, HUD updates, modal dialogs, toasts, world switcher dropdown, mobile controls |
-| `src/worlds/worldState.js` | Shared world collider registry, dynamic prop tracking (`physicsCrates`, `throwableCubes`), and camera raycast boundaries |
-| `src/worlds/arenaWorld.js` | Circular platforming arena with ramps, pillars, floating pads, and Central Deposit Beacon |
+| File                            | Responsibility                                                                                                             |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------- |
+| `src/game.js`                   | Main entry point, animation loop, camera follow, input handling, and world lifecycle                                       |
+| `src/player.js`                 | Rave model loading, animation mixers, upper-body bone mask, locomotion/combat state machine, slingshot aiming, physics     |
+| `src/ui.js`                     | DOM UI management, HUD updates, modal dialogs, toasts, world switcher dropdown, mobile controls                            |
+| `src/minigames/manager.js`      | Mini-game lifecycle manager (`READY -> PLAYING -> PAUSED -> RESULT -> RETRY/HUB`), input isolation, and resource tracking |
+| `src/minigames/registry.js`     | Mini-game metadata registry, rule definitions, and world factory mappings                                                  |
+| `src/minigames/progress.js`     | Local storage persistence for completion tokens, personal best times, and high scores                                     |
+| `src/worlds/worldState.js`      | Shared world collider registry, dynamic prop tracking (`physicsCrates`, `throwableCubes`), and camera raycast boundaries   |
+| `src/worlds/hubWorld.js`        | Central Hub atrium with 6 color-coded portals, `T` prompt triggers, progress kiosk, and spawn points                        |
+| `src/worlds/arenaWorld.js`      | Circular platforming arena with ramps, pillars, floating pads, and Central Deposit Beacon                                  |
 | `src/worlds/scifiPlayground.js` | Modular Kenney sci-fi interior with interactive sliding blast doors, diagnostics terminal, QuadShell NPC, and patrol drone |
-| `src/worlds/outpostWorld.js` | Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulator props |
-| `src/scene.js` | Scene, camera, renderer, OrbitControls, lighting, resize handler |
-| `src/audio.js` | Web Audio API synthesized sound generator (`ensureAudio`, `playChime`) |
-| `src/effects.js` | Particle bursts (`spawnBurst`), shockwave rings (`spawnShockwave`), `updateEffects` |
+| `src/worlds/outpostWorld.js`    | Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulator props     |
+| `src/scene.js`                  | Scene, camera, renderer, OrbitControls, lighting, resize handler                                                           |
+| `src/audio.js`                  | Web Audio API synthesized sound generator (`ensureAudio`, `playChime`)                                                     |
+| `src/effects.js`                | Particle bursts (`spawnBurst`), shockwave rings (`spawnShockwave`), `updateEffects`                                        |
+
+### Mini-game Isolation & Lifecycle Contract
+
+When creating or modifying mini-game worlds:
+
+1. **Strict Lifecycle Contract**: All mini-game instances must conform to the standard lifecycle:
+   - `mount(context)`: Register world colliders, props, and camera mode using active `mountEpoch`.
+   - `start()`: Begin active timers, physics triggers, and player input contexts.
+   - `update(dt)`: Step world-specific physics/moving platforms, check win/loss boundaries.
+   - `finish(result)`: Emit terminal result and award tokens via `progress.js`.
+   - `dispose()`: Release all event listeners, unregister colliders, detach held objects, reset pointer lock, and restore default third-person camera & OrbitControls.
+2. **Input Isolation**: Dedicated input modes (e.g., lane runner in Overdrive, first-person pointer-lock aiming in Deadeye) must strictly release their hooks and restore default WASD + OrbitControls when exiting back to the hub.
+3. **No Cross-World Leaks**: Never retain stale colliders, event listeners, or reparented props across world transitions.
 
 ### Locomotion & Combat State Machine
 
@@ -230,4 +251,5 @@ Before reporting completion to the user, every agent must execute the following 
 3. [ ] **GLB Integrity**: Inspect exported `.glb` using Python struct parsing to verify all animation clips and channel counts are present.
 4. [ ] **Zero Bleed Verification**: Ensure one animation does not bleed tracks into another (e.g. verify legs remain strictly stationary during `Wave`).
 5. [ ] **HTTP Reachability**: Verify that the local dev server serves the model (`curl.exe -I http://localhost:8080/assets/models/Rave_Rigged.glb` returns `HTTP 200 OK`).
-6. [ ] **Documentation Sync**: Update [docs/worksummary.md](docs/worksummary.md) whenever new animations, bones, or game features are added.
+6. [ ] **Mini-game Lifecycle & Leak Verification**: When modifying or creating worlds/mini-games, verify clean enter/exit/retry cycles with no leaked DOM listeners, colliders, held objects, or stuck camera/input modes.
+7. [ ] **Documentation Sync**: Update [docs/worksummary.md](docs/worksummary.md) whenever new animations, bones, or game features are added.
