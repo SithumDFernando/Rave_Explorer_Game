@@ -1,5 +1,5 @@
 import { SPAWN_POS, SPAWN_YAW, CRATE_SPAWN, CELL_ALPHA_SPAWN, CELL_BETA_SPAWN } from './config.js';
-import { setAtmosphere, scene, resetAtmosphere } from '../../scene.js';
+import { setAtmosphere, scene, resetAtmosphere, controls } from '../../scene.js';
 import { buildEnvironment } from './environment.js';
 import { getRave, clearHeldObject } from '../../player.js';
 import * as THREE from 'three';
@@ -63,6 +63,7 @@ export function createVaultWorld(context) {
     statusDisplayMesh: null,
     coreTokenMesh: null,
     extractionRingMesh: null,
+    triggerFinish: null,
     activeBoxColliders: [],
   };
 
@@ -81,19 +82,23 @@ export function createVaultWorld(context) {
       world.mounted = true;
       world.disposed = false;
       world.mountEpoch += 1;
+      world.triggerFinish = () => this.finish({ outcome: 'win' });
+
+      world.prevMaxDistance = controls.maxDistance;
+      controls.maxDistance = 7.5;
 
       setAtmosphere({
-        background: 0x080410,
-        fogColor: 0x080410,
-        fogNear: 14,
-        fogFar: 40,
-        lightPos: [6, 12, 8],
+        background: 0x0d081a,
+        fogColor: 0x0d081a,
+        fogNear: 18,
+        fogFar: 48,
+        lightPos: [4, 14, 6],
         lightTarget: [1, 0, -2],
-        shadowExtent: 16,
-        shadowFar: 40,
-        hemiSky: 0x7e22ce,
-        hemiGround: 0x140e24,
-        hemiIntensity: 1.05,
+        shadowExtent: 18,
+        shadowFar: 42,
+        hemiSky: 0xc4b5fd,
+        hemiGround: 0x2e2347,
+        hemiIntensity: 1.55,
       });
 
       buildEnvironment(world);
@@ -110,17 +115,36 @@ export function createVaultWorld(context) {
     },
 
     clampPosition(pos) {
-      pos.x = THREE.MathUtils.clamp(pos.x, -7.2, 11.2);
-      pos.z = THREE.MathUtils.clamp(pos.z, -11.7, 7.2);
+      // Keep player strictly inside the valid 3-room interior footprint
+      if (pos.x > 4.7) {
+        // Side Chamber or its doorway (x: [4.7, 5.3], z: [-0.45, 1.45])
+        if (pos.x < 5.3) {
+          pos.z = THREE.MathUtils.clamp(pos.z, -0.45, 1.45);
+        } else {
+          pos.x = THREE.MathUtils.clamp(pos.x, 5.3, 11.15);
+          pos.z = THREE.MathUtils.clamp(pos.z, -2.15, 3.15);
+        }
+      } else if (pos.z < -5.5) {
+        // Inner Sanctum or Vault doorway (x: [-1.85, 1.85], z: [-6.05, -5.5])
+        if (pos.z > -6.05) {
+          pos.x = THREE.MathUtils.clamp(pos.x, -1.85, 1.85);
+        } else {
+          pos.x = THREE.MathUtils.clamp(pos.x, -3.85, 3.85);
+          pos.z = THREE.MathUtils.clamp(pos.z, -11.65, -6.05);
+        }
+      } else {
+        // Main Chamber
+        pos.x = THREE.MathUtils.clamp(pos.x, -8.15, 4.7);
+        pos.z = THREE.MathUtils.clamp(pos.z, -5.5, 9.65);
+      }
     },
 
     clampDynamicObject(obj) {
-      const outOfBounds =
-        obj.position.y < -0.5 ||
-        obj.position.x < -7.4 ||
-        obj.position.x > 11.4 ||
-        obj.position.z < -11.9 ||
-        obj.position.z > 7.4;
+      const p = obj.position;
+      const inMain = p.x >= -8.3 && p.x <= 4.85 && p.z >= -5.65 && p.z <= 9.85;
+      const inSide = p.x >= 4.75 && p.x <= 11.3 && p.z >= -2.35 && p.z <= 3.35;
+      const inSanctum = p.x >= -4.05 && p.x <= 4.05 && p.z >= -11.85 && p.z <= -5.5;
+      const outOfBounds = p.y < -0.5 || (!inMain && !inSide && !inSanctum);
       if (outOfBounds && obj.userData.spawnPos) {
         obj.position.copy(obj.userData.spawnPos);
         obj.userData.vel.set(0, 0, 0);
@@ -128,8 +152,8 @@ export function createVaultWorld(context) {
         world.ui?.showToast?.(`${obj.userData.label || 'Object'} returned to its bay.`, 2.0);
         return;
       }
-      obj.position.x = THREE.MathUtils.clamp(obj.position.x, -7.1, 11.1);
-      obj.position.z = THREE.MathUtils.clamp(obj.position.z, -11.6, 7.1);
+      obj.position.x = THREE.MathUtils.clamp(obj.position.x, -8.1, 11.1);
+      obj.position.z = THREE.MathUtils.clamp(obj.position.z, -11.6, 9.6);
     },
 
     update(dt, elapsed, raveObj, uiArg, onVictory) {
@@ -199,11 +223,11 @@ export function createVaultWorld(context) {
 
       // 4. Repel from laser gate with spark if touched while active
       if (!world.isLaserGateDisabled && rave && world.laserKnockbackCooldown <= 0) {
-        if (Math.abs(rave.position.x - 5.0) < 0.62 && rave.position.z >= -0.6 && rave.position.z <= 1.6 && rave.position.y < 3.0) {
+        if (Math.abs(rave.position.x - 5.0) < 0.62 && rave.position.z >= -0.65 && rave.position.z <= 1.65 && rave.position.y < 3.2) {
           rave.position.x = rave.position.x < 5.0 ? 4.35 : 5.65;
           world.laserKnockbackCooldown = 0.45;
           playChime('denied');
-          spawnBurst(new THREE.Vector3(5.0, rave.position.y + 0.6, rave.position.z), 0xef4444, 10, 2.0);
+          spawnBurst(new THREE.Vector3(5.0, rave.position.y + 0.6, rave.position.z), 0xef4444, 14, 2.4);
         }
       }
 
@@ -220,7 +244,8 @@ export function createVaultWorld(context) {
       // 6. Extraction / Victory check
       if (world.isVaultUnlocked && !world.isCompleted && rave) {
         const distToPodium = Math.hypot(rave.position.x - 0, rave.position.z - (-9.0));
-        if (distToPodium < 1.4 && rave.position.y < 0.6) {
+        const inSanctumZone = distToPodium < 2.5 || (rave.position.z <= -7.4 && Math.abs(rave.position.x) <= 3.2);
+        if (inSanctumZone && rave.position.y < 3.5) {
           this.finish({ outcome: 'win' });
           return;
         }
@@ -234,6 +259,10 @@ export function createVaultWorld(context) {
       world.isCompleted = true;
       world.isRunning = false;
 
+      playChime('victory');
+      if (world.coreTokenMesh) {
+        world.coreTokenMesh.visible = false;
+      }
       spawnShockwave(new THREE.Vector3(0, 0.2, -9.0), 0xfbbf24, 3.2);
       spawnBurst(new THREE.Vector3(0, 1.2, -9.0), 0xfbbf24, 45, 4.0);
       world.onVictoryFn?.();
@@ -274,6 +303,7 @@ export function createVaultWorld(context) {
         world.rightDoorMesh.position.x = 1.05;
       }
       if (world.lockRingMesh) world.lockRingMesh.visible = true;
+      if (world.coreTokenMesh) world.coreTokenMesh.visible = true;
 
       // Re-add door collider if missing
       if (world.doorCollider && !boxColliders.includes(world.doorCollider)) {
@@ -342,6 +372,11 @@ export function createVaultWorld(context) {
       }
 
       resetAtmosphere();
+      if (typeof world.prevMaxDistance === 'number') {
+        controls.maxDistance = world.prevMaxDistance;
+      } else {
+        controls.maxDistance = 15.0;
+      }
       world.ui?.setStats({ carriedLabel: 'Carried:', coresLabel: 'Deposited:' });
     },
 

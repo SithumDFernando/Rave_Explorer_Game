@@ -49,6 +49,24 @@ export function buildPowerSockets(world, parent, doorZ) {
   ringBeta.position.set(2.2, 1.1, doorZ + 0.42);
   parent.add(ringBeta);
 
+  // Solid box colliders for socket mounts
+  addTrackedBoxCollider(world, {
+    minX: -2.65,
+    maxX: -1.75,
+    minY: 0.6,
+    maxY: 1.6,
+    minZ: doorZ - 0.1,
+    maxZ: doorZ + 0.45,
+  });
+  addTrackedBoxCollider(world, {
+    minX: 1.75,
+    maxX: 2.65,
+    minY: 0.6,
+    maxY: 1.6,
+    minZ: doorZ - 0.1,
+    maxZ: doorZ + 0.45,
+  });
+
   // Interactable for Socket Alpha
   interactables.push({
     position: new THREE.Vector3(-2.2, 1.1, doorZ + 0.5),

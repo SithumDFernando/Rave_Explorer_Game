@@ -11,44 +11,75 @@ export function buildLaserGate(world, parent) {
   world.laserGateGroup.position.set(5.0, 0, 0.5);
   parent.add(world.laserGateGroup);
 
-  // Vertical gate emitters
+  // Vertical gate emitter posts with permanent colliders
   const postMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 });
-  const postGeo = new THREE.BoxGeometry(0.3, 3.2, 0.3);
+  const postGeo = new THREE.BoxGeometry(0.3, 3.0, 0.3);
 
   const postSouth = new THREE.Mesh(postGeo, postMat);
-  postSouth.position.set(0, 1.6, -1.05);
+  postSouth.position.set(0, 1.5, -1.05);
   world.laserGateGroup.add(postSouth);
+  addTrackedBoxCollider(world, {
+    minX: 4.85,
+    maxX: 5.15,
+    minY: 0,
+    maxY: 3.0,
+    minZ: -0.7,
+    maxZ: -0.4,
+  });
 
   const postNorth = new THREE.Mesh(postGeo, postMat);
-  postNorth.position.set(0, 1.6, 1.05);
+  postNorth.position.set(0, 1.5, 1.05);
   world.laserGateGroup.add(postNorth);
+  addTrackedBoxCollider(world, {
+    minX: 4.85,
+    maxX: 5.15,
+    minY: 0,
+    maxY: 3.0,
+    minZ: 1.4,
+    maxZ: 1.7,
+  });
 
-  // 3 Horizontal glowing red laser beams
+  // Glowing red laser beams & energy barrier curtain
   const laserMat = new THREE.MeshBasicMaterial({
     color: 0xef4444,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
   });
   const laserGeo = new THREE.CylinderGeometry(0.025, 0.025, 2.0, 12);
   laserGeo.rotateX(Math.PI / 2);
 
   const beams = [];
-  for (let i = 0; i < 3; i++) {
+  // 7 dense horizontal laser beams from y=0.3 to y=2.7
+  for (let i = 0; i < 7; i++) {
     const beam = new THREE.Mesh(laserGeo, laserMat);
-    beam.position.set(0, 0.6 + i * 0.9, 0);
+    beam.position.set(0, 0.3 + i * 0.4, 0);
     world.laserGateGroup.add(beam);
     beams.push(beam);
   }
+
+  // Energy curtain sheet between emitters
+  const sheetMat = new THREE.MeshBasicMaterial({
+    color: 0xef4444,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+  });
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.9), sheetMat);
+  sheet.rotation.y = Math.PI / 2;
+  sheet.position.set(0, 1.48, 0);
+  world.laserGateGroup.add(sheet);
+  beams.push(sheet);
+
   world.laserGateGroup.userData.beams = beams;
 
-  // Laser box collider
+  // Laser box collider (seamlessly seals floor y=0 up to lintel y=3.0)
   world.laserCollider = addTrackedBoxCollider(world, {
-    minX: 4.8,
-    maxX: 5.2,
+    minX: 4.75,
+    maxX: 5.25,
     minY: 0,
     maxY: 3.2,
-    minZ: -0.6,
-    maxZ: 1.6,
+    minZ: -0.55,
+    maxZ: 1.55,
   });
 }
 
@@ -149,12 +180,20 @@ export function buildSideRoom(world, parent) {
   parent.add(sideDesk);
   addTrackedBoxCollider(world, { minX: 7.3, maxX: 9.7, minY: 0, maxY: 0.8, minZ: -0.4, maxZ: 0.8 });
 
-  // Terminal console on desk
+  // Terminal console on desk (the PIN hint box)
   const termGeo = new THREE.BoxGeometry(0.8, 0.6, 0.5);
   const termMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.3 });
   const term = new THREE.Mesh(termGeo, termMat);
   term.position.set(8.5, 1.1, 0.5);
   parent.add(term);
+  addTrackedBoxCollider(world, {
+    minX: 8.05,
+    maxX: 8.95,
+    minY: 0.8,
+    maxY: 1.5,
+    minZ: 0.22,
+    maxZ: 0.78,
+  });
 
   // Glowing screen showing clue
   const screenGeo = new THREE.PlaneGeometry(0.65, 0.4);
@@ -204,13 +243,13 @@ export function buildSideRoom(world, parent) {
 }
 
 export function buildKeypadConsole(world, parent) {
-  const consoleGeo = new THREE.BoxGeometry(0.8, 1.0, 0.6);
+  const consoleGeo = new THREE.BoxGeometry(0.8, 1.1, 0.9);
   const consoleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 });
   const consoleMesh = new THREE.Mesh(consoleGeo, consoleMat);
-  consoleMesh.position.set(-3.8, 0.5, -5.2);
+  consoleMesh.position.set(-3.8, 0.55, -5.35);
   consoleMesh.castShadow = true;
   parent.add(consoleMesh);
-  addTrackedBoxCollider(world, { minX: -4.2, maxX: -3.4, minY: 0, maxY: 1.0, minZ: -5.5, maxZ: -4.9 });
+  addTrackedBoxCollider(world, { minX: -4.25, maxX: -3.35, minY: 0, maxY: 1.4, minZ: -5.85, maxZ: -4.85 });
 
   // Keypad screen on console face
   const padGeo = new THREE.PlaneGeometry(0.5, 0.35);

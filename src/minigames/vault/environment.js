@@ -9,40 +9,45 @@ import {
   buildSideRoom,
   buildKeypadConsole,
 } from './security.js';
-import { cylinderColliders } from '../../worlds/worldState.js';
+import { cylinderColliders, cameraColliders, interactables } from '../../worlds/worldState.js';
 
 export function buildEnvironment(world) {
   world.group = new THREE.Group();
   world.group.name = 'VaultWorld';
   scene.add(world.group);
 
-  // Dark cyberpunk materials
+  // Cyberpunk bunker materials (balanced albedo so interior rooms are clearly readable)
   const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x120e24,
-    roughness: 0.72,
-    metalness: 0.65,
+    color: 0x221b3b,
+    roughness: 0.68,
+    metalness: 0.45,
   });
   const sanctumFloorMat = new THREE.MeshStandardMaterial({
-    color: 0x1f1635,
+    color: 0x2b204a,
     roughness: 0.55,
-    metalness: 0.85,
+    metalness: 0.6,
   });
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x1e1832,
-    roughness: 0.78,
-    metalness: 0.5,
+    color: 0x2c2448,
+    roughness: 0.72,
+    metalness: 0.35,
+  });
+  const ceilingMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1530,
+    roughness: 0.85,
+    metalness: 0.25,
   });
   const trimMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2d59,
+    color: 0x4c3b73,
     roughness: 0.45,
-    metalness: 0.8,
+    metalness: 0.65,
   });
 
   // 1. Floors
-  // Main Chamber: x: [-7.5, 5.0], z: [-5.8, 7.5], y: 0
-  const mainFloor = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 13.3), floorMat);
+  // Main Chamber: x: [-8.5, 5.0], z: [-5.8, 10.0], y: 0
+  const mainFloor = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 15.8), floorMat);
   mainFloor.rotation.x = -Math.PI / 2;
-  mainFloor.position.set(-1.25, 0, 0.85);
+  mainFloor.position.set(-1.75, 0, 2.1);
   mainFloor.receiveShadow = true;
   world.group.add(mainFloor);
 
@@ -64,23 +69,24 @@ export function buildEnvironment(world) {
   const circuitMat = new THREE.MeshBasicMaterial({
     color: 0x7c3aed,
     transparent: true,
-    opacity: 0.6,
+    opacity: 0.65,
   });
-  const circuitGeo1 = new THREE.PlaneGeometry(0.12, 10.0);
+  const circuitGeo1 = new THREE.PlaneGeometry(0.12, 12.0);
   const circuit1 = new THREE.Mesh(circuitGeo1, circuitMat);
   circuit1.rotation.x = -Math.PI / 2;
-  circuit1.position.set(-1.25, 0.005, 0.85);
+  circuit1.position.set(-1.75, 0.005, 2.1);
   world.group.add(circuit1);
 
-  const circuitGeo2 = new THREE.PlaneGeometry(8.0, 0.12);
+  const circuitGeo2 = new THREE.PlaneGeometry(9.0, 0.12);
   const circuit2 = new THREE.Mesh(circuitGeo2, circuitMat);
   circuit2.rotation.x = -Math.PI / 2;
-  circuit2.position.set(-1.25, 0.005, 1.0);
+  circuit2.position.set(-1.75, 0.005, 1.0);
   world.group.add(circuit2);
 
-  // 2. Bunker Walls (Solid box colliders around perimeter)
-  const wallH = 4.2;
+  // 2. Bunker Walls (Solid tall colliders + camera occlusion colliders)
+  const wallH = 5.4;
   const wallThick = 0.5;
+  const wallColliderTop = 12.0; // Prevents mantling/jumping over perimeter walls
 
   function createWall(x, z, w, d, col = wallMat) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), col);
@@ -88,11 +94,12 @@ export function buildEnvironment(world) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     world.group.add(mesh);
+    cameraColliders.push(mesh);
     addTrackedBoxCollider(world, {
       minX: x - w / 2,
       maxX: x + w / 2,
       minY: 0,
-      maxY: wallH,
+      maxY: wallColliderTop,
       minZ: z - d / 2,
       maxZ: z + d / 2,
     });
@@ -100,9 +107,9 @@ export function buildEnvironment(world) {
   }
 
   // Outer Main Perimeter
-  createWall(-7.5 - wallThick / 2, 0.85, wallThick, 13.3 + wallThick * 2); // West wall
-  createWall(-1.25, 7.5 + wallThick / 2, 12.5 + wallThick * 2, wallThick); // South wall
-  createWall(5.0 + wallThick / 2, 5.5, wallThick, 4.0); // East wall south section
+  createWall(-8.5 - wallThick / 2, 2.1, wallThick, 15.8 + wallThick * 2); // West wall
+  createWall(-1.75, 10.0 + wallThick / 2, 13.5 + wallThick * 2, wallThick); // South wall
+  createWall(5.0 + wallThick / 2, 6.75, wallThick, 6.5 + wallThick); // East wall south section
   createWall(5.0 + wallThick / 2, -4.15, wallThick, 3.3); // East wall north section
 
   // Side Chamber Perimeter
@@ -114,8 +121,26 @@ export function buildEnvironment(world) {
   createWall(5.0, 2.6, wallThick, 1.8);
   createWall(5.0, -1.6, wallThick, 1.8);
 
+  // Doorway header above the 2.4m laser opening at z = 0.5 (prevents jumping over lasers)
+  const doorwayH = 3.0;
+  const headerHeight = wallH - doorwayH;
+  const doorwayHeader = new THREE.Mesh(new THREE.BoxGeometry(wallThick, headerHeight, 2.4), trimMat);
+  doorwayHeader.position.set(5.0, doorwayH + headerHeight / 2, 0.5);
+  doorwayHeader.castShadow = true;
+  doorwayHeader.receiveShadow = true;
+  world.group.add(doorwayHeader);
+  cameraColliders.push(doorwayHeader);
+  addTrackedBoxCollider(world, {
+    minX: 5.0 - wallThick / 2,
+    maxX: 5.0 + wallThick / 2,
+    minY: doorwayH,
+    maxY: wallColliderTop,
+    minZ: 0.5 - 1.2,
+    maxZ: 0.5 + 1.2,
+  });
+
   // North Wall with Vault Door opening at x = [-2.2, 2.2], z = -5.8
-  createWall(-4.85, -5.8 - wallThick / 2, 5.3, wallThick); // North wall left
+  createWall(-5.35, -5.8 - wallThick / 2, 6.3, wallThick); // North wall left
   createWall(3.6, -5.8 - wallThick / 2, 2.8, wallThick);  // North wall right
 
   // Inner Sanctum Perimeter
@@ -123,11 +148,51 @@ export function buildEnvironment(world) {
   createWall(4.2 + wallThick / 2, -8.75, wallThick, 6.5);  // Sanctum East wall
   createWall(0, -12.0 - wallThick / 2, 8.4 + wallThick * 2, wallThick); // Sanctum Back wall
 
-  // Decorative wall trims & lights
-  const ceilingBeamGeo = new THREE.BoxGeometry(12.5, 0.35, 0.5);
-  const ceilingBeam = new THREE.Mesh(ceilingBeamGeo, trimMat);
-  ceilingBeam.position.set(-1.25, wallH - 0.2, 0.85);
-  world.group.add(ceilingBeam);
+  // Ceilings (enclosed interior + camera occlusion so zoom-out cannot peek over walls)
+  function createCeiling(x, z, w, d) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), ceilingMat);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(x, wallH, z);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    world.group.add(mesh);
+    cameraColliders.push(mesh);
+    return mesh;
+  }
+
+  createCeiling(-1.75, 2.1, 13.5, 15.8); // Main Chamber ceiling
+  createCeiling(8.25, 0.5, 6.5, 6.0);    // Side Chamber ceiling
+  createCeiling(0, -8.75, 8.4, 6.5);     // Inner Sanctum ceiling
+
+  // Decorative ceiling beams
+  const ceilingBeamGeo = new THREE.BoxGeometry(13.5, 0.3, 0.45);
+  for (const bz of [-2.0, 2.1, 6.2]) {
+    const beam = new THREE.Mesh(ceilingBeamGeo, trimMat);
+    beam.position.set(-1.75, wallH - 0.15, bz);
+    world.group.add(beam);
+  }
+
+  // Interior Fill Lighting + Ceiling Light Fixtures (eliminates pitch-dark corners)
+  const fixtureGeo = new THREE.BoxGeometry(1.8, 0.08, 0.35);
+  const fixtureMat = new THREE.MeshBasicMaterial({ color: 0xede9fe });
+  const roomLights = [
+    { x: -1.75, y: 4.7, z: 2.5, color: 0xe9d5ff, intensity: 26, distance: 24 },  // Main center
+    { x: -5.4, y: 4.5, z: -1.5, color: 0xbae6fd, intensity: 18, distance: 18 },  // West steps/platform
+    { x: -1.75, y: 4.5, z: 7.2, color: 0xd8b4fe, intensity: 16, distance: 16 },  // South spawn area
+    { x: 0, y: 4.4, z: -3.6, color: 0xd8b4fe, intensity: 16, distance: 15 },     // Vault door/keypad
+    { x: 8.25, y: 4.5, z: 0.5, color: 0xc4b5fd, intensity: 22, distance: 16 },   // Side Armory room
+    { x: 0, y: 4.5, z: -8.8, color: 0xfde68a, intensity: 20, distance: 16 },     // Inner Sanctum
+  ];
+  for (const l of roomLights) {
+    const pt = new THREE.PointLight(l.color, l.intensity, l.distance, 1.5);
+    pt.position.set(l.x, l.y, l.z);
+    pt.castShadow = false;
+    world.group.add(pt);
+
+    const fixture = new THREE.Mesh(fixtureGeo, fixtureMat);
+    fixture.position.set(l.x, wallH - 0.05, l.z);
+    world.group.add(fixture);
+  }
 
   // 3. Vault Door Aperture & Blast Door Leaves
   const doorFrameW = 4.4;
@@ -135,28 +200,40 @@ export function buildEnvironment(world) {
   const doorThickness = 0.35;
   const doorZ = -5.75;
 
-  // Door Frame header
-  const frameTop = new THREE.Mesh(new THREE.BoxGeometry(doorFrameW, 0.6, 0.6), trimMat);
-  frameTop.position.set(0, doorH + 0.3, doorZ);
+  // Door Frame header (fills gap from doorH up to wallH)
+  const headerH = wallH - doorH;
+  const frameTop = new THREE.Mesh(new THREE.BoxGeometry(doorFrameW, headerH, 0.6), trimMat);
+  frameTop.position.set(0, doorH + headerH / 2, doorZ);
   world.group.add(frameTop);
+  cameraColliders.push(frameTop);
+  addTrackedBoxCollider(world, {
+    minX: -doorFrameW / 2,
+    maxX: doorFrameW / 2,
+    minY: doorH,
+    maxY: wallColliderTop,
+    minZ: doorZ - 0.3,
+    maxZ: doorZ + 0.3,
+  });
 
   // Left Door Leaf
   const leafGeo = new THREE.BoxGeometry(2.1, doorH, doorThickness);
   const doorMat = new THREE.MeshStandardMaterial({
-    color: 0x272042,
+    color: 0x322954,
     roughness: 0.4,
-    metalness: 0.85,
+    metalness: 0.75,
   });
   world.leftDoorMesh = new THREE.Mesh(leafGeo, doorMat);
   world.leftDoorMesh.position.set(-1.05, doorH / 2, doorZ);
   world.leftDoorMesh.castShadow = true;
   world.group.add(world.leftDoorMesh);
+  cameraColliders.push(world.leftDoorMesh);
 
   // Right Door Leaf
   world.rightDoorMesh = new THREE.Mesh(leafGeo, doorMat);
   world.rightDoorMesh.position.set(1.05, doorH / 2, doorZ);
   world.rightDoorMesh.castShadow = true;
   world.group.add(world.rightDoorMesh);
+  cameraColliders.push(world.rightDoorMesh);
 
   // Door collision: blocks z = -5.75 while closed
   world.doorCollider = addTrackedBoxCollider(world, {
@@ -285,4 +362,16 @@ function buildSanctum(world, parent) {
   world.extractionRingMesh.rotation.x = -Math.PI / 2;
   world.extractionRingMesh.position.set(0, 0.015, -9.0);
   parent.add(world.extractionRingMesh);
+
+  // Interaction prompt to extract the Golden Core Token
+  interactables.push({
+    position: new THREE.Vector3(0, 1.25, -9.0),
+    radius: 2.5,
+    getLabel: () => (world.isVaultUnlocked && !world.isCompleted ? '[T] Extract Golden Core Token' : ''),
+    onInteract: () => {
+      if (world.isVaultUnlocked && !world.isCompleted) {
+        world.triggerFinish?.();
+      }
+    },
+  });
 }
