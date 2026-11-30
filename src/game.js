@@ -9,6 +9,8 @@ import {
 import { createArenaWorld } from './worlds/arenaWorld.js';
 import { createScifiPlaygroundWorld } from './worlds/scifiPlayground.js';
 import { createOutpostWorld } from './worlds/outpostWorld.js';
+import { createHubWorld } from './worlds/hubWorld.js';
+import { minigameManager } from './minigames/manager.js';
 import { updateEffects } from './effects.js';
 import {
   getRave, getAnimStateLabel, isHoldingObject, isAimingSlingshot,
@@ -23,6 +25,7 @@ import {
 
 // --- Worlds ---
 const worlds = {
+  hub: createHubWorld(minigameManager),
   arena: createArenaWorld(),
   scifi: createScifiPlaygroundWorld(),
   outpost: createOutpostWorld(),
@@ -35,26 +38,40 @@ function resetPlayerToWorld(world) {
   camera.position.set(world.spawnPosition.x, world.spawnPosition.y + 3.0, world.spawnPosition.z + 4.4);
 }
 
-function switchWorld(worldId) {
-  const next = worlds[worldId] || worlds.arena;
+function switchWorld(worldId, customInstance = null) {
+  const next = customInstance || worlds[worldId] || worlds.hub;
   if (activeWorld.instance) {
-    activeWorld.instance.unmount();
+    if (typeof activeWorld.instance.unmount === 'function') {
+      activeWorld.instance.unmount();
+    } else if (typeof activeWorld.instance.dispose === 'function') {
+      activeWorld.instance.dispose();
+    }
   }
   clearWorldArrays();
   activeWorld.id = next.id;
   activeWorld.name = next.name;
   activeWorld.instance = next;
-  ui.setWorldSelection(next.id, next.resetButtonLabel);
+  ui.setWorldSelection(next.id, next.resetButtonLabel || 'Reset');
   next.mount(ui);
   resetPlayerToWorld(next);
 }
 
 function resetGame() {
+  if (minigameManager.isInMinigame()) {
+    minigameManager.retryMinigame();
+    return;
+  }
   if (!activeWorld.instance) return;
   resetPlayer(activeWorld.instance.spawnPosition, activeWorld.instance.spawnYaw);
   activeWorld.instance.reset(ui);
   resetPlayerToWorld(activeWorld.instance);
 }
+
+minigameManager.init({
+  ui,
+  switchWorld,
+  resetPlayerToWorld,
+});
 
 let nearestInteractable = null;
 function triggerNearestInteractable() {
@@ -66,6 +83,21 @@ function triggerNearestInteractable() {
 // --- Input ---
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') {
+    ui.closeTerminalModal();
+    minigameManager.closeModals();
+    if (minigameManager.isInMinigame()) {
+      if (minigameManager.isPaused()) {
+        minigameManager.resumeMinigame();
+      } else if (minigameManager.isPlaying()) {
+        minigameManager.pauseMinigame();
+      }
+    }
+    return;
+  }
+
+  if (minigameManager.isInputSuppressed()) return;
+
   keys.add(e.code);
   if (e.code === 'KeyE') {
     e.preventDefault();
@@ -105,8 +137,6 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyT') {
     e.preventDefault();
     triggerNearestInteractable();
-  } else if (e.code === 'Escape') {
-    ui.closeTerminalModal();
   }
 });
 
@@ -128,6 +158,7 @@ let rightDownPos = null;
 let rightDragged = false;
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (minigameManager.isInputSuppressed()) return;
   if (e.button === 0) {
     leftDownPos  = { x: e.clientX, y: e.clientY };
     leftDownTime = performance.now();
@@ -185,7 +216,10 @@ window.addEventListener('pointerup', (e) => {
 ui.bindControls({
   onWave: triggerWave,
   onReset: resetGame,
-  onWorldChange: switchWorld,
+  onWorldChange: (worldId) => {
+    minigameManager.onSandboxWorldSwitch();
+    switchWorld(worldId);
+  },
 });
 
 // --- Main Loop ---
@@ -211,23 +245,33 @@ function animate() {
   requestAnimationFrame(animate);
   const dt      = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
+  const suppressed = minigameManager.isInputSuppressed();
+  const pausedOrResult = minigameManager.isInMinigame() && !minigameManager.isPlaying();
 
-  updatePlayer(dt, elapsed, readMovementInput(), camera, activeWorld.instance);
+  if (!pausedOrResult) {
+    const moveInput = suppressed ? { forward: 0, strafe: 0, sprinting: false } : readMovementInput();
+    updatePlayer(dt, elapsed, moveInput, camera, activeWorld.instance);
+    minigameManager.update(dt);
+  }
 
   const holding = isHoldingObject();
-  if (!holding && !controls.enabled) {
+  if (suppressed) {
+    controls.enabled = false;
+  } else if (!holding && !controls.enabled) {
     controls.enabled = true;
   }
-  ui.setAimReticle(holding && isAimingSlingshot(), getThrowPower());
+  ui.setAimReticle(!suppressed && holding && isAimingSlingshot(), getThrowPower());
 
   const raveObj = getRave();
-  if (activeWorld.instance) {
+  if (activeWorld.instance && !pausedOrResult) {
     activeWorld.instance.update(dt, elapsed, raveObj, ui, triggerVictory);
   }
 
   updateEffects(dt);
   ui.updateToast(dt);
-  updateDynamicObjects(dt, activeWorld.instance);
+  if (!pausedOrResult) {
+    updateDynamicObjects(dt, activeWorld.instance);
+  }
 
   if (raveObj) {
     ui.setAnimState(getAnimStateLabel());
@@ -280,7 +324,7 @@ function animate() {
 
 // --- Boot ---
 const urlWorld = new URLSearchParams(window.location.search).get('world');
-const initialWorld = worlds[urlWorld] ? urlWorld : 'arena';
+const initialWorld = worlds[urlWorld] ? urlWorld : 'hub';
 switchWorld(initialWorld);
 loadRave({
   onLoaded: () => {

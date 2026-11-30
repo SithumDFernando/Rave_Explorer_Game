@@ -1,0 +1,283 @@
+// manager.js — Shared mini-game lifecycle state machine, input/camera isolation, and hub return
+
+import { controls } from '../scene.js';
+import { clearHeldObject, getRave } from '../player.js';
+import { getMinigameById, getAllMinigames, getSelectedGameIds } from './registry.js';
+import {
+  getGameProgress,
+  getAllProgress,
+  getTotalTokens,
+  recordGameResult,
+  resetAllProgress,
+  formatBestResult,
+} from './progress.js';
+
+export const LIFECYCLE = {
+  HUB: 'HUB',
+  READY: 'READY',
+  PLAYING: 'PLAYING',
+  PAUSED: 'PAUSED',
+  RESULT: 'RESULT',
+};
+
+class MinigameManager {
+  constructor() {
+    this.state = LIFECYCLE.HUB;
+    this.activeGame = null;
+    this.activeInstance = null;
+    this.activeDisposers = [];
+    this.lastPortalReturn = null;
+    this.modalOpen = false;
+    this.elapsedSeconds = 0;
+
+    this.ui = null;
+    this.switchWorldFn = null;
+    this.resetPlayerToWorldFn = null;
+  }
+
+  init({ ui, switchWorld, resetPlayerToWorld }) {
+    this.ui = ui;
+    this.switchWorldFn = switchWorld;
+    this.resetPlayerToWorldFn = resetPlayerToWorld;
+
+    if (this.ui && this.ui.bindMinigameModals) {
+      this.ui.bindMinigameModals({
+        onPortalEnter: (gameId) => this.enterMinigame(gameId),
+        onPortalCancel: () => this.closeModals(),
+        onPauseResume: () => this.resumeMinigame(),
+        onPauseRetry: () => this.retryMinigame(),
+        onPauseHub: () => this.returnToHub(),
+        onResultRetry: () => this.retryMinigame(),
+        onResultHub: () => this.returnToHub(),
+        onKioskResetProgress: () => {
+          resetAllProgress();
+          this.refreshKioskModal();
+          this.ui.showToast('Progress reset.', 2.5);
+        },
+        onKioskEnterGame: (gameId) => {
+          this.closeModals();
+          this.enterMinigame(gameId);
+        },
+        onModalClosed: () => {
+          this.modalOpen = false;
+        },
+      });
+    }
+  }
+
+  isInMinigame() {
+    return this.activeGame !== null && this.state !== LIFECYCLE.HUB;
+  }
+
+  isPlaying() {
+    return this.state === LIFECYCLE.PLAYING;
+  }
+
+  isPaused() {
+    return this.state === LIFECYCLE.PAUSED;
+  }
+
+  isInputSuppressed() {
+    if (this.modalOpen) return true;
+    return (
+      this.state === LIFECYCLE.READY ||
+      this.state === LIFECYCLE.PAUSED ||
+      this.state === LIFECYCLE.RESULT
+    );
+  }
+
+  setModalOpen(open) {
+    this.modalOpen = open;
+  }
+
+  closeModals() {
+    this.modalOpen = false;
+    if (this.ui) {
+      this.ui.closePortalModal?.();
+      this.ui.closeKioskModal?.();
+    }
+  }
+
+  openPortalPrompt(gameId, returnSpawn = null) {
+    const game = getMinigameById(gameId);
+    if (!game || !this.ui) return;
+    if (returnSpawn) {
+      this.lastPortalReturn = {
+        position: returnSpawn.position.clone(),
+        yaw: returnSpawn.yaw ?? 0,
+      };
+    }
+    const entry = getGameProgress(gameId);
+    const bestLabel = formatBestResult(game, entry);
+    this.modalOpen = true;
+    this.ui.openPortalModal(game, entry, bestLabel);
+  }
+
+  openKioskModal() {
+    if (!this.ui) return;
+    this.modalOpen = true;
+    this.refreshKioskModal();
+    this.ui.openKioskModal();
+  }
+
+  refreshKioskModal() {
+    if (!this.ui || !this.ui.renderKioskModal) return;
+    const games = getAllMinigames();
+    const progressMap = getAllProgress();
+    const totalTokens = getTotalTokens(getSelectedGameIds());
+    this.ui.renderKioskModal(games, progressMap, totalTokens);
+  }
+
+  createScopedContext() {
+    const addScopedListener = (target, type, handler, options) => {
+      target.addEventListener(type, handler, options);
+      this.activeDisposers.push(() => target.removeEventListener(type, handler, options));
+    };
+
+    return {
+      ui: this.ui,
+      manager: this,
+      getRave,
+      addScopedListener,
+      finish: (result) => this.finishMinigame(result),
+    };
+  }
+
+  enterMinigame(gameId) {
+    const game = getMinigameById(gameId);
+    if (!game) return;
+    this.closeModals();
+
+    if (!game.implemented || typeof game.worldFactory !== 'function') {
+      this.ui?.showToast(`${game.name} (${game.subtitle}) is scheduled in a later step!`, 3.2);
+      return;
+    }
+
+    this.disposeActiveMinigame();
+    this.activeGame = game;
+    this.elapsedSeconds = 0;
+    this.state = LIFECYCLE.READY;
+
+    const instance = game.worldFactory(this.createScopedContext());
+    this.activeInstance = instance;
+
+    if (this.switchWorldFn) {
+      this.switchWorldFn(game.id, instance);
+    }
+
+    if (typeof instance.start === 'function') {
+      instance.start();
+    }
+    this.state = LIFECYCLE.PLAYING;
+  }
+
+  pauseMinigame() {
+    if (!this.isInMinigame() || this.state !== LIFECYCLE.PLAYING) return;
+    this.state = LIFECYCLE.PAUSED;
+    if (document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+    this.ui?.openPauseModal?.(this.activeGame);
+  }
+
+  resumeMinigame() {
+    if (!this.isInMinigame() || this.state !== LIFECYCLE.PAUSED) return;
+    this.ui?.closePauseModal?.();
+    this.state = LIFECYCLE.PLAYING;
+  }
+
+  retryMinigame() {
+    if (!this.activeGame) return;
+    const gameId = this.activeGame.id;
+    this.ui?.closePauseModal?.();
+    this.ui?.closeResultModal?.();
+    this.enterMinigame(gameId);
+  }
+
+  finishMinigame(result) {
+    if (!this.activeGame || this.state === LIFECYCLE.RESULT) return;
+    this.state = LIFECYCLE.RESULT;
+    if (document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+
+    const fullResult = {
+      outcome: result.outcome || 'win',
+      elapsedSeconds: result.elapsedSeconds ?? this.elapsedSeconds,
+      score: result.score ?? null,
+      scoreType: this.activeGame.scoreType,
+      summary: result.summary || '',
+    };
+
+    const recorded = recordGameResult(this.activeGame.id, fullResult);
+    this.ui?.openResultModal?.(this.activeGame, fullResult, recorded);
+  }
+
+  returnToHub() {
+    this.ui?.closePauseModal?.();
+    this.ui?.closeResultModal?.();
+    this.closeModals();
+    this.disposeActiveMinigame();
+    this.state = LIFECYCLE.HUB;
+
+    if (this.switchWorldFn) {
+      this.switchWorldFn('hub');
+    }
+    if (this.lastPortalReturn && this.resetPlayerToWorldFn) {
+      this.resetPlayerToWorldFn({
+        spawnPosition: this.lastPortalReturn.position,
+        spawnYaw: this.lastPortalReturn.yaw,
+      });
+    }
+  }
+
+  disposeActiveMinigame() {
+    if (document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+    for (const disposeFn of this.activeDisposers) {
+      try {
+        disposeFn();
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    this.activeDisposers.length = 0;
+
+    if (this.activeInstance) {
+      if (typeof this.activeInstance.dispose === 'function') {
+        this.activeInstance.dispose();
+      } else if (typeof this.activeInstance.unmount === 'function') {
+        this.activeInstance.unmount();
+      }
+      this.activeInstance = null;
+    }
+    this.activeGame = null;
+    this.elapsedSeconds = 0;
+
+    // Restore shared player & camera state
+    clearHeldObject();
+    const raveObj = getRave();
+    if (raveObj) raveObj.visible = true;
+    controls.enabled = true;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+  }
+
+  onSandboxWorldSwitch() {
+    // Called when user manually switches to hub/arena/scifi/outpost via dropdown
+    this.closeModals();
+    this.ui?.closePauseModal?.();
+    this.ui?.closeResultModal?.();
+    this.disposeActiveMinigame();
+    this.state = LIFECYCLE.HUB;
+  }
+
+  update(dt) {
+    if (this.state === LIFECYCLE.PLAYING) {
+      this.elapsedSeconds += dt;
+    }
+  }
+}
+
+export const minigameManager = new MinigameManager();

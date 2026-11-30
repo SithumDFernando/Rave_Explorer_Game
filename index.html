@@ -39,6 +39,7 @@
 
   <div id="actions">
     <select id="world-select" aria-label="Select World">
+      <option value="hub">World: Central Hub</option>
       <option value="arena">World: Arena Prototype</option>
       <option value="scifi">World: Sci-Fi Playground</option>
       <option value="outpost">World: Scrapyard Oasis</option>
@@ -75,6 +76,79 @@
     </div>
   </div>
 
+  <div id="portal-modal" class="modal-overlay hidden">
+    <div class="terminal-box" id="portal-box">
+      <div class="terminal-header">
+        <span id="portal-title">MINI-GAME PORTAL</span>
+        <button id="btn-close-portal" aria-label="Close Portal">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <p id="portal-subtitle" class="muted-label"></p>
+        <p id="portal-objective"></p>
+        <p><strong>CONTROLS:</strong> <span id="portal-controls"></span></p>
+        <p><strong>PERSONAL BEST:</strong> <span id="portal-best"></span></p>
+        <p><strong>STATUS:</strong> <span id="portal-status"></span></p>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-portal-cancel">Cancel</button>
+        <button id="btn-portal-enter" class="primary-btn">Enter Portal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="kiosk-modal" class="modal-overlay hidden">
+    <div class="terminal-box kiosk-box">
+      <div class="terminal-header">
+        <span>RAVE EXPLORER // HUB DIRECTORY</span>
+        <button id="btn-close-kiosk" aria-label="Close Directory">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <div class="kiosk-summary">
+          <span>COMPLETION TOKENS:</span>
+          <strong id="kiosk-token-count">0 / 6</strong>
+        </div>
+        <div id="kiosk-game-list" class="kiosk-grid"></div>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-kiosk-reset" class="danger-btn">Reset Progress</button>
+        <button id="btn-kiosk-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-modal" class="modal-overlay hidden">
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span id="pause-title">PAUSED</span>
+      </div>
+      <div class="terminal-body">
+        <p id="pause-objective"></p>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-pause-hub">Return to Hub</button>
+        <button id="btn-pause-retry">Retry</button>
+        <button id="btn-pause-resume" class="primary-btn">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span id="result-title">CHALLENGE COMPLETE</span>
+      </div>
+      <div class="terminal-body">
+        <p id="result-outcome" class="result-outcome"></p>
+        <p id="result-metric"></p>
+        <p id="result-badge" class="result-badge hidden"></p>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-result-hub">Return to Hub</button>
+        <button id="btn-result-retry" class="primary-btn">Retry</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loading">Loading Rave_Rigged.glb...</div>
 
   <script>
@@ -101,6 +175,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=24"></script>
+  <script type="module" src="./src/game.js?v=26"></script>
 </body>
 </html>
