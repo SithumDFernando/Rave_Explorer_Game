@@ -95,6 +95,8 @@ class MinigameManager {
     if (this.ui) {
       this.ui.closePortalModal?.();
       this.ui.closeKioskModal?.();
+      this.ui.closeVaultKeypadModal?.();
+      this.ui.closeVaultClueModal?.();
     }
   }
 

@@ -149,6 +149,61 @@
     </div>
   </div>
 
+  <!-- The Vault Keypad & Security Modals -->
+  <div id="vault-keypad-modal" class="modal-overlay hidden">
+    <div class="terminal-box vault-keypad-box">
+      <div class="terminal-header">
+        <span>SECURITY TERMINAL // VAULT KEYPAD</span>
+        <button id="btn-close-vault-keypad" aria-label="Close Keypad">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <div class="vault-status-banner">
+          <div>AUX POWER: <strong id="vault-power-status">0 / 2 CELLS</strong></div>
+          <div>LOCK: <strong id="vault-lock-status">ENGAGED</strong></div>
+        </div>
+        <div class="keypad-screen">
+          <div class="keypad-code-display" id="vault-code-display">____</div>
+          <div class="keypad-message" id="vault-keypad-msg">ENTER 4-DIGIT SECURITY CODE</div>
+        </div>
+        <div class="keypad-grid">
+          <button class="keypad-btn" data-key="1">1</button>
+          <button class="keypad-btn" data-key="2">2</button>
+          <button class="keypad-btn" data-key="3">3</button>
+          <button class="keypad-btn" data-key="4">4</button>
+          <button class="keypad-btn" data-key="5">5</button>
+          <button class="keypad-btn" data-key="6">6</button>
+          <button class="keypad-btn" data-key="7">7</button>
+          <button class="keypad-btn" data-key="8">8</button>
+          <button class="keypad-btn" data-key="9">9</button>
+          <button class="keypad-btn keypad-func-btn" data-key="clear">CLR</button>
+          <button class="keypad-btn" data-key="0">0</button>
+          <button class="keypad-btn keypad-func-btn keypad-enter-btn" data-key="enter">ENT</button>
+        </div>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-vault-hint" class="secondary-btn">Show Clue</button>
+        <button id="btn-vault-keypad-exit">Exit Console</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vault-clue-modal" class="modal-overlay hidden">
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span>AUXILIARY TERMINAL // SECURITY LOG</span>
+        <button id="btn-close-vault-clue" aria-label="Close Clue">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <p><strong>LOG #0492:</strong> Vault Security Protocol Active</p>
+        <p><strong>OVERRIDE CODE:</strong> <span class="vault-override-code">7 4 9 2</span></p>
+        <p><strong>DIRECTIVE:</strong> Both Aux Power Cells (Alpha &amp; Beta) must be seated into the vault door sockets before the security code can cycle the pneumatic vault locks.</p>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-vault-clue-ok" class="primary-btn">Acknowledge</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loading">Loading Rave_Rigged.glb...</div>
 
   <script>
@@ -175,6 +230,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=33"></script>
+  <script type="module" src="./src/game.js?v=35"></script>
 </body>
 </html>

@@ -144,7 +144,12 @@ src/
 ├── ui.js                   # HUD management, modal dialogs, toasts, world switcher dropdown
 ├── player.js               # Rave model load, animation mixers, state machine, slingshot, physics
 ├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
+├── physics/
+│   ├── constants.js        # Shared gravity, player dimensions and step height
+│   ├── collisions.js       # Ground support, player and prop collision resolution
+│   └── dynamicProps.js     # Dynamic prop integration, bounce and friction
 ├── minigames/
+│   ├── catapult/layouts.js # Authored Catapult stages, targets, cover and destructibles
 │   ├── manager.js          # Mini-game state orchestrator (READY -> PLAYING -> RESULT -> HUB)
 │   ├── registry.js         # Mini-game metadata, rule definitions, and factory mappings
 │   └── progress.js         # LocalStorage persistence for tokens, best times, and scores

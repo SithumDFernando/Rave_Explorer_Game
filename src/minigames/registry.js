@@ -1,6 +1,7 @@
 // registry.js — Selected mini-game metadata, rules, color accents, and world factories
 import { createSkyboundWorld } from './skyboundWorld.js';
 import { createCatapultWorld } from './catapultWorld.js';
+import { createVaultWorld } from './vaultWorld.js';
 
 export const MINIGAME_LIST = [
   {
@@ -39,8 +40,8 @@ export const MINIGAME_LIST = [
     scoreType: 'time',
     objective: 'Power the sockets, weigh the pressure plate, and unlock the vault.',
     controlsHint: 'G Carry Cell / Crate • T Place / Inspect Terminal / Keypad',
-    implemented: false,
-    worldFactory: null,
+    implemented: true,
+    worldFactory: (context) => createVaultWorld(context),
   },
   {
     id: 'overdrive',

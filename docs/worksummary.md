@@ -168,8 +168,17 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - Extended `src/player.js` (`baseFloorY` void support, `launchPlayer`), `src/scene.js` (`camera.far = 250`, `setAtmosphere` / `resetAtmosphere`, shadow frustum calibration), `src/audio.js` (`launch`, `checkpoint`, `fall` chimes), and `src/ui.js` (dynamic HUD stat labels).
 - **Wave 1 Mini-Game 02 — Catapult (`src/minigames/catapultWorld.js`, `src/player.js`, `src/minigames/manager.js`, `src/audio.js`)**:
   - Implemented the **Catapult** 3D slingshot proving range featuring an orange industrial launch bay, 3 projectile dispenser types (fast Energy Orb, Heavy Impact Crate, AOE Blast Canister), 3 authored target layouts (*Open Proving Range*, *Elevated Towers*, *Armored Cover*) with 5 shots per layout, bullseye ring multiplier scoring (`100` / `200` / `350` pts + spare shot bonus), destructible crate/barrel stacks, swept segment collision checks preventing bounce double-scoring, and `setThrowObserver` / `locked` ammo hooks in `src/player.js`.
+- **Wave 1 Mini-Game 03 — The Vault & Stuck Key Prevention (`src/minigames/vaultWorld.js`, `src/game.js`, `src/player.js`, `src/ui.js`, `src/audio.js`, `src/style.css`, `index.html`)**:
+  - **Ghost Forward Walking / Stuck Keys Fix**: Added robust `window.blur`, `window.focus`, `document.visibilitychange`, and `pointercancel` listeners clearing active keys; prevented default on `AltLeft`/`AltRight` to avoid Windows browser focus hijacking; added self-healing guard in `readMovementInput()` clearing keys when focus is lost or modals are open; reset `moveVec`, `dashDir`, and `dodgeDir` in `resetPlayer()`.
+  - **The Vault Escape Room**: Built the complete cyber-violet/cyan research security bunker world conforming to the unified mini-game lifecycle interface:
+    - **Physical Puzzles**: Heavy physics crate simulation (`physicsCrates`) to weigh down the floor pressure plate (`button_floor_square.glb`), smoothly lowering the plate and deactivating the red laser security grid (`gate_lasers.glb`).
+    - **Dual Aux Power Cells**: Cell Alpha (Cyan) on an elevated alcove reachable via parkour ramps and Cell Beta (Violet) in the armory room; cells can be picked up with `G` and docked into the wall sockets flanking the vault door via contextual `[T]` interaction or throwing/dropping near the socket.
+    - **Security Clue & Keypad**: Side-room data terminal with interactable security log revealing override code `7492`; interactive cyberpunk Keypad modal (`#vault-keypad-modal`) supporting on-screen button clicks and desktop physical number keys, validating auxiliary power status before unlocking.
+    - **Inner Sanctum & Core Token**: Unlocking triggers sliding blast doors (`door_metal.gltf`), particle steam and screen shake, opening the inner sanctum with a floating Golden Vault Core Token on a pedestal; stepping into the extraction ring awards the completion token and records best escape time.
 
 ---
+
+The shared physics implementation lives in `src/physics/`. Existing callers can access it through `src/player.js`. Catapult loads its authored stages from `src/minigames/catapult/layouts.js`.
 
 ## 5. Planned Next Steps
 1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).

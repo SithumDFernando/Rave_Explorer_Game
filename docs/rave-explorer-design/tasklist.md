@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0: Agent Mandates & Architecture** | Codebase-wide | **COMPLETED** | Guidelines in `AGENTS.md` and specialized docs created |
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
-| **Wave 1: Mini-games 01–03** | Core Mechanics | **IN PROGRESS** | **Skybound & Catapult (Completed)**; The Vault next |
+| **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **PENDING** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
 
@@ -88,13 +88,13 @@
 - [x] Shot counter (e.g., 5 shots) and target point evaluation.
 
 ### 03. The Vault (Escape Room & Puzzle)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/03-the-vault.md`.
-- [ ] Multi-chamber modular sci-fi security bunker.
-- [ ] Pressure plates requiring heavy crate placement to hold down.
-- [ ] Timed laser grid barriers (contact triggers reset to chamber entrance).
-- [ ] Energy cell insertion sockets to restore power to blast doors.
-- [ ] Interactive keypad modal (`src/ui.js`) for access code entry.
-- [ ] Vault core room with final extraction token.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/03-the-vault.md`.
+- [x] Multi-chamber modular sci-fi security bunker.
+- [x] Pressure plates requiring heavy crate placement to hold down.
+- [x] Timed laser grid barriers (contact triggers reset/spark knockback).
+- [x] Energy cell insertion sockets to restore power to blast doors.
+- [x] Interactive keypad modal (`src/ui.js`) for access code entry.
+- [x] Vault core room with final extraction token.
 
 ---
 

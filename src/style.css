@@ -624,6 +624,104 @@ kbd {
   display: none !important;
 }
 
+/* --- The Vault Escape Room Keypad & Security UI --- */
+.vault-keypad-box {
+  width: min(380px, 92vw);
+  border-color: rgba(168, 85, 247, 0.7);
+  box-shadow: 0 0 32px rgba(168, 85, 247, 0.25);
+}
+
+.vault-status-banner {
+  display: flex;
+  justify-content: space-between;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  margin-bottom: 12px;
+  color: #e9d5ff;
+}
+
+.keypad-screen {
+  background: #05050f;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.keypad-code-display {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: #38bdf8;
+  min-height: 36px;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+
+.keypad-message {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+}
+
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.keypad-btn {
+  background: rgba(30, 27, 75, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #f1f5f9;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.keypad-btn:hover {
+  background: rgba(168, 85, 247, 0.28);
+  border-color: #c084fc;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+}
+
+.keypad-btn:active {
+  transform: scale(0.95);
+}
+
+.keypad-func-btn {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.keypad-enter-btn {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(56, 189, 248, 0.35));
+  border-color: #a855f7;
+  color: #ffffff;
+}
+
+.vault-override-code {
+  font-size: 1.4rem;
+  color: #a855f7;
+  font-weight: 800;
+  letter-spacing: 4px;
+  display: inline-block;
+  margin: 6px 0;
+  padding: 2px 8px;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px dashed rgba(168, 85, 247, 0.5);
+  border-radius: 4px;
+}
+
 #actions button:active {
   transform: scale(0.96);
 }

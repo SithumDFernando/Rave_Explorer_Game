@@ -96,5 +96,20 @@ export function playChime(kind) {
   } else if (kind === 'explode') {
     playTone(110, 0.0, 0.28, 'sawtooth', 0.15);
     playTone(62, 0.02, 0.34, 'triangle', 0.18);
+  } else if (kind === 'powerup') {
+    playTone(440.0, 0.0, 0.12, 'sine', 0.11);
+    playTone(554.37, 0.06, 0.14, 'sine', 0.12);
+    playTone(659.25, 0.12, 0.18, 'sine', 0.12);
+    playTone(880.0, 0.18, 0.30, 'triangle', 0.14);
+  } else if (kind === 'unlock') {
+    playTone(523.25, 0.0, 0.12, 'triangle', 0.12);
+    playTone(783.99, 0.08, 0.22, 'sine', 0.14);
+    playTone(1046.5, 0.16, 0.35, 'sine', 0.15);
+  } else if (kind === 'switch') {
+    playTone(280, 0.0, 0.08, 'square', 0.08);
+    playTone(420, 0.03, 0.10, 'triangle', 0.10);
+  } else if (kind === 'denied') {
+    playTone(180, 0.0, 0.14, 'sawtooth', 0.12);
+    playTone(150, 0.08, 0.18, 'sawtooth', 0.13);
   }
 }
