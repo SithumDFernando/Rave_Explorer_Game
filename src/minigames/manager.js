@@ -1,7 +1,7 @@
 // manager.js — Shared mini-game lifecycle state machine, input/camera isolation, and hub return
 
 import { controls } from '../scene.js';
-import { clearHeldObject, getRave } from '../player.js';
+import { clearHeldObject, getRave, setThrowObserver } from '../player.js';
 import { getMinigameById, getAllMinigames, getSelectedGameIds } from './registry.js';
 import {
   getGameProgress,
@@ -256,6 +256,7 @@ class MinigameManager {
     this.elapsedSeconds = 0;
 
     // Restore shared player & camera state
+    setThrowObserver(null);
     clearHeldObject();
     const raveObj = getRave();
     if (raveObj) raveObj.visible = true;

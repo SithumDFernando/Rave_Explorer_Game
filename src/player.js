@@ -80,6 +80,11 @@ let aimReticle = null;
 let aimReticleRing = null;
 let aimReticleDot = null;
 let visualRoot = null;
+let throwObserver = null;
+
+export function setThrowObserver(fn) {
+  throwObserver = typeof fn === 'function' ? fn : null;
+}
 
 const upperBoneNodes = [];
 const locoQuats = [];
@@ -593,7 +598,9 @@ export function resolveHorizontalCollisions(pos) {
 
   // Light throwable mini-cubes (physical nudge + separation)
   for (const cube of throwableCubes) {
-    if (cube.userData.isHeld) continue;
+    if (cube.userData.isHeld || (cube.userData.throwCooldown && cube.userData.throwCooldown > 0)) continue;
+    // Don't nudge airborne / fast-flying projectiles with ground walking separation
+    if (Math.abs(cube.userData.vel.y) > 0.8 || Math.hypot(cube.userData.vel.x, cube.userData.vel.z) > 1.2) continue;
     const halfH = cube.userData.halfHeight || 0.14;
     if (pos.y >= cube.position.y + halfH || pos.y + playerH <= cube.position.y - halfH) continue;
     const dx = pos.x - cube.position.x;
@@ -614,7 +621,8 @@ export function resolveHorizontalCollisions(pos) {
   }
   const allBoxes = [...boxColliders];
   for (const crate of physicsCrates) {
-    if (crate.userData.isHeld) continue;
+    if (crate.userData.isHeld || (crate.userData.throwCooldown && crate.userData.throwCooldown > 0)) continue;
+    if (Math.abs(crate.userData.vel.y) > 0.8 || Math.hypot(crate.userData.vel.x, crate.userData.vel.z) > 1.2) continue;
     const half = 0.36;
     allBoxes.push({
       minX: crate.position.x - half,
@@ -870,17 +878,19 @@ export function computeThrowVelocity(isHeavy, power = throwPower, yawOffset = ai
 
 function throwHeldObject(power = throwPower, yawOffset = aimYawOffset, pitch = aimPitchAngle) {
   if (!heldObject) return;
+  const thrown = heldObject;
   const worldPos = new THREE.Vector3();
-  heldObject.getWorldPosition(worldPos);
-  if (heldObject.parent) heldObject.parent.remove(heldObject);
-  scene.add(heldObject);
-  heldObject.position.copy(worldPos);
-  heldObject.rotation.set(0, rave.rotation.y, 0);
-  heldObject.userData.isHeld = false;
-  heldObject.userData.vel.copy(computeThrowVelocity(heldObject.userData.isHeavy, power, yawOffset, pitch));
-  heldObject.userData.angVel = (Math.random() - 0.5) * (5.0 + power * 6.0);
-  playChime(heldObject.userData.isHeavy ? 'throwHeavy' : 'throwLight');
-  spawnBurst(worldPos, power > 0.65 ? 0xfbbf24 : (heldObject.userData.isHeavy ? 0x22d3ee : 0xfbbf24), 12 + Math.round(power * 10), 3.0 + power * 2.0);
+  thrown.getWorldPosition(worldPos);
+  if (thrown.parent) thrown.parent.remove(thrown);
+  scene.add(thrown);
+  thrown.position.copy(worldPos);
+  thrown.rotation.set(0, rave.rotation.y, 0);
+  thrown.userData.isHeld = false;
+  thrown.userData.throwCooldown = 0.5; // Immunity from thrower body collision while clearing launch radius
+  thrown.userData.vel.copy(computeThrowVelocity(thrown.userData.isHeavy, power, yawOffset, pitch));
+  thrown.userData.angVel = (Math.random() - 0.5) * (5.0 + power * 6.0);
+  playChime(thrown.userData.isHeavy ? 'throwHeavy' : 'throwLight');
+  spawnBurst(worldPos, power > 0.65 ? 0xfbbf24 : (thrown.userData.isHeavy ? 0x22d3ee : 0xfbbf24), 12 + Math.round(power * 10), 3.0 + power * 2.0);
   heldObject = null;
   isSlingshotAiming = false;
   throwPower = 0.55;
@@ -889,6 +899,9 @@ function throwHeldObject(power = throwPower, yawOffset = aimYawOffset, pitch = a
   if (slingshotLine) slingshotLine.visible = false;
   if (aimReticle) aimReticle.visible = false;
   for (const b of trajectoryBeads) b.visible = false;
+  if (throwObserver) {
+    throwObserver(thrown, { power, yawOffset, pitch });
+  }
 }
 
 export function releaseSlingshotThrow() {
@@ -915,7 +928,7 @@ export function triggerInteractOrThrow() {
   const raveCenter = rave.position;
 
   for (const cube of throwableCubes) {
-    if (cube.userData.isHeld) continue;
+    if (cube.userData.isHeld || cube.userData.locked) continue;
     const d = Math.hypot(cube.position.x - raveCenter.x, cube.position.z - raveCenter.z);
     if (d < 1.5 && Math.abs(cube.position.y - raveCenter.y) < 1.4 && d < bestDist) {
       best = cube;
@@ -924,7 +937,7 @@ export function triggerInteractOrThrow() {
   }
   if (!best) {
     for (const crate of physicsCrates) {
-      if (crate.userData.isHeld) continue;
+      if (crate.userData.isHeld || crate.userData.locked) continue;
       const d = Math.hypot(crate.position.x - raveCenter.x, crate.position.z - raveCenter.z);
       if (d < 1.65 && Math.abs(crate.position.y - raveCenter.y) < 1.5 && d < bestDist) {
         best = crate;
@@ -1229,6 +1242,9 @@ export function updateProceduralPose(dt) {
 // --- Dynamic Physics Objects (Crates & Throwable Mini-Cubes) ---
 export function updateDynamicObjects(dt, worldInstance) {
   for (const obj of [...physicsCrates, ...throwableCubes]) {
+    if (obj.userData.throwCooldown > 0) {
+      obj.userData.throwCooldown = Math.max(0, obj.userData.throwCooldown - dt);
+    }
     if (obj.userData.isHeld) continue;
     const halfH = obj.userData.halfHeight || 0.36;
     const support = getSupportHeight(obj.position.x, obj.position.z, obj.position.y - halfH, worldInstance) + halfH;

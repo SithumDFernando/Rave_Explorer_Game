@@ -89,5 +89,12 @@ export function playChime(kind) {
   } else if (kind === 'fall') {
     playTone(320, 0.0, 0.14, 'triangle', 0.10);
     playTone(210, 0.08, 0.22, 'sine', 0.10);
+  } else if (kind === 'bullseye') {
+    playTone(659.25, 0.0, 0.10, 'triangle', 0.12);
+    playTone(987.77, 0.05, 0.14, 'sine', 0.13);
+    playTone(1318.5, 0.10, 0.22, 'sine', 0.12);
+  } else if (kind === 'explode') {
+    playTone(110, 0.0, 0.28, 'sawtooth', 0.15);
+    playTone(62, 0.02, 0.34, 'triangle', 0.18);
   }
 }

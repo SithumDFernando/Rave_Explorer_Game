@@ -166,6 +166,8 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **Wave 1 Mini-Game 01 — Skybound (`src/minigames/skyboundWorld.js`, `src/player.js`, `src/scene.js`, `src/audio.js`, `src/ui.js`)**:
   - Implemented the **Skybound** vertical parkour course featuring a safe practice deck, timed Start Gate, 5 sequential checkpoints, 2 upward launch pads (`launchPlayer`), 2 moving platforms with grounded player displacement carry, 2 optional advanced shortcuts, 6 collectible Sky Shards, a fall-out reset plane, `assets/kits/nature_ruins/` ruins props with tight colliders, and a Summit Finish Ring awarding the Skybound completion token.
   - Extended `src/player.js` (`baseFloorY` void support, `launchPlayer`), `src/scene.js` (`camera.far = 250`, `setAtmosphere` / `resetAtmosphere`, shadow frustum calibration), `src/audio.js` (`launch`, `checkpoint`, `fall` chimes), and `src/ui.js` (dynamic HUD stat labels).
+- **Wave 1 Mini-Game 02 — Catapult (`src/minigames/catapultWorld.js`, `src/player.js`, `src/minigames/manager.js`, `src/audio.js`)**:
+  - Implemented the **Catapult** 3D slingshot proving range featuring an orange industrial launch bay, 3 projectile dispenser types (fast Energy Orb, Heavy Impact Crate, AOE Blast Canister), 3 authored target layouts (*Open Proving Range*, *Elevated Towers*, *Armored Cover*) with 5 shots per layout, bullseye ring multiplier scoring (`100` / `200` / `350` pts + spare shot bonus), destructible crate/barrel stacks, swept segment collision checks preventing bounce double-scoring, and `setThrowObserver` / `locked` ammo hooks in `src/player.js`.
 
 ---
 

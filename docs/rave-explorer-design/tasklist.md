@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0: Agent Mandates & Architecture** | Codebase-wide | **COMPLETED** | Guidelines in `AGENTS.md` and specialized docs created |
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
-| **Wave 1: Mini-games 01–03** | Core Mechanics | **IN PROGRESS** | **Skybound (Completed)**; Catapult & The Vault next |
+| **Wave 1: Mini-games 01–03** | Core Mechanics | **IN PROGRESS** | **Skybound & Catapult (Completed)**; The Vault next |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **PENDING** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
 
@@ -80,12 +80,12 @@
 - [x] Finish ring with token award and fanfare.
 
 ### 02. Catapult (Slingshot Physics)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/02-catapult.md`.
-- [ ] Slingshot launch bay with 3D aiming trajectory arc and reticle.
-- [ ] Projectile dispenser (light balls, heavy cubes, explosive canisters).
-- [ ] Physics target structures (destructible barrels, wooden stacks, weighted targets).
-- [ ] Bullseye ring scoring logic with multiplier zones.
-- [ ] Shot counter (e.g., 5 shots) and target point evaluation.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/02-catapult.md`.
+- [x] Slingshot launch bay with 3D aiming trajectory arc and reticle.
+- [x] Projectile dispenser (light balls, heavy cubes, explosive canisters).
+- [x] Physics target structures (destructible barrels, wooden stacks, weighted targets).
+- [x] Bullseye ring scoring logic with multiplier zones.
+- [x] Shot counter (e.g., 5 shots) and target point evaluation.
 
 ### 03. The Vault (Escape Room & Puzzle)
 - [ ] Spec reference: `docs/rave-explorer-design/minigames/03-the-vault.md`.

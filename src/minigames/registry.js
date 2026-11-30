@@ -1,5 +1,6 @@
 // registry.js — Selected mini-game metadata, rules, color accents, and world factories
 import { createSkyboundWorld } from './skyboundWorld.js';
+import { createCatapultWorld } from './catapultWorld.js';
 
 export const MINIGAME_LIST = [
   {
@@ -23,10 +24,10 @@ export const MINIGAME_LIST = [
     colorHex: '#f97316',
     colorInt: 0xf97316,
     scoreType: 'score',
-    objective: 'Grab cubes and use the 3D slingshot to shatter all targets.',
-    controlsHint: 'G Grab Cube • Hold R-Click + Drag Aim • Scroll Arc • Release Throw',
-    implemented: false,
-    worldFactory: null,
+    objective: 'Grab projectiles and use the 3D slingshot to clear all 3 target layouts.',
+    controlsHint: 'G Grab • Hold R-Click + Drag Aim • Scroll Pitch • Release Throw',
+    implemented: true,
+    worldFactory: (context) => createCatapultWorld(context),
   },
   {
     id: 'vault',
