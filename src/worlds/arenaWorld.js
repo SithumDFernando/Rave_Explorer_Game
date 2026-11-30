@@ -258,18 +258,19 @@ export function createArenaWorld() {
   }
 
   function updateHudState(ui) {
-    ui.carriedCountEl.textContent = `${carriedCount}`;
-    ui.coreCountEl.textContent = `${depositedCount} / ${CORE_POSITIONS.length}`;
-    if (depositedCount === CORE_POSITIONS.length) {
-      ui.objectiveEl.textContent = 'Objective Complete! All Cores Deposited!';
-      ui.victoryBannerEl.classList.remove('hidden');
+    const victory = depositedCount === CORE_POSITIONS.length;
+    let objective = 'Collect Energy Cores & deposit at the Beacon';
+    if (victory) {
+      objective = 'Objective Complete! All Cores Deposited!';
     } else if (carriedCount > 0) {
-      ui.objectiveEl.textContent = `Return to Central Beacon to deposit (${carriedCount} carried)`;
-      ui.victoryBannerEl.classList.add('hidden');
-    } else {
-      ui.objectiveEl.textContent = 'Collect Energy Cores & deposit at the Beacon';
-      ui.victoryBannerEl.classList.add('hidden');
+      objective = `Return to Central Beacon to deposit (${carriedCount} carried)`;
     }
+    ui.setStats({
+      carried: carriedCount,
+      cores: `${depositedCount} / ${CORE_POSITIONS.length}`,
+      objective,
+      victory,
+    });
 
     const progress = depositedCount / CORE_POSITIONS.length;
     if (beaconBeamMat && beaconOrbMat) {

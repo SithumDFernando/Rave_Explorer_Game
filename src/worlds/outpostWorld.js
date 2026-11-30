@@ -18,7 +18,6 @@ export function createOutpostWorld() {
   let mounted = false;
   let mountEpoch = 0;
   let uiRef = null;
-  let toastTimer = 0;
 
   // Interactive / animated state
   let campfireLit = true;
@@ -43,10 +42,7 @@ export function createOutpostWorld() {
   const conveyorBoxes = [];
 
   function showToast(msg, duration = 3.5) {
-    if (!uiRef || !uiRef.toastEl) return;
-    uiRef.toastEl.textContent = msg;
-    uiRef.toastEl.classList.remove('hidden');
-    toastTimer = duration;
+    if (uiRef && uiRef.showToast) uiRef.showToast(msg, duration);
   }
 
   function loadGLB(base, path) {
@@ -455,10 +451,12 @@ export function createOutpostWorld() {
       buildLighting();
       registerInteractables();
 
-      ui.carriedCountEl.textContent = '-';
-      ui.coreCountEl.textContent = 'Outpost';
-      ui.objectiveEl.textContent = 'Explore Scrapyard Oasis — [G] Grab/Throw Props, [T] Interact';
-      ui.victoryBannerEl.classList.add('hidden');
+      ui.setStats({
+        carried: '-',
+        cores: 'Outpost',
+        objective: 'Explore Scrapyard Oasis — [G] Grab/Throw Props, [T] Interact',
+        victory: false,
+      });
 
       loadExternalAssets(epoch);
     },
@@ -482,7 +480,7 @@ export function createOutpostWorld() {
       floorButtonMesh = null;
       campfireLight = null;
       campfireFlame = null;
-      if (uiRef && uiRef.toastEl) uiRef.toastEl.classList.add('hidden');
+      if (uiRef && uiRef.hideToast) uiRef.hideToast();
     },
 
     reset(ui) {
@@ -501,7 +499,7 @@ export function createOutpostWorld() {
           obj.userData.isHeld = false;
         }
       }
-      if (ui && ui.toastEl) ui.toastEl.classList.add('hidden');
+      if (ui && ui.hideToast) ui.hideToast();
     },
 
     clampPosition(pos) {
@@ -515,13 +513,6 @@ export function createOutpostWorld() {
     },
 
     update(dt, elapsed, raveObj) {
-      if (toastTimer > 0) {
-        toastTimer -= dt;
-        if (toastTimer <= 0 && uiRef && uiRef.toastEl) {
-          uiRef.toastEl.classList.add('hidden');
-        }
-      }
-
       // Smoothly animate Lever handle (tilts along Z without tilting the base!)
       const targetLever = conveyorActive ? -0.55 : 0.55;
       leverAngle = THREE.MathUtils.lerp(leverAngle, targetLever, Math.min(1, dt * 10));

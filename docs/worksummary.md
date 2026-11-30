@@ -125,6 +125,10 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **World Switching & Object Isolation Fix (`src/worlds/worldState.js`, `src/worlds/scifiPlayground.js`, `src/worlds/outpostWorld.js`)**:
   - Updated `clearWorldArrays()` to detach every dynamic object in `physicsCrates` and `throwableCubes` from its parent (including thrown props reparented directly to `scene`), preventing objects from leaking into subsequent worlds without colliders.
   - Added `mountEpoch` guards to `loadExternalAssets` and `spawnDynamicGLB` in `src/worlds/scifiPlayground.js` and `src/worlds/outpostWorld.js` so in-flight async `.glb`/`.gltf` loads cannot inject stale meshes or colliders after rapid world switches.
+- **Module Decoupling Refactor (`src/ui.js`, `src/player.js`, `src/game.js`, `src/worlds/*.js`, `index.html`)**:
+  - Extracted `src/ui.js` to encapsulate all DOM/HUD/modal/toast/loading access, removing direct DOM manipulation from `src/player.js` and the world modules (`src/worlds/arenaWorld.js`, `src/worlds/scifiPlayground.js`, `src/worlds/outpostWorld.js`) and eliminating duplicated toast timers.
+  - Encapsulated player locomotion, physics, combat decay, dynamic object simulation (`updatePlayer`, `updateDynamicObjects`), and `resetPlayer` inside `src/player.js`, removing 21 exported setter functions and reducing `src/game.js` to a thin world/input/camera orchestrator.
+  - Decoupled `src/game.js` from `scifiPlayground.js` terminal internals by passing the door-toggle handler into `ui.openTerminalModal()`.
 
 ---
 

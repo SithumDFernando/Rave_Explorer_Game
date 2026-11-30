@@ -1,0 +1,13 @@
+# Rave Explorer — Python Development & Tooling Requirements
+
+# Local development server & live reload
+livereload>=2.7.0
+
+# 3D asset inspection, glTF/GLB validation & animation channel parsing
+pygltflib>=1.16.0
+trimesh>=4.0.0
+numpy>=1.26.0
+
+# HTTP & WebSocket utilities (Blender MCP server & test automation)
+requests>=2.31.0
+websockets>=12.0

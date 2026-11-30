@@ -43,7 +43,6 @@ export function createScifiPlaygroundWorld() {
   let chestOpen = false;
 
   let uiRef = null;
-  let toastTimer = 0;
 
   const DRONE_WAYPOINTS = [
     new THREE.Vector3(0, 1.85, -19.0),
@@ -54,10 +53,7 @@ export function createScifiPlaygroundWorld() {
   ];
 
   function showToast(msg, duration = 3.5) {
-    if (!uiRef || !uiRef.toastEl) return;
-    uiRef.toastEl.textContent = msg;
-    uiRef.toastEl.classList.remove('hidden');
-    toastTimer = duration;
+    if (uiRef && uiRef.showToast) uiRef.showToast(msg, duration);
   }
 
   function loadModel(basePath, file, resourcePath = null) {
@@ -123,9 +119,8 @@ export function createScifiPlaygroundWorld() {
     if (doorLight) {
       doorLight.color.setHex(open ? 0x22d3ee : 0xf59e0b);
     }
-    if (uiRef && uiRef.doorStatusBadge) {
-      uiRef.doorStatusBadge.textContent = open ? 'OPEN' : 'LOCKED / CLOSED';
-      uiRef.doorStatusBadge.style.color = open ? '#22d3ee' : '#fbbf24';
+    if (uiRef && uiRef.setDoorStatus) {
+      uiRef.setDoorStatus(open);
     }
   }
 
@@ -444,7 +439,7 @@ export function createScifiPlaygroundWorld() {
       onInteract: () => {
         if (uiRef && uiRef.openTerminalModal) {
           playChime('pickupObj');
-          uiRef.openTerminalModal();
+          uiRef.openTerminalModal(() => setDoorState(!doorOpen));
         }
       },
     });
@@ -521,10 +516,12 @@ export function createScifiPlaygroundWorld() {
       registerInteractables();
       setDoorState(false, true);
 
-      ui.carriedCountEl.textContent = '-';
-      ui.coreCountEl.textContent = 'Sector 7';
-      ui.objectiveEl.textContent = 'Explore Sector 7: Open the Door, Terminal, NPC & Drone';
-      ui.victoryBannerEl.classList.add('hidden');
+      ui.setStats({
+        carried: '-',
+        cores: 'Sector 7',
+        objective: 'Explore Sector 7: Open the Door, Terminal, NPC & Drone',
+        victory: false,
+      });
 
       loadExternalAssets(epoch);
     },
@@ -548,7 +545,7 @@ export function createScifiPlaygroundWorld() {
       droneSpotLight = null;
       quadActions = {};
       chestActions = {};
-      if (uiRef && uiRef.toastEl) uiRef.toastEl.classList.add('hidden');
+      if (uiRef && uiRef.hideToast) uiRef.hideToast();
       if (uiRef && uiRef.closeTerminalModal) uiRef.closeTerminalModal();
     },
 
@@ -558,7 +555,7 @@ export function createScifiPlaygroundWorld() {
       chestOpen = false;
       droneWaypointIdx = 0;
       if (eyeDrone) eyeDrone.position.copy(DRONE_WAYPOINTS[0]);
-      if (ui && ui.toastEl) ui.toastEl.classList.add('hidden');
+      if (ui && ui.hideToast) ui.hideToast();
     },
 
     clampPosition(pos) {
@@ -574,13 +571,6 @@ export function createScifiPlaygroundWorld() {
 
     update(dt, elapsed, raveObj) {
       for (const mx of mixers) mx.update(dt);
-
-      if (toastTimer > 0) {
-        toastTimer -= dt;
-        if (toastTimer <= 0 && uiRef && uiRef.toastEl) {
-          uiRef.toastEl.classList.add('hidden');
-        }
-      }
 
       // Smoothly animate Mechanical Door leaves
       const targetDoor = doorOpen ? 1 : 0;

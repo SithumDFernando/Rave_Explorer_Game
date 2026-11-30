@@ -7,10 +7,6 @@ import { ensureAudio, playChime } from './audio.js';
 import { boxColliders, rampColliders, cylinderColliders, physicsCrates, throwableCubes } from './worlds/worldState.js';
 import { spawnBurst, spawnShockwave } from './effects.js';
 
-// --- DOM refs ---
-const animStateEl  = document.getElementById('anim-state');
-const loadingEl    = document.getElementById('loading');
-
 // --- Constants ---
 export const GRAVITY             = -18.0;
 export const JUMP_VELOCITY       = 6.8;
@@ -126,33 +122,65 @@ export let dashCooldown = 0;
 export const dashDir = new THREE.Vector3(0, 0, 1);
 export const upVec   = new THREE.Vector3(0, 1, 0);
 export const moveVec = new THREE.Vector3();
+let animStateLabel = 'Loading...';
 
-// --- Setters (needed by game.js resets) ---
-export function setIsWaving(v)         { isWaving = v; }
-export function setIsCelebrating(v)    { isCelebrating = v; }
-export function setIsGrounded(v)       { isGrounded = v; }
-export function setIsLanding(v)        { isLanding = v; }
-export function setIsDashing(v)        { isDashing = v; }
-export function setIsPunching(v)       { isPunching = v; }
-export function setIsSpinKicking(v)    { isSpinKicking = v; }
-export function setIsGroundSlamming(v) { isGroundSlamming = v; }
-export function setIsSlamImpacting(v)  { isSlamImpacting = v; }
-export function setIsGuarding(v)       { isGuarding = v; }
-export function setComboStep(v)        { comboStep = v; }
-export function setComboWindowTimer(v) { comboWindowTimer = v; }
-export function setComboBuffered(v)    { comboBuffered = v; }
-export function setCameraShakeTimer(v) { cameraShakeTimer = v; }
-export function setCameraShakeIntensity(v) { cameraShakeIntensity = v; }
-export function setJumpsUsed(v)        { jumpsUsed = v; }
-export function setVelocityY(v)        { velocityY = v; }
-export function setDashTimer(v)        { dashTimer = v; }
-export function setDashCooldown(v)     { dashCooldown = v; }
-export function setUpperBlend(v)       { upperBlend = v; }
-export function setIsDodging(v)        { isDodging = v; }
-export function setDodgeTimer(v)       { dodgeTimer = v; }
-export function setDodgeCooldown(v)    { dodgeCooldown = v; }
-export function setIsMantling(v)       { isMantling = v; }
-export function setMantleTimer(v)      { mantleTimer = v; }
+const camForward = new THREE.Vector3();
+const camRight   = new THREE.Vector3();
+const targetQuat = new THREE.Quaternion();
+
+// --- Read-only getters & lifecycle ---
+export function getRave()            { return rave; }
+export function getAnimStateLabel()  { return animStateLabel; }
+export function isHoldingObject()    { return Boolean(heldObject); }
+export function isAimingSlingshot()  { return isSlingshotAiming; }
+export function getThrowPower()      { return throwPower; }
+export function isPlayerGrounded()   { return isGrounded; }
+
+export function getCameraShakeOffset(out = new THREE.Vector3()) {
+  if (cameraShakeTimer <= 0) return out.set(0, 0, 0);
+  const mag = cameraShakeIntensity * (cameraShakeTimer / 0.30);
+  return out.set(
+    (Math.random() - 0.5) * mag,
+    (Math.random() - 0.5) * mag,
+    (Math.random() - 0.5) * mag
+  );
+}
+
+export function resetPlayer(spawnPosition, spawnYaw = 0) {
+  clearHeldObject();
+  if (!rave) return;
+  rave.position.copy(spawnPosition);
+  rave.quaternion.setFromAxisAngle(upVec, spawnYaw);
+  isGrounded = true;
+  jumpsUsed = 0;
+  velocityY = 0;
+  isDashing = false;
+  dashTimer = 0;
+  dashCooldown = 0;
+  isDodging = false;
+  dodgeTimer = 0;
+  dodgeCooldown = 0;
+  isMantling = false;
+  mantleTimer = 0;
+  isWaving = false;
+  isCelebrating = false;
+  isLanding = false;
+  isPunching = false;
+  isSpinKicking = false;
+  isGroundSlamming = false;
+  isSlamImpacting = false;
+  isGuarding = false;
+  comboStep = 0;
+  comboWindowTimer = 0;
+  comboBuffered = false;
+  cameraShakeTimer = 0;
+  cameraShakeIntensity = 0;
+  if (energyShield) energyShield.visible = false;
+  upperBlend = 0;
+  stopUpperAction();
+  fadeTo('Idle', 0.15, 1.0);
+}
+
 export function clearHeldObject() {
   if (heldObject) {
     heldObject.userData.isHeld = false;
@@ -182,7 +210,7 @@ export function fadeTo(name, duration = 0.2, timeScale = 1.0) {
   }
   activeAction = next;
   activeName = name;
-  animStateEl.textContent = name;
+  animStateLabel = name;
 }
 
 export function startUpperAction(name, timeScale = 1.0) {
@@ -201,7 +229,7 @@ export function startUpperAction(name, timeScale = 1.0) {
     next.play();
   }
   activeUpperAction = next;
-  animStateEl.textContent = name;
+  animStateLabel = name;
 }
 
 export function stopUpperAction() {
@@ -209,7 +237,7 @@ export function stopUpperAction() {
     activeUpperAction.stop();
     activeUpperAction = null;
   }
-  if (activeName) animStateEl.textContent = activeName;
+  if (activeName) animStateLabel = activeName;
 }
 
 // --- Combat: apply impulse to physics crates ---
@@ -1160,8 +1188,221 @@ export function updateProceduralPose(dt) {
   }
 }
 
+// --- Dynamic Physics Objects (Crates & Throwable Mini-Cubes) ---
+export function updateDynamicObjects(dt, worldInstance) {
+  for (const obj of [...physicsCrates, ...throwableCubes]) {
+    if (obj.userData.isHeld) continue;
+    const halfH = obj.userData.halfHeight || 0.36;
+    const support = getSupportHeight(obj.position.x, obj.position.z, obj.position.y - halfH) + halfH;
+    const airborne = obj.position.y > support + 0.01 || obj.userData.vel.y > 0.05;
+
+    if (airborne) {
+      obj.userData.vel.y += GRAVITY * dt;
+    }
+
+    if (obj.userData.vel.lengthSq() > 1e-4 || airborne) {
+      obj.position.addScaledVector(obj.userData.vel, dt);
+      obj.rotation.y += obj.userData.angVel * dt;
+      resolveDynamicObjectCollisions(obj);
+
+      if (obj.position.y <= support) {
+        obj.position.y = support;
+        if (obj.userData.vel.y < -1.8) {
+          obj.userData.vel.y *= -0.38;
+          if (obj.userData.isHeavy) {
+            spawnBurst(obj.position.clone().setY(support - halfH + 0.1), 0x22d3ee, 10, 3.0);
+          }
+        } else {
+          obj.userData.vel.y = 0;
+        }
+        const damp = Math.exp(-5.5 * dt);
+        obj.userData.vel.x *= damp;
+        obj.userData.vel.z *= damp;
+        obj.userData.angVel *= damp;
+      }
+
+      if (worldInstance && worldInstance.clampDynamicObject) {
+        worldInstance.clampDynamicObject(obj);
+      }
+    }
+  }
+}
+
+// --- Player Simulation Step ---
+export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
+  updateMixer(dt);
+  updateUpperBody(dt);
+  updateProceduralPose(dt);
+  updateTrajectoryArc(elapsed);
+
+  // Combo window decay
+  if (comboWindowTimer > 0) {
+    comboWindowTimer = Math.max(0, comboWindowTimer - dt);
+    if (comboWindowTimer === 0 && !isPunching) {
+      comboStep = 0;
+    }
+  }
+
+  // Energy shield pulse
+  if (energyShield && energyShield.visible) {
+    const pulse = 0.96 + Math.sin(elapsed * 10.0) * 0.04;
+    energyShield.scale.setScalar(pulse);
+  }
+
+  // Camera shake timer decay
+  if (cameraShakeTimer > 0) {
+    cameraShakeTimer = Math.max(0, cameraShakeTimer - dt);
+  }
+
+  if (!rave) return;
+
+  if (dashCooldown > 0) dashCooldown = Math.max(0, dashCooldown - dt);
+  if (dodgeCooldown > 0) dodgeCooldown = Math.max(0, dodgeCooldown - dt);
+
+  const forward   = input?.forward || 0;
+  const strafe    = input?.strafe || 0;
+  const moving    = forward !== 0 || strafe !== 0;
+  const sprinting = Boolean(input?.sprinting);
+
+  if (moving) {
+    camera.getWorldDirection(camForward);
+    camForward.y = 0;
+    camForward.normalize();
+    camRight.crossVectors(camForward, upVec).normalize();
+
+    moveVec.set(0, 0, 0)
+      .addScaledVector(camForward, forward)
+      .addScaledVector(camRight, strafe)
+      .normalize();
+  } else {
+    moveVec.set(0, 0, 0);
+  }
+
+  if (isMantling) {
+    mantleTimer += dt;
+    const t = Math.min(1, mantleTimer / MANTLE_DURATION);
+    rave.position.lerpVectors(mantleStart, mantleEnd, t);
+    rave.position.y += Math.sin(t * Math.PI) * 0.22;
+    if (t >= 1) {
+      rave.position.copy(mantleEnd);
+      isMantling = false;
+      isGrounded = true;
+      jumpsUsed = 0;
+      velocityY = 0;
+    }
+  } else if (isDodging) {
+    dodgeTimer -= dt;
+    rave.position.addScaledVector(dodgeDir, DODGE_SPEED * dt);
+    if (dodgeTimer <= 0) {
+      isDodging = false;
+      spawnBurst(rave.position.clone().add(new THREE.Vector3(0, 0.15, 0)), 0x94a3b8, 10, 2.5);
+    }
+  } else if (isDashing) {
+    dashTimer -= dt;
+    rave.position.addScaledVector(dashDir, DASH_SPEED * dt);
+    if (dashTimer <= 0) {
+      isDashing = false;
+    }
+  } else if (moving && !isSpinKicking && !isGroundSlamming && !isSlamImpacting) {
+    if (isWaving)      isWaving = false;
+    if (isCelebrating) isCelebrating = false;
+    if (isLanding)     isLanding = false;
+
+    let baseSpeed = isGuarding ? 1.6 : sprinting ? 4.6 : 2.5;
+    if (heldObject && heldObject.userData.isHeavy) baseSpeed *= 0.72;
+    const speed = isGrounded ? baseSpeed : baseSpeed * 0.85;
+    rave.position.addScaledVector(moveVec, speed * dt);
+
+    const angle = Math.atan2(moveVec.x, moveVec.z);
+    targetQuat.setFromAxisAngle(upVec, angle);
+    rave.quaternion.slerp(targetQuat, Math.min(1, dt * 10));
+  }
+
+  if (!isMantling) {
+    resolveHorizontalCollisions(rave.position);
+  }
+
+  const supportY = getSupportHeight(rave.position.x, rave.position.z, rave.position.y);
+
+  if (isMantling) {
+    // Position is driven by mantle interpolation
+  } else if (isGrounded) {
+    if (supportY >= rave.position.y - 0.24) {
+      rave.position.y = supportY;
+    } else {
+      isGrounded = false;
+      velocityY = 0;
+    }
+  } else {
+    velocityY += GRAVITY * dt;
+    rave.position.y += velocityY * dt;
+
+    // Ceiling bonk
+    if (velocityY > 0) {
+      for (const box of boxColliders) {
+        if (
+          rave.position.x >= box.minX - 0.2 &&
+          rave.position.x <= box.maxX + 0.2 &&
+          rave.position.z >= box.minZ - 0.2 &&
+          rave.position.z <= box.maxZ + 0.2 &&
+          rave.position.y + PLAYER_HEIGHT > box.minY &&
+          rave.position.y < box.minY
+        ) {
+          rave.position.y = box.minY - PLAYER_HEIGHT;
+          velocityY = 0;
+        }
+      }
+    }
+
+    if (velocityY <= 0 && rave.position.y <= supportY) {
+      rave.position.y = supportY;
+      velocityY = 0;
+      isGrounded = true;
+      jumpsUsed = 0;
+      if (isGroundSlamming) {
+        isGroundSlamming = false;
+        isSlamImpacting = true;
+        cameraShakeTimer = 0.30;
+        cameraShakeIntensity = 0.22;
+        fadeTo('Ground_Slam_Impact', 0.05, 1.15);
+        playChime('slam');
+        spawnShockwave(rave.position, 0x22d3ee, 3.6);
+        spawnBurst(rave.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0xffc400, 26, 5.5);
+        applyCombatImpulse(3.2, 11.5, true);
+      } else if (!isDashing && !moving) {
+        isLanding = true;
+        fadeTo('Jump_Land', 0.08, 1.0);
+      }
+    }
+  }
+
+  // World boundary
+  if (worldInstance && worldInstance.clampPosition) {
+    worldInstance.clampPosition(rave.position);
+  }
+
+  // Animation state selection
+  if (isMantling) {
+    animStateLabel = 'Mantle';
+  } else if (isDodging) {
+    animStateLabel = 'Dodge_Roll';
+  } else if (!isDashing && !isSpinKicking && !isGroundSlamming && !isSlamImpacting) {
+    if (!isGrounded) {
+      if (activeName !== 'Jump_Start' && activeName !== 'Frontflip') {
+        fadeTo('Jump_Air', 0.14, 1.0);
+      }
+    } else if (moving) {
+      fadeTo(sprinting && !isGuarding ? 'Run' : 'Walk', 0.15, 1.0);
+    } else if (!isWaving && !isCelebrating && !isLanding) {
+      fadeTo('Idle', 0.22, 1.0);
+    }
+  }
+}
+
 // --- GLTF Loader ---
-export function loadRave(onLoaded) {
+export function loadRave(callbacks = {}) {
+  const opts = typeof callbacks === 'function' ? { onLoaded: callbacks } : (callbacks || {});
+  const { onLoaded, onProgress, onError } = opts;
   const loader = new GLTFLoader();
   loader.load(
     './assets/models/Rave_Rigged.glb?v=10',
@@ -1374,30 +1615,16 @@ export function loadRave(onLoaded) {
       if (actions['Idle']) {
         activeAction = actions['Idle'];
         activeAction.play();
-        animStateEl.textContent = 'Idle';
+        animStateLabel = 'Idle';
       }
 
-      if (loadingEl) loadingEl.style.display = 'none';
       if (onLoaded) onLoaded();
     },
     (xhr) => {
-      if (!loadingEl) return;
-      if (xhr.lengthComputable && xhr.total > 0) {
-        const pct = Math.round((xhr.loaded / xhr.total) * 100);
-        loadingEl.textContent = `Loading Rave_Rigged.glb (${pct}%)...`;
-      } else if (xhr.loaded > 0) {
-        const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
-        loadingEl.textContent = `Loading Rave_Rigged.glb (${mb} MB)...`;
-      }
+      if (onProgress) onProgress(xhr);
     },
     (err) => {
-      if (loadingEl) {
-        loadingEl.innerHTML = '<div style="text-align:center;padding:20px;background:#1e293b;border:1px solid #ef4444;border-radius:12px;">' +
-          '<div style="color:#ef4444;font-weight:bold;margin-bottom:8px;">Error loading Rave_Rigged.glb</div>' +
-          '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">' + (err.message || 'Network error') + '</div>' +
-          '<button onclick="location.reload()" style="background:#ef4444;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Retry</button>' +
-          '</div>';
-      }
+      if (onError) onError(err);
       console.error(err);
     }
   );
