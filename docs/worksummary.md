@@ -180,6 +180,12 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 
 The shared physics implementation lives in `src/physics/`. Existing callers can access it through `src/player.js`. Catapult loads its authored stages from `src/minigames/catapult/layouts.js`.
 
+### Runtime module organization
+
+The browser still boots through `src/game.js`. Input, camera follow, interaction prompts and world switching live in `src/game/`. The public API in `src/player.js` exposes movement, combat, carrying, aiming and animation from `src/player/`. HUD and dialog implementations live in `src/ui/`, and `src/style.css` loads the ordered CSS rules (including mobile viewport rules) from `src/styles/`.
+
+Each active world and mini-game has a feature folder with a `world.js` entry. The previous world module paths re-export their original APIs. Skybound, Catapult, and The Vault share resource/disposal helpers in `src/minigames/resources.js`. The Vault's HUD, atmosphere, modal input isolation, cell docking, and disposal flow were repaired alongside the restructuring, and automated verification lives in `tests/module-integrity.test.mjs` and `tests/e2e-browser.py`. The source map in `AGENTS.md` lists where to edit each feature.
+
 ## 5. Planned Next Steps
 1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
 2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.

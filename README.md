@@ -88,18 +88,18 @@ Rave_explorer/
 ├── AGENTS.md                   # AI agent rules, biomechanics specs, and operation guidelines
 ├── .gitignore                  # Git ignore rules (*.blend1, node_modules/, etc.)
 ├── src/
-│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals
-│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
-│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, throws)
-│   ├── effects.js              # Particle burst system and shockwave rings
-│   ├── ui.js                   # HUD management, modal dialogs, toasts, world switcher
-│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, slingshot, physics
-│   ├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
-│   └── worlds/
-│       ├── worldState.js       # Collider registry, dynamic prop tracking, clearWorldArrays
-│       ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
-│       ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
-│       └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, campfire, surge button)
+│   ├── game.js, game/          # Boot, loop, input, interaction and camera
+│   ├── player.js, player/      # Player API, rig, actions, animation and throwing
+│   ├── physics/                # Collision and dynamic props
+│   ├── scene.js                # Renderer, lighting and viewport
+│   ├── audio.js, effects.js    # Synthesized audio and visual feedback
+│   ├── ui.js, ui/              # HUD and dialog components
+│   ├── style.css, styles/      # Ordered interface styles
+│   ├── worlds/                 # Hub and sandbox worlds, asset paths and registries
+│   └── minigames/              # Lifecycle, progress and individual game folders
+├── tests/
+│   ├── module-integrity.test.mjs  # Static ESM graph, export, CSS, asset & doc checks (`node --test`)
+│   └── e2e-browser.py             # Headless Chrome E2E verification across worlds & mini-games
 ├── assets/
 │   ├── blender/
 │   │   └── rave_v0.blend       # Master Blender 5.0 source file (mesh, 62-bone armature, actions)

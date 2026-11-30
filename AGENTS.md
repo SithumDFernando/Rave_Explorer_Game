@@ -87,7 +87,7 @@ These rules are non-negotiable. Every agent must adhere to them on every task.
 - **Web Asset Paths**: In client scripts, always reference assets via `./assets/...`.
 - **Cache Busting**: Increment version query parameters whenever updating scripts or models:
   - `<script type="module" src="./src/game.js?v=N"></script>` in `index.html`.
-  - `'./assets/models/Rave_Rigged.glb?v=N'` in `src/player.js`.
+  - `'./assets/models/Rave_Rigged.glb?v=N'` in `src/player/model.js`.
 
 ---
 
@@ -137,29 +137,39 @@ All mini-games must conform to the unified lifecycle interface:
 
 ```text
 src/
-├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals, mobile layout
-├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting, resize
-├── audio.js                # Web Audio API synthesized sound generator
-├── effects.js              # Particle burst system and shockwave rings
-├── ui.js                   # HUD management, modal dialogs, toasts, world switcher dropdown
-├── player.js               # Rave model load, animation mixers, state machine, slingshot, physics
-├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
-├── physics/
-│   ├── constants.js        # Shared gravity, player dimensions and step height
-│   ├── collisions.js       # Ground support, player and prop collision resolution
-│   └── dynamicProps.js     # Dynamic prop integration, bounce and friction
-├── minigames/
-│   ├── catapult/layouts.js # Authored Catapult stages, targets, cover and destructibles
-│   ├── manager.js          # Mini-game state orchestrator (READY -> PLAYING -> RESULT -> HUB)
-│   ├── registry.js         # Mini-game metadata, rule definitions, and factory mappings
-│   └── progress.js         # LocalStorage persistence for tokens, best times, and scores
-└── worlds/
-    ├── worldState.js       # Shared collider registry, dynamic prop tracking, clearWorldArrays
-    ├── assetPaths.js       # Centralized ASSET_KITS path registry for assets/kits/
-    ├── hubWorld.js         # Central Hub atrium with 6 portals, kiosk, and district previews
-    ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
-    ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
-    └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, campfire, surge button)
+  game.js                   # Boot and frame update order
+  game/                     # Input, interaction prompts, camera follow, world switching
+  player.js                 # Public player functions, constants and live state exports
+  player/
+    model.js, rig.js        # GLB loading, skeleton, sockets and mixer setup
+    animation.js, clips.js  # Blending, procedural poses and upper-body masking
+    controller.js           # Reset, frame simulation and movement integration
+    locomotion.js           # Jump, dash, roll, mantle and launch actions
+    combat.js, emotes.js    # Attacks, guard, wave and victory
+    carrying.js             # Grab, place, throw and notify the active game
+    slingshot.js            # Aim and launch velocity
+    trajectory.js           # Arc collision prediction and preview
+    tuning.js, *State.js    # Action constants and shared live state
+  physics/                  # Physics constants, collision resolution and dynamic props
+  scene.js, audio.js, effects.js
+  ui.js                     # Public HUD and dialog API
+  ui/                       # HUD, terminal, mini-game dialogs and Vault keypad
+  style.css, styles/        # Stylesheet entry and ordered CSS sections
+  worlds/
+    worldState.js           # Active world, colliders, props and interaction registries
+    assetPaths.js           # Curated asset kit paths
+    hub/, arena/, scifi/, outpost/
+                            # Each world.js owns its lifecycle and coordinates local modules
+  minigames/
+    manager.js, registry.js, progress.js
+    resources.js            # GLTF loading and tracked Three.js resources for Skybound/Catapult
+    skybound/               # Course layout, geometry, platforms and checkpoints
+    catapult/               # Layouts, yard, projectiles, targets and scoring
+    vault/                  # Environment, HUD, power cells, security mechanisms and escape rules
+  arena.js                  # Earlier standalone arena implementation
+tests/
+  module-integrity.test.mjs # Static ESM graph, public exports, CSS, asset & doc checks
+  e2e-browser.py            # Headless browser E2E suite (worlds, player, mini-games, viewports)
 ```
 
 ---

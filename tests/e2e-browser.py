@@ -1,0 +1,428 @@
+"""End-to-end headless browser verification suite for Rave Explorer."""
+
+import http.server
+import io
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+import websocket
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def find_browser_exe():
+    candidates = [
+        os.environ.get('CHROME_BIN'),
+        shutil.which('chrome'),
+        shutil.which('google-chrome'),
+        shutil.which('chromium'),
+        shutil.which('msedge'),
+        r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+        r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+        r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
+    ]
+    for c in candidates:
+        if c and pathlib.Path(c).exists():
+            return c
+    raise FileNotFoundError('Could not locate Chrome or Edge executable for headless E2E tests.')
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+class QuietServer(http.server.ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        _, exc, _ = sys.exc_info()
+        if isinstance(exc, (ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
+
+def main():
+    browser = find_browser_exe()
+    srv = QuietServer(('127.0.0.1', 0), QuietHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{srv.server_port}'
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        proc = subprocess.Popen(
+            [
+                browser,
+                '--headless=new',
+                '--disable-extensions',
+                '--no-first-run',
+                '--enable-unsafe-swiftshader',
+                '--use-angle=swiftshader',
+                '--remote-debugging-port=0',
+                f'--user-data-dir={tmp}',
+                'about:blank',
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            port_file = pathlib.Path(tmp) / 'DevToolsActivePort'
+            for _ in range(120):
+                if port_file.exists():
+                    break
+                time.sleep(0.1)
+            assert port_file.exists(), 'Headless browser did not expose DevToolsActivePort'
+            port = port_file.read_text().splitlines()[0]
+            tab = json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list'))[0]
+            ws = websocket.create_connection(tab['webSocketDebuggerUrl'], suppress_origin=True, timeout=65)
+            errors = []
+            msg_id = 0
+
+            def call(method, params=None):
+                nonlocal msg_id
+                msg_id += 1
+                curr_id = msg_id
+                ws.send(json.dumps({'id': curr_id, 'method': method, 'params': params or {}}))
+                while True:
+                    r = json.loads(ws.recv())
+                    if r.get('method') == 'Runtime.exceptionThrown':
+                        details = r['params']['exceptionDetails']
+                        errors.append(details.get('exception', {}).get('description') or details.get('text'))
+                    if r.get('id') == curr_id:
+                        return r.get('result', {})
+
+            def ev(expr):
+                r = call('Runtime.evaluate', {'expression': expr, 'returnByValue': True, 'awaitPromise': True})
+                if 'exceptionDetails' in r:
+                    raise AssertionError(f"Browser evaluation failed: {r['exceptionDetails']}")
+                return r.get('result', {}).get('value')
+
+            call('Runtime.enable')
+            call('Page.navigate', {'url': url})
+            for _ in range(60):
+                time.sleep(0.4)
+                if ev("Boolean(document.querySelector('canvas'))"):
+                    break
+
+            report = ev("""(async () => {
+              const p = await import('/src/player.js');
+              const w = await import('/src/worlds/worldState.js');
+              const { ui } = await import('/src/ui.js');
+              const { minigameManager: m } = await import('/src/minigames/manager.js');
+              const { camera, renderer, scene } = await import('/src/scene.js');
+
+              for (let i = 0; i < 120 && !p.getRave(); i++) {
+                await new Promise(r => setTimeout(r, 100));
+              }
+              if (!p.getRave()) throw new Error('Rave_Rigged.glb failed to load');
+              localStorage.clear();
+
+              const exportsCount = Object.keys(p).length;
+              const clipsCount = Object.keys(p.actions).length;
+              const uiKeysCount = Object.keys(ui).length;
+              if (exportsCount !== 108) throw new Error(`Expected 108 player exports, got ${exportsCount}`);
+              if (clipsCount !== 17) throw new Error(`Expected 17 animation clips, got ${clipsCount}`);
+
+              const counts = () => [
+                w.activeWorld.id,
+                w.boxColliders.length,
+                w.cylinderColliders.length,
+                w.rampColliders.length,
+                w.interactables.length,
+                w.physicsCrates.length,
+                w.throwableCubes.length,
+              ];
+
+              const selectWorld = (id) => {
+                const e = document.querySelector('#world-select');
+                e.value = id;
+                e.dispatchEvent(new Event('change'));
+              };
+
+              // 1. Sandbox worlds & interactions
+              const worldCounts = {};
+              for (const id of ['arena', 'scifi', 'outpost', 'hub']) {
+                selectWorld(id);
+                worldCounts[id] = counts();
+              }
+
+              selectWorld('scifi');
+              w.interactables.find(x => x.id === 'terminal').onInteract();
+              document.querySelector('#btn-terminal-door').click();
+              const scifiDoorOpen = w.activeWorld.instance.isDoorOpen();
+              ui.closeTerminalModal();
+
+              selectWorld('outpost');
+              const camp = w.interactables.find(x => x.id === 'campfire');
+              camp.onInteract();
+              const campAfterOff = camp.getLabel();
+              camp.onInteract();
+
+              // 2. Locomotion, combat, carrying & slingshot throw
+              selectWorld('arena');
+              const reset = () => p.resetPlayer(w.activeWorld.instance.spawnPosition);
+              const step = (n, input = {}) => {
+                for (let i = 0; i < n; i++) p.updatePlayer(1/60, i/60, input, camera, w.activeWorld.instance);
+              };
+
+              reset(); p.triggerWave(); step(10);
+              if (p.getAnimStateLabel() !== 'Wave') throw new Error('Wave animation did not activate');
+              reset(); p.triggerVictory(); step(10);
+              if (p.getAnimStateLabel() !== 'Victory') throw new Error('Victory animation did not activate');
+              reset(); p.triggerDash(); step(6);
+              if (!p.isDashing) throw new Error('Dash did not activate');
+              reset(); p.triggerDodgeRoll(); step(6);
+              if (!p.isDodging) throw new Error('DodgeRoll did not activate');
+              reset(); p.triggerSpinKick(); step(6);
+              if (!p.isSpinKicking) throw new Error('SpinKick did not activate');
+              reset(); p.triggerPunch(); step(5);
+              if (!p.isPunching || p.comboStep !== 1) throw new Error('Punch combo did not start');
+              reset(); p.setGuard(true); step(10);
+              if (!p.isGuarding || !p.energyShield?.visible) throw new Error('Guard shield did not activate');
+              p.setGuard(false);
+
+              reset();
+              step(15, { forward: 1, strafe: 0, sprinting: true });
+              p.triggerJump(); step(6);
+              p.triggerJump(); step(4);
+              if (p.jumpsUsed !== 2) throw new Error('Double jump did not trigger');
+              p.triggerGroundSlam(); step(35);
+              if (!p.isGrounded) throw new Error('Ground slam did not land');
+
+              reset();
+              const obj = w.throwableCubes[0];
+              p.getRave().position.copy(obj.position);
+              p.triggerInteractOrThrow();
+              if (p.heldObject !== obj) throw new Error('Failed to pick up throwable cube');
+              p.startSlingshotAim();
+              p.updateSlingshotDrag(35, 94, camera);
+              p.adjustAimPitch(0.2);
+              p.updateTrajectoryArc(0);
+              if (!p.isSlingshotAiming || p.throwPower <= 0.2) throw new Error('Slingshot aim failed');
+              p.releaseSlingshotThrow();
+              p.updateDynamicObjects(1/60, w.activeWorld.instance);
+              if (p.heldObject !== null || obj.userData.vel.lengthSq() < 1) {
+                throw new Error('Slingshot throw failed to impart velocity');
+              }
+
+              // 3. Skybound E2E completion
+              selectWorld('hub');
+              m.enterMinigame('skybound');
+              m.pauseMinigame();
+              if (m.state !== 'PAUSED') throw new Error('Skybound pause failed');
+              m.resumeMinigame();
+              if (m.state !== 'PLAYING') throw new Error('Skybound resume failed');
+              m.retryMinigame();
+              const tick = (dt = 0.05) => w.activeWorld.instance.update(dt, 2, p.getRave(), ui, p.triggerVictory);
+              for (const pos of [[0,0,8],[1,2.6,-3.5],[0,-9,0],[-2.8,5.2,-17.8],[5.4,8.2,-18],[-2.2,10.6,-4],[-5.2,12.8,8.6],[-5.2,15.8,16.4]]) {
+                p.getRave().position.set(...pos);
+                tick();
+              }
+              if (m.state !== 'RESULT') throw new Error('Skybound did not finish to RESULT');
+              m.returnToHub();
+
+              // 4. Catapult E2E completion
+              m.enterMinigame('catapult');
+              const { LAYOUTS } = await import('/src/minigames/catapult/layouts.js');
+              for (const stage of LAYOUTS) {
+                for (const target of stage.targets) {
+                  const orb = w.throwableCubes.find(o => o.userData.kind === 'orb' && !o.userData.isActiveShot);
+                  if (!orb) throw new Error('Catapult orb dispenser empty');
+                  p.getRave().position.copy(orb.position);
+                  p.triggerInteractOrThrow();
+                  p.startSlingshotAim();
+                  p.releaseSlingshotThrow();
+                  orb.position.set(target.x, target.y, target.z);
+                  tick();
+                  for (let j = 0; j < 12; j++) tick(0.05);
+                }
+                for (let j = 0; j < 30; j++) tick(0.05);
+              }
+              const catMetric = document.querySelector('#result-metric').textContent;
+              if (m.state !== 'RESULT' || !catMetric.includes('Score: 4125 pts')) {
+                throw new Error(`Unexpected Catapult result: ${m.state} / ${catMetric}`);
+              }
+              m.returnToHub();
+
+              // 5. The Vault E2E completion (pressure plate, cells, keypad, Esc isolation, extraction, retry)
+              m.enterMinigame('vault');
+              if (m.state !== 'PLAYING') throw new Error('Vault failed to enter PLAYING');
+              if (document.querySelector('#stat-label-1').textContent !== 'Escape Time:') {
+                throw new Error('Vault HUD stat label 1 missing');
+              }
+
+              // Place heavy crate onto pressure plate -> disables laser gate
+              const crate = w.physicsCrates.find(x => x.userData.isHeavy);
+              if (!crate) throw new Error('Vault heavy crate missing');
+              const collidersBeforeLaser = w.boxColliders.length;
+              crate.position.set(2.5, 0.36, 1.0);
+              tick(0.05);
+              if (w.boxColliders.length !== collidersBeforeLaser - 1) {
+                throw new Error('Vault pressure plate did not disable laser collider');
+              }
+
+              // Keypad before cells docked should stay locked & Escape closes modal without pausing game
+              p.getRave().position.set(-3.8, 0, -4.4);
+              p.updatePlayer(1/60, 0, {}, camera, w.activeWorld.instance);
+              const keypadTrigger = w.interactables.find(i => i.getLabel().includes('Keypad'));
+              if (!keypadTrigger) throw new Error('Vault keypad interactable missing');
+              keypadTrigger.onInteract();
+              if (!m.modalOpen) throw new Error('Vault modalOpen flag should be true when keypad opens');
+              for (const n of '7492') window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + n }));
+              if (!document.querySelector('#vault-keypad-msg').textContent.includes('OFFLINE (0/2 CELLS)')) {
+                throw new Error('Vault allowed code before power cells docked');
+              }
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+              if (m.state !== 'PLAYING' || m.modalOpen) {
+                throw new Error(`Escape inside Vault keypad misbehaved: state=${m.state}, modalOpen=${m.modalOpen}`);
+              }
+
+              // Pick up & dock both Energy Cells via hand + [T] socket interact
+              for (const [cellId, sockPos] of [['alpha', [-2.2, 0, -4.6]], ['beta', [2.2, 0, -4.6]]]) {
+                const cell = w.physicsCrates.find(x => x.userData.cellId === cellId);
+                if (!cell) throw new Error(`Missing energy cell ${cellId}`);
+                p.getRave().position.copy(cell.position);
+                p.triggerInteractOrThrow();
+                if (p.heldObject !== cell) throw new Error(`Failed to pick up cell ${cellId}`);
+                p.getRave().position.set(...sockPos);
+                const sockTrigger = w.interactables.find(i => i.position.distanceTo(p.getRave().position) <= i.radius && i.getLabel().includes('Insert Cell'));
+                if (!sockTrigger) throw new Error(`Missing socket interact prompt for ${cellId}`);
+                sockTrigger.onInteract();
+                if (p.heldObject !== null || cell.parent === p.handRSocket) {
+                  throw new Error(`Cell ${cellId} stayed attached to hand after docking`);
+                }
+              }
+              if (document.querySelector('#core-count').textContent !== '2 / 2 Cells') {
+                throw new Error('Vault HUD failed to show 2 / 2 Cells');
+              }
+
+              // Unlock Vault with code 7492, then step onto extraction podium
+              keypadTrigger.onInteract();
+              for (const n of '7492') window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + n }));
+              if (!document.querySelector('#vault-keypad-msg').textContent.includes('ACCESS GRANTED')) {
+                throw new Error('Vault keypad rejected valid code 7492 after power restored');
+              }
+              for (let j = 0; j < 35; j++) tick(0.05);
+              p.getRave().position.set(0, 0, -9.0);
+              tick(0.05);
+              if (m.state !== 'RESULT') throw new Error('Vault extraction did not transition to RESULT');
+              const vaultMetric = document.querySelector('#result-metric').textContent;
+
+              // Retry Vault & verify clean reset of laser, crate, and cells, then return to Hub
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || w.physicsCrates.length !== 3) {
+                throw new Error('Vault retry did not cleanly reset state');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+                throw new Error('Hub stat labels were not restored after Vault exit');
+              }
+
+              // 6. Kiosk & Progress verification
+              const progress = JSON.parse(localStorage.getItem('rave_explorer_progress_v1'));
+              for (const g of ['skybound', 'catapult', 'vault']) {
+                if (!progress?.games?.[g]?.completed) throw new Error(`Progress token missing for ${g}`);
+              }
+              m.openKioskModal();
+              const kioskTokens = document.querySelector('#kiosk-token-count').textContent;
+              if (kioskTokens !== '3 / 6') throw new Error(`Expected 3 / 6 kiosk tokens, got ${kioskTokens}`);
+              document.querySelector('#btn-close-kiosk').click();
+
+              // 7. 20 rapid hub returns & async load / WebGL memory hygiene
+              // Warm one rendered cycle first so shared caches settle, then verify zero leaks across cycles
+              await new Promise(r => setTimeout(r, 400));
+              renderer.render(scene, camera);
+              const geoBeforeCycles = renderer.info.memory.geometries;
+              const texBeforeCycles = renderer.info.memory.textures;
+              for (let cycle = 0; cycle < 20; cycle++) {
+                const gameId = ['skybound', 'catapult', 'vault'][cycle % 3];
+                m.enterMinigame(gameId);
+                renderer.render(scene, camera);
+                m.returnToHub();
+                renderer.render(scene, camera);
+              }
+              const hubImmediate = counts();
+              await new Promise(r => setTimeout(r, 1700));
+              renderer.render(scene, camera);
+              const hubAfterAsync = counts();
+              const geoAfterCycles = renderer.info.memory.geometries;
+              const texAfterCycles = renderer.info.memory.textures;
+              if (JSON.stringify(hubImmediate) !== JSON.stringify(['hub', 4, 77, 0, 7, 0, 0])) {
+                throw new Error(`Unexpected hub counts after 20 cycles: ${JSON.stringify(hubImmediate)}`);
+              }
+              if (geoAfterCycles > geoBeforeCycles + 4 || texAfterCycles > texBeforeCycles + 4) {
+                throw new Error(`WebGL memory leak across 20 rendered cycles: geo ${geoBeforeCycles}->${geoAfterCycles}, tex ${texBeforeCycles}->${texAfterCycles}`);
+              }
+
+              return {
+                exportsCount,
+                clipsCount,
+                uiKeysCount,
+                worldCounts,
+                scifiDoorOpen,
+                campAfterOff,
+                catMetric,
+                vaultMetric,
+                kioskTokens,
+                hubImmediate,
+                hubAfterAsync,
+                geoBeforeCycles,
+                geoAfterCycles,
+                texBeforeCycles,
+                texAfterCycles,
+              };
+            })()""")
+
+            # 8. Desktop & Mobile viewport responsiveness check
+            viewports = {}
+            for w_px, h_px in [(1440, 900), (390, 844)]:
+                call('Emulation.setDeviceMetricsOverride', {
+                    'width': w_px,
+                    'height': h_px,
+                    'deviceScaleFactor': 1,
+                    'mobile': w_px < 600,
+                })
+                time.sleep(0.2)
+                viewports[f'{w_px}x{h_px}'] = ev("""(() => {
+                  window.dispatchEvent(new Event('resize'));
+                  const hud = document.querySelector('#hud').getBoundingClientRect();
+                  const actions = document.querySelector('#actions').getBoundingClientRect();
+                  const canvas = document.querySelector('canvas').getBoundingClientRect();
+                  return {
+                    canvasW: canvas.width,
+                    canvasH: canvas.height,
+                    hudLeft: Math.round(hud.left),
+                    hudRight: Math.round(hud.right),
+                    hudBottom: Math.round(hud.bottom),
+                    actionsTop: Math.round(actions.top),
+                    actionsLeft: Math.round(actions.left),
+                    actionsRight: Math.round(actions.right),
+                    hudFitsWidth: hud.left >= 0 && hud.right <= window.innerWidth,
+                    actionsFitsWidth: actions.left >= 0 && actions.right <= window.innerWidth,
+                    noVerticalOverlap: hud.bottom < actions.top,
+                  };
+                })()""")
+                vp = viewports[f'{w_px}x{h_px}']
+                assert vp['canvasW'] == w_px and vp['canvasH'] == h_px, f'Canvas size mismatch: {vp}'
+                assert vp['hudFitsWidth'] and vp['actionsFitsWidth'] and vp['noVerticalOverlap'], f'UI layout issue on {w_px}x{h_px}: {vp}'
+
+            assert not errors, f'Uncaught browser runtime exceptions: {errors}'
+            print('E2E browser verification PASSED:')
+            print(json.dumps({'report': report, 'viewports': viewports}, indent=2))
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+            srv.shutdown()
+            srv.server_close()
+
+
+if __name__ == '__main__':
+    main()

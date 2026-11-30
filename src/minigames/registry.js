@@ -1,7 +1,7 @@
 // registry.js — Selected mini-game metadata, rules, color accents, and world factories
-import { createSkyboundWorld } from './skyboundWorld.js';
-import { createCatapultWorld } from './catapultWorld.js';
-import { createVaultWorld } from './vaultWorld.js';
+import { createSkyboundWorld } from './skybound/world.js';
+import { createCatapultWorld } from './catapult/world.js';
+import { createVaultWorld } from './vault/world.js';
 
 export const MINIGAME_LIST = [
   {

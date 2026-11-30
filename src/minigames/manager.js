@@ -58,6 +58,9 @@ class MinigameManager {
           this.closeModals();
           this.enterMinigame(gameId);
         },
+        onModalOpened: () => {
+          this.modalOpen = true;
+        },
         onModalClosed: () => {
           this.modalOpen = false;
         },
