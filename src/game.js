@@ -48,6 +48,7 @@ function switchWorld(worldId, customInstance = null) {
     }
   }
   clearWorldArrays();
+  clearInputKeys();
   activeWorld.id = next.id;
   activeWorld.name = next.name;
   activeWorld.instance = next;
@@ -57,6 +58,7 @@ function switchWorld(worldId, customInstance = null) {
 }
 
 function resetGame() {
+  clearInputKeys();
   if (minigameManager.isInMinigame()) {
     minigameManager.retryMinigame();
     return;
@@ -82,10 +84,31 @@ function triggerNearestInteractable() {
 
 // --- Input ---
 const keys = new Set();
+
+function clearInputKeys() {
+  keys.clear();
+  setGuard(false);
+  if (isAimingSlingshot()) {
+    controls.enabled = true;
+    cancelSlingshotAim();
+  }
+  leftDownPos  = null;
+  rightDownPos = null;
+  rightDragged = false;
+}
+
+window.addEventListener('blur', clearInputKeys);
+window.addEventListener('focus', clearInputKeys);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInputKeys();
+});
+window.addEventListener('pointercancel', clearInputKeys);
+
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     ui.closeTerminalModal();
     minigameManager.closeModals();
+    clearInputKeys();
     if (minigameManager.isInMinigame()) {
       if (minigameManager.isPaused()) {
         minigameManager.resumeMinigame();
@@ -96,7 +119,17 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (minigameManager.isInputSuppressed()) return;
+  if (minigameManager.isInputSuppressed()) {
+    keys.clear();
+    return;
+  }
+
+  // Prevent Windows menu bar activation on Alt press
+  if (e.code === 'AltLeft' || e.code === 'AltRight') {
+    e.preventDefault();
+    triggerDodgeRoll();
+    return;
+  }
 
   keys.add(e.code);
   if (e.code === 'KeyE') {
@@ -125,7 +158,7 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault();
       triggerGroundSlam();
     }
-  } else if (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'KeyX') {
+  } else if (e.code === 'KeyX') {
     e.preventDefault();
     triggerDodgeRoll();
   } else if (e.code === 'KeyG') {
@@ -141,6 +174,9 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('keyup', (e) => {
+  if (e.code === 'AltLeft' || e.code === 'AltRight') {
+    e.preventDefault();
+  }
   keys.delete(e.code);
   if (e.code === 'KeyB') {
     setGuard(false);
@@ -231,6 +267,10 @@ const deltaTarget   = new THREE.Vector3();
 const shakeOffset   = new THREE.Vector3();
 
 function readMovementInput() {
+  if (!document.hasFocus() || minigameManager.isInputSuppressed()) {
+    keys.clear();
+    return { forward: 0, strafe: 0, sprinting: false };
+  }
   let forward = 0;
   let strafe  = 0;
   if (keys.has('KeyW') || keys.has('ArrowUp'))    forward += 1;

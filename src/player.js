@@ -154,6 +154,9 @@ export function getCameraShakeOffset(out = new THREE.Vector3()) {
 
 export function resetPlayer(spawnPosition, spawnYaw = 0) {
   clearHeldObject();
+  moveVec.set(0, 0, 0);
+  dashDir.set(0, 0, 1);
+  dodgeDir.set(0, 0, 1);
   if (!rave) return;
   rave.position.copy(spawnPosition);
   rave.quaternion.setFromAxisAngle(upVec, spawnYaw);
