@@ -16,6 +16,7 @@ const SCIFI_FREE_BASE = './assets/external/SciFi_Props_FreePack/SciFi_Props_Free
 export function createOutpostWorld() {
   let worldGroup = null;
   let mounted = false;
+  let mountEpoch = 0;
   let uiRef = null;
   let toastTimer = 0;
 
@@ -94,8 +95,9 @@ export function createOutpostWorld() {
 
   // Spawn an imported GLB centered inside a wrapper group so it works cleanly as a throwable/carryable dynamic object
   function spawnDynamicGLB(base, file, x, z, { scale = 1.0, isHeavy = false, extraY = 0, rotY = 0 } = {}) {
+    const epoch = mountEpoch;
     return loadGLB(base, file).then((gltf) => {
-      if (!mounted) return null;
+      if (!mounted || epoch !== mountEpoch || !worldGroup) return null;
       const model = gltf.scene;
       model.scale.setScalar(scale);
       model.rotation.y = rotY;
@@ -280,10 +282,10 @@ export function createOutpostWorld() {
     });
   }
 
-  async function loadExternalAssets() {
+  async function loadExternalAssets(epoch) {
     const place = (base, file, pos, { rotY = 0, scale = 1.0, collider = true, pad = 0.02, minHeight = 0.5 } = {}) =>
       loadGLB(base, file).then((gltf) => {
-        if (!mounted) return null;
+        if (!mounted || epoch !== mountEpoch || !worldGroup) return null;
         const m = gltf.scene;
         m.position.copy(pos);
         m.rotation.y = rotY;
@@ -350,7 +352,7 @@ export function createOutpostWorld() {
     for (let i = 0; i < 4; i++) {
       tasks.push(
         loadGLB(SIM_BASE, 'Factory-Simulator-Kit/GLB/Products/fk_item_box.glb').then((gltf) => {
-          if (!mounted) return;
+          if (!mounted || epoch !== mountEpoch || !worldGroup) return;
           const pkg = gltf.scene;
           pkg.scale.setScalar(1.6);
           pkg.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
@@ -442,6 +444,7 @@ export function createOutpostWorld() {
     mount(ui) {
       uiRef = ui;
       mounted = true;
+      const epoch = ++mountEpoch;
       scene.background = new THREE.Color(0x162230);
       scene.fog = new THREE.Fog(0x162230, 22, 54);
 
@@ -457,11 +460,12 @@ export function createOutpostWorld() {
       ui.objectiveEl.textContent = 'Explore Scrapyard Oasis — [G] Grab/Throw Props, [T] Interact';
       ui.victoryBannerEl.classList.add('hidden');
 
-      loadExternalAssets();
+      loadExternalAssets(epoch);
     },
 
     unmount() {
       mounted = false;
+      mountEpoch++;
       if (worldGroup) {
         scene.remove(worldGroup);
         worldGroup = null;

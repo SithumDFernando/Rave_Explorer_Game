@@ -17,6 +17,7 @@ const MEGAKIT_TEX_BASE = './assets/external/Modular%20SciFi%20MegaKit%5BStandard
 export function createScifiPlaygroundWorld() {
   let worldGroup = null;
   let mounted = false;
+  let mountEpoch = 0;
   const mixers = [];
 
   // Interactive entity state
@@ -200,13 +201,13 @@ export function createScifiPlaygroundWorld() {
     }
   }
 
-  async function loadExternalAssets() {
+  async function loadExternalAssets(epoch) {
     const tasks = [];
 
     // 1. Kenney Modular Room & Corridor
     const addKenney = (file, pos, rotY = 0, addCamCol = true) =>
       loadModel(KENNEY_BASE, file).then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         const m = gltf.scene;
         m.position.copy(pos);
         m.rotation.y = rotY;
@@ -229,7 +230,7 @@ export function createScifiPlaygroundWorld() {
     // Cap unused room doorways with MegaKit blocked door frames
     const addBlockedDoor = (pos, rotY) =>
       loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Frame_Square_Blocked.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         const m = gltf.scene;
         m.position.copy(pos);
         m.rotation.y = rotY;
@@ -248,7 +249,7 @@ export function createScifiPlaygroundWorld() {
         loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Metal.gltf', MEGAKIT_TEX_BASE),
         loadModel(MEGAKIT_GLTF_BASE, 'Platforms/Door_Metal.gltf', MEGAKIT_TEX_BASE),
       ]).then(([frameGltf, leafLGltf, leafRGltf]) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         const frame = frameGltf.scene;
         frame.position.set(0, 0, -10.0);
         groundAndShadows(frame, 0.85);
@@ -282,7 +283,7 @@ export function createScifiPlaygroundWorld() {
     // 3. Interactive Computer Terminal (MegaKit Prop_Computer)
     tasks.push(
       loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Computer.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         const comp = gltf.scene;
         comp.position.set(-5.2, 0, -4.5);
         comp.rotation.y = Math.PI * 0.25;
@@ -299,7 +300,7 @@ export function createScifiPlaygroundWorld() {
     // 4. Environmental Props (Quaternius Sci-Fi Essentials + MegaKit)
     const addQuatProp = (file, pos, rotY = 0, scale = 1.0, withCollider = true) =>
       loadModel(QUAT_GLTF_BASE, file).then((gltf) => {
-        if (!mounted) return gltf;
+        if (!mounted || epoch !== mountEpoch) return gltf;
         const m = gltf.scene;
         m.position.copy(pos);
         m.rotation.y = rotY;
@@ -334,7 +335,7 @@ export function createScifiPlaygroundWorld() {
     // MegaKit animated fan & corridor floor lights
     tasks.push(
       loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Fan_Small.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         const fan = gltf.scene;
         fan.position.set(0, 3.85, -14.0);
         fan.rotation.x = Math.PI;
@@ -349,7 +350,7 @@ export function createScifiPlaygroundWorld() {
     for (const zPos of [-12.5, -16.5, -20.5]) {
       tasks.push(
         loadModel(MEGAKIT_GLTF_BASE, 'Props/Prop_Light_Floor.gltf', MEGAKIT_TEX_BASE).then((gltf) => {
-          if (!mounted) return;
+          if (!mounted || epoch !== mountEpoch) return;
           const l = gltf.scene;
           l.position.set(-1.35, 0, zPos);
           l.rotation.y = Math.PI / 2;
@@ -362,7 +363,7 @@ export function createScifiPlaygroundWorld() {
     // 5. Friendly Robot NPC (Quaternius Enemy_QuadShell re-themed friendly cyan)
     tasks.push(
       loadModel(QUAT_GLTF_BASE, 'Enemy_QuadShell.gltf').then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         quadNpc = gltf.scene;
         quadNpc.position.set(4.2, 0, -2.5);
         quadNpc.rotation.y = -Math.PI * 0.25;
@@ -393,7 +394,7 @@ export function createScifiPlaygroundWorld() {
     // 6. Animated Patrolling Drone (Quaternius Enemy_EyeDrone)
     tasks.push(
       loadModel(QUAT_GLTF_BASE, 'Enemy_EyeDrone.gltf').then((gltf) => {
-        if (!mounted) return;
+        if (!mounted || epoch !== mountEpoch) return;
         eyeDrone = gltf.scene;
         eyeDrone.position.copy(DRONE_WAYPOINTS[0]);
         eyeDrone.scale.setScalar(0.85);
@@ -507,6 +508,7 @@ export function createScifiPlaygroundWorld() {
     mount(ui) {
       uiRef = ui;
       mounted = true;
+      const epoch = ++mountEpoch;
       scene.background = new THREE.Color(0x0b111c);
       scene.fog = new THREE.Fog(0x0b111c, 18, 46);
 
@@ -524,11 +526,12 @@ export function createScifiPlaygroundWorld() {
       ui.objectiveEl.textContent = 'Explore Sector 7: Open the Door, Terminal, NPC & Drone';
       ui.victoryBannerEl.classList.add('hidden');
 
-      loadExternalAssets();
+      loadExternalAssets(epoch);
     },
 
     unmount() {
       mounted = false;
+      mountEpoch++;
       for (const mx of mixers) mx.stopAllAction();
       mixers.length = 0;
       if (worldGroup) {

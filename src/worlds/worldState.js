@@ -15,6 +15,10 @@ export const activeWorld = {
 };
 
 export function clearWorldArrays() {
+  for (const obj of [...physicsCrates, ...throwableCubes]) {
+    obj.userData.isHeld = false;
+    if (obj.parent) obj.parent.remove(obj);
+  }
   boxColliders.length = 0;
   rampColliders.length = 0;
   cylinderColliders.length = 0;

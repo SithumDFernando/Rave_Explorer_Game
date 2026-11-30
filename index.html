@@ -28,9 +28,10 @@
         <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move</div>
         <div><kbd>Shift</kbd> Run &bull; <kbd>Q</kbd> Dash</div>
         <div><kbd>Space</kbd> Jump / Double Jump / Mantle &bull; <kbd>E</kbd> Wave</div>
-        <div><kbd>Alt</kbd>/<kbd>X</kbd> Dodge Roll &bull; <kbd>G</kbd> Grab / Throw</div>
-        <div><kbd>F</kbd> / <kbd>L-Click</kbd> 3-Hit Punch &bull; <kbd>V</kbd> Spin Kick</div>
-        <div><kbd>C</kbd> / <kbd>F</kbd> (Air) Ground Slam &bull; <kbd>B</kbd> / <kbd>R-Click</kbd> Shield</div>
+        <div><kbd>Alt</kbd>/<kbd>X</kbd> Dodge Roll &bull; <kbd>G</kbd> Grab / Quick Throw</div>
+        <div><kbd>R-Click</kbd> (Hold+Drag) Slingshot Throw &bull; <kbd>Scroll</kbd> Arc Angle</div>
+        <div><kbd>F</kbd> / <kbd>L-Click</kbd> Punch &bull; <kbd>V</kbd> Spin Kick &bull; <kbd>C</kbd>/<kbd>F</kbd> (Air) Slam</div>
+        <div><kbd>B</kbd> / <kbd>R-Click</kbd> (Empty) Shield &bull; <kbd>L-Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
         <div><kbd>T</kbd> Interact (Door / Terminal / NPC) &bull; <kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
       </div>
     </div>
@@ -47,6 +48,11 @@
   </div>
 
   <div id="victory-banner" class="hidden">ALL CORES DEPOSITED — VICTORY!</div>
+  <div id="aim-reticle" class="hidden">
+    <div class="reticle-ring"></div>
+    <div class="reticle-dot"></div>
+    <div class="aim-charge-bar"><div id="aim-charge-fill"></div></div>
+  </div>
   <div id="interact-prompt" class="hidden">[T] Interact</div>
   <div id="toast" class="hidden"></div>
 
@@ -95,6 +101,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=19"></script>
+  <script type="module" src="./src/game.js?v=23"></script>
 </body>
 </html>

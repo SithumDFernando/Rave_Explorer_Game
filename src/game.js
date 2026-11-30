@@ -18,6 +18,7 @@ import {
   isDodging, dodgeTimer, dodgeCooldown, dodgeDir,
   isMantling, mantleTimer, mantleStart, mantleEnd, heldObject,
   isPunching, isSpinKicking, isGroundSlamming, isSlamImpacting, isGuarding,
+  isSlingshotAiming, throwPower, aimPitchAngle,
   comboStep, comboWindowTimer, comboBuffered,
   cameraShakeTimer, cameraShakeIntensity,
   jumpsUsed, velocityY, dashTimer, dashCooldown, dashDir, upVec, moveVec, upperBlend,
@@ -33,6 +34,7 @@ import {
   fadeTo, startUpperAction, stopUpperAction,
   triggerWave, triggerVictory, triggerJump, triggerDash,
   triggerDodgeRoll, triggerInteractOrThrow,
+  startSlingshotAim, updateSlingshotDrag, adjustAimPitch, cancelSlingshotAim, releaseSlingshotThrow,
   triggerPunch, triggerSpinKick, triggerGroundSlam, setGuard, applyCombatImpulse,
   getSupportHeight, resolveHorizontalCollisions, resolveDynamicObjectCollisions,
   updateMixer, updateUpperBody, updateProceduralPose, updateTrajectoryArc,
@@ -47,6 +49,8 @@ const carriedCountEl  = document.getElementById('carried-count');
 const coreCountEl     = document.getElementById('core-count');
 const objectiveEl     = document.getElementById('objective');
 const victoryBannerEl = document.getElementById('victory-banner');
+const aimReticleEl    = document.getElementById('aim-reticle');
+const aimChargeFillEl = document.getElementById('aim-charge-fill');
 const interactPromptEl = document.getElementById('interact-prompt');
 const toastEl         = document.getElementById('toast');
 const terminalModalEl = document.getElementById('terminal-modal');
@@ -179,7 +183,7 @@ window.addEventListener('keydown', (e) => {
     triggerDodgeRoll();
   } else if (e.code === 'KeyG') {
     e.preventDefault();
-    triggerInteractOrThrow(camera);
+    triggerInteractOrThrow();
   } else if (e.code === 'KeyB') {
     e.preventDefault();
     setGuard(true);
@@ -197,30 +201,67 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
-// Mouse combat: Left-Click = Throw (if holding) / Punch / Aerial Slam, Right-Click (hold) = Energy Shield
+// Mouse combat:
+// - Left-Click (drag): ALWAYS orbits camera (even when carrying an object!)
+// - Left-Click (tap empty-handed): Punch / Aerial Slam
+// - Right-Click (hold + drag while carrying): 3D Angry Birds Slingshot (POV stays locked; release to throw, <12px drag cancels)
+// - Right-Click (hold empty-handed): Energy Shield
 let leftDownPos  = null;
 let leftDownTime = 0;
+let rightDownPos = null;
+let rightDragged = false;
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (e.button === 0) {
     leftDownPos  = { x: e.clientX, y: e.clientY };
     leftDownTime = performance.now();
   } else if (e.button === 2) {
-    setGuard(true);
+    if (heldObject) {
+      rightDownPos = { x: e.clientX, y: e.clientY };
+      rightDragged = false;
+      if (startSlingshotAim()) {
+        controls.enabled = false; // Freeze camera POV during slingshot drag
+      }
+    } else {
+      setGuard(true);
+    }
   }
 });
+window.addEventListener('pointermove', (e) => {
+  if (isSlingshotAiming && rightDownPos) {
+    const dx = e.clientX - rightDownPos.x;
+    const dy = e.clientY - rightDownPos.y;
+    if (dx * dx + dy * dy > 144) rightDragged = true;
+    updateSlingshotDrag(dx, dy, camera);
+  }
+});
+renderer.domElement.addEventListener('wheel', (e) => {
+  if (isSlingshotAiming) {
+    e.preventDefault();
+    adjustAimPitch(e.deltaY < 0 ? 0.06 : -0.06);
+  }
+}, { passive: false });
 window.addEventListener('pointerup', (e) => {
   if (e.button === 0 && leftDownPos) {
     const dx   = e.clientX - leftDownPos.x;
     const dy   = e.clientY - leftDownPos.y;
     const dtMs = performance.now() - leftDownTime;
     leftDownPos = null;
-    if (dx * dx + dy * dy < 36 && dtMs < 260) {
-      if (heldObject) triggerInteractOrThrow(camera);
-      else if (!isGrounded) triggerGroundSlam();
+    if (dx * dx + dy * dy < 36 && dtMs < 260 && !heldObject) {
+      if (!isGrounded) triggerGroundSlam();
       else triggerPunch();
     }
   } else if (e.button === 2) {
+    if (isSlingshotAiming) {
+      controls.enabled = true;
+      if (rightDragged) {
+        releaseSlingshotThrow();
+      } else {
+        cancelSlingshotAim();
+      }
+    }
+    rightDownPos = null;
+    rightDragged = false;
     setGuard(false);
   }
 });
@@ -255,7 +296,19 @@ function animate() {
   updateMixer(dt);
   updateUpperBody(dt);
   updateProceduralPose(dt);
-  updateTrajectoryArc(camera);
+  updateTrajectoryArc(elapsed);
+
+  if (!heldObject && !controls.enabled) {
+    controls.enabled = true;
+  }
+
+  if (aimReticleEl) {
+    const showHud = Boolean(heldObject && isSlingshotAiming);
+    aimReticleEl.classList.toggle('hidden', !showHud);
+    if (aimChargeFillEl) {
+      aimChargeFillEl.style.width = `${Math.round(throwPower * 100)}%`;
+    }
+  }
 
   // Combo window decay
   if (comboWindowTimer > 0) {
@@ -484,7 +537,7 @@ function animate() {
       interactPromptEl.classList.add('hidden');
     }
 
-    // Smooth camera follow + Ground Slam shake
+    // Smooth camera follow + Ground Slam shake (POV unchanged during slingshot aiming)
     const desiredTarget = new THREE.Vector3(raveObj.position.x, raveObj.position.y + 0.8, raveObj.position.z);
     if (cameraShakeTimer > 0) {
       setCameraShakeTimer(Math.max(0, cameraShakeTimer - dt));
