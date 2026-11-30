@@ -187,15 +187,31 @@ export function updateRunner(world, dt, elapsed, raveObj) {
     const currSec = Math.ceil(world.countdownTimer / 0.8);
     if (currSec !== prevSec && currSec > 0) {
       playChime('switch');
+      const subtexts = {
+        3: 'GET READY',
+        2: 'SET LANES (A / D)',
+        1: 'PREPARE SPRINT',
+      };
+      world.uiRef?.showCountdown?.(`${currSec}`, subtexts[currSec] || '', false);
     }
     if (world.countdownTimer === 0) {
       playChime('powerup');
-      world.uiRef?.showToast?.('OVERDRIVE ENGAGED!', 1.5);
+      world.goFlashTimer = 0.7;
+      world.uiRef?.showCountdown?.('GO!', 'OVERDRIVE ENGAGED!', true);
+      spawnShockwave(raveObj.position.clone(), ACCENT_GREEN, 3.2);
     }
     raveObj.position.set(LANES[world.targetLane], 0, 0);
     raveObj.quaternion.setFromAxisAngle(upVec, Math.PI);
     fadeTo('Idle', 0.15, 1.0);
     return;
+  }
+
+  // Fade out GO! overlay
+  if (world.goFlashTimer > 0) {
+    world.goFlashTimer = Math.max(0, world.goFlashTimer - dt);
+    if (world.goFlashTimer === 0) {
+      world.uiRef?.hideCountdown?.();
+    }
   }
 
   world.runElapsed += dt;

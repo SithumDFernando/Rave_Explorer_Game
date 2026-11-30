@@ -7,6 +7,9 @@ const objectiveEl      = document.getElementById('objective');
 const victoryBannerEl  = document.getElementById('victory-banner');
 const aimReticleEl     = document.getElementById('aim-reticle');
 const aimChargeFillEl  = document.getElementById('aim-charge-fill');
+const countdownOverlayEl = document.getElementById('countdown-overlay');
+const countdownNumberEl  = document.getElementById('countdown-number');
+const countdownSubtextEl = document.getElementById('countdown-subtext');
 const interactPromptEl = document.getElementById('interact-prompt');
 const toastEl          = document.getElementById('toast');
 const terminalModalEl  = document.getElementById('terminal-modal');
@@ -54,6 +57,30 @@ export const hud = {
     aimReticleEl.classList.toggle('hidden', !visible);
     if (aimChargeFillEl) {
       aimChargeFillEl.style.width = `${Math.round(chargeRatio * 100)}%`;
+    }
+  },
+
+  showCountdown(text, subtext = '', isGo = false) {
+    if (!countdownOverlayEl || !countdownNumberEl) return;
+    countdownOverlayEl.classList.remove('hidden');
+    countdownNumberEl.textContent = text;
+    countdownNumberEl.classList.toggle('go', isGo);
+    countdownNumberEl.style.animation = 'none';
+    countdownNumberEl.offsetHeight; // trigger reflow
+    countdownNumberEl.style.animation = '';
+    if (countdownSubtextEl) {
+      if (subtext) {
+        countdownSubtextEl.textContent = subtext;
+        countdownSubtextEl.classList.remove('hidden');
+      } else {
+        countdownSubtextEl.classList.add('hidden');
+      }
+    }
+  },
+
+  hideCountdown() {
+    if (countdownOverlayEl) {
+      countdownOverlayEl.classList.add('hidden');
     }
   },
 

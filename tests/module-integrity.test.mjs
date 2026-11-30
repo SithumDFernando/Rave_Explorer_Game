@@ -231,4 +231,13 @@ test('Skybound and Catapult data configs are structurally valid', async () => {
       assert.ok(el.lane >= 0 && el.lane <= 2, `Invalid Overdrive lane ${el.lane}`);
     }
   }
+
+  const deConfig = await import('../src/minigames/deadeye/config.js');
+  assert.ok(deConfig.TARGET_SLOTS.length >= 8, 'Deadeye should define target gallery slots');
+  assert.equal(deConfig.MAX_AMMO, 20, 'Deadeye should have 20 shots per round');
+  assert.ok(deConfig.CHAMBER.maxZ >= 17.5, 'Deadeye firing bay rear wall must leave room for spawn camera');
+  for (const slot of deConfig.TARGET_SLOTS) {
+    assert.ok(slot.id && Number.isFinite(slot.x) && Number.isFinite(slot.y) && Number.isFinite(slot.z));
+    assert.ok(slot.z < deConfig.CHAMBER.bayMinZ && slot.z > deConfig.CHAMBER.minZ);
+  }
 });

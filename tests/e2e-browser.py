@@ -357,11 +357,17 @@ def main():
               if (m.state !== 'PLAYING' || w.activeWorld.id !== 'overdrive') {
                 throw new Error('Failed to enter Overdrive');
               }
+              if (document.querySelector('#countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Overdrive countdown overlay should be visible on start');
+              }
               if (document.querySelector('#stat-label-1').textContent !== 'Shields:') {
                 throw new Error('Overdrive HUD did not set Shields label');
               }
-              // Wait out 2.4s countdown + 0.5s run
-              for (let j = 0; j < 60; j++) tick(0.05);
+              // Wait out 2.4s countdown + 0.9s run
+              for (let j = 0; j < 66; j++) tick(0.05);
+              if (!document.querySelector('#countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Overdrive countdown overlay should be hidden after GO! flash');
+              }
               if (p.getRave().position.z >= -2.0) {
                 throw new Error(`Overdrive Rave did not auto-run forward: z=${p.getRave().position.z}`);
               }
@@ -408,14 +414,78 @@ def main():
                 throw new Error('Hub stat labels were not restored after Overdrive exit');
               }
 
+              // 5e. Deadeye mini-game (mount turret, FPS camera, hit target, pause/resume, ammo finish, retry, hub return)
+              m.enterMinigame('deadeye');
+              if (m.state !== 'PLAYING' || w.activeWorld.id !== 'deadeye') {
+                throw new Error('Failed to enter Deadeye');
+              }
+              if (camera.position.z >= 18.0) {
+                throw new Error(`Deadeye initial camera behind rear wall: z=${camera.position.z}`);
+              }
+              if (document.querySelector('#stat-label-1').textContent !== 'Score:') {
+                throw new Error('Deadeye HUD did not set Score label');
+              }
+              // Verify Rave cannot walk/jump into the range pit past safety rail
+              p.getRave().position.set(0, 2.0, 5.0);
+              tick(0.05);
+              if (p.getRave().position.z < 7.5) {
+                throw new Error(`Deadeye allowed Rave past firing bay rail: z=${p.getRave().position.z}`);
+              }
+              p.getRave().position.set(1.55, 0, 10.8);
+              const mountTrigger = w.interactables.find(i => i.getLabel()?.includes('Mount Energy Emitter'));
+              if (!mountTrigger) throw new Error('Deadeye console interactable missing');
+              mountTrigger.onInteract();
+              if (!w.activeWorld.instance.overrideLocomotion || p.getRave().visible) {
+                throw new Error('Deadeye did not enter turret mode and hide Rave');
+              }
+              if (document.getElementById('deadeye-reticle').classList.contains('hidden')) {
+                throw new Error('Deadeye reticle did not appear on mount');
+              }
+              // Wait out 2.4s countdown
+              for (let j = 0; j < 50; j++) tick(0.05);
+              w.activeWorld.instance.updateCamera(camera, null, p.getRave(), 0.05);
+              camera.updateMatrixWorld(true);
+
+              for (let h = 0; h < 6; h++) {
+                window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+                for (let j = 0; j < 48; j++) tick(0.05);
+              }
+              const midScore = Number(document.querySelector('#carried-count').textContent);
+              if (midScore < 600) {
+                throw new Error(`Deadeye expected >= 600 score after 6 center hits, got ${midScore}`);
+              }
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+              if (m.state !== 'PAUSED') throw new Error('Deadeye pause via Escape failed');
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+              if (m.state !== 'PLAYING') throw new Error('Deadeye resume via Escape failed');
+
+              for (let s = 0; s < 14; s++) {
+                window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+                for (let j = 0; j < 6; j++) tick(0.05);
+              }
+              for (let j = 0; j < 10; j++) tick(0.05);
+              if (m.state !== 'RESULT') {
+                throw new Error(`Deadeye did not transition to RESULT after 20 shots: state=${m.state}`);
+              }
+              const deadeyeMetric = document.querySelector('#result-metric').textContent;
+
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || !p.getRave().visible) {
+                throw new Error('Deadeye retry did not cleanly reset unmounted bay state');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-1').textContent !== 'Carried:' || !document.getElementById('deadeye-reticle').classList.contains('hidden')) {
+                throw new Error('Hub HUD or reticle not restored after Deadeye exit');
+              }
+
               // 6. Kiosk & Progress verification
               const progress = JSON.parse(localStorage.getItem('rave_explorer_progress_v1'));
-              for (const g of ['skybound', 'catapult', 'vault', 'overdrive']) {
+              for (const g of ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye']) {
                 if (!progress?.games?.[g]?.completed) throw new Error(`Progress token missing for ${g}`);
               }
               m.openKioskModal();
               const kioskTokens = document.querySelector('#kiosk-token-count').textContent;
-              if (kioskTokens !== '4 / 6') throw new Error(`Expected 4 / 6 kiosk tokens, got ${kioskTokens}`);
+              if (kioskTokens !== '5 / 6') throw new Error(`Expected 5 / 6 kiosk tokens, got ${kioskTokens}`);
               document.querySelector('#btn-close-kiosk').click();
 
               // 7. 20 rapid hub returns & async load / WebGL memory hygiene
@@ -425,7 +495,7 @@ def main():
               const geoBeforeCycles = renderer.info.memory.geometries;
               const texBeforeCycles = renderer.info.memory.textures;
               for (let cycle = 0; cycle < 20; cycle++) {
-                const gameId = ['skybound', 'catapult', 'vault', 'overdrive'][cycle % 4];
+                const gameId = ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye'][cycle % 5];
                 m.enterMinigame(gameId);
                 renderer.render(scene, camera);
                 m.returnToHub();

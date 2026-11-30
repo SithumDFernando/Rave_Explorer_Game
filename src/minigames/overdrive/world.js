@@ -65,6 +65,7 @@ export function createOverdriveWorld(context) {
     isRunning: false,
     isFinished: false,
     countdownTimer: COUNTDOWN_DURATION,
+    goFlashTimer: 0,
     runElapsed: 0,
     targetLane: 1,
     shields: MAX_SHIELDS,
@@ -132,6 +133,7 @@ export function createOverdriveWorld(context) {
         if (world.isFinished) return;
         world.isFinished = true;
         world.isRunning = false;
+        world.uiRef?.hideCountdown?.();
         if (energyShield) energyShield.visible = false;
         setMotionState({ isDodging: false, dodgeTimer: 0 });
         playChime('victory');
@@ -153,6 +155,7 @@ export function createOverdriveWorld(context) {
         if (world.isFinished) return;
         world.isFinished = true;
         world.isRunning = false;
+        world.uiRef?.hideCountdown?.();
         if (energyShield) energyShield.visible = false;
         setMotionState({ isDodging: false, dodgeTimer: 0 });
         updateHud(world, getRave(), true);
@@ -221,6 +224,7 @@ export function createOverdriveWorld(context) {
       world.isRunning = true;
       world.isFinished = false;
       world.countdownTimer = COUNTDOWN_DURATION;
+      world.goFlashTimer = 0;
       world.runElapsed = 0;
       world.targetLane = 1;
       world.shields = MAX_SHIELDS;
@@ -242,6 +246,9 @@ export function createOverdriveWorld(context) {
         tok.collected = false;
         tok.mesh.visible = true;
       }
+      const initSec = Math.ceil(COUNTDOWN_DURATION / 0.8);
+      playChime('switch');
+      world.uiRef?.showCountdown?.(`${initSec}`, 'GET READY', false);
       updateHud(world, getRave(), true);
     },
 
@@ -282,6 +289,7 @@ export function createOverdriveWorld(context) {
       world.disposed = true;
       world.isRunning = false;
       world.mountEpoch += 1;
+      world.uiRef?.hideCountdown?.();
 
       if (energyShield) energyShield.visible = false;
       setMotionState({ isDodging: false, dodgeTimer: 0 });

@@ -3,6 +3,7 @@ import { createSkyboundWorld } from './skybound/world.js';
 import { createCatapultWorld } from './catapult/world.js';
 import { createVaultWorld } from './vault/world.js';
 import { createOverdriveWorld } from './overdrive/world.js';
+import { createDeadeyeWorld } from './deadeye/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -65,10 +66,10 @@ export const MINIGAME_LIST = [
     colorHex: '#ec4899',
     colorInt: 0xec4899,
     scoreType: 'score',
-    objective: 'Operate the mounted energy cannon and hit targets in 45s.',
-    controlsHint: 'Mouse Aim • Left-Click Fire • Esc Exit',
-    implemented: false,
-    worldFactory: null,
+    objective: 'Mount the energy emitter [T] and score 600+ in 45s (20 shots).',
+    controlsHint: 'T Mount Turret • Mouse Aim • L-Click / Space Fire • Esc Pause',
+    implemented: true,
+    worldFactory: (context) => createDeadeyeWorld(context),
   },
   {
     id: 'rampage',

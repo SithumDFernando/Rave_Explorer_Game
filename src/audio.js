@@ -111,5 +111,17 @@ export function playChime(kind) {
   } else if (kind === 'denied') {
     playTone(180, 0.0, 0.14, 'sawtooth', 0.12);
     playTone(150, 0.08, 0.18, 'sawtooth', 0.13);
+  } else if (kind === 'laserFire') {
+    playTone(760, 0.0, 0.06, 'sawtooth', 0.09);
+    playTone(320, 0.02, 0.10, 'triangle', 0.10);
+  } else if (kind === 'targetHit') {
+    playTone(698.46, 0.0, 0.09, 'triangle', 0.11);
+    playTone(1046.5, 0.04, 0.14, 'sine', 0.12);
+  } else if (kind === 'decoyHit') {
+    playTone(190, 0.0, 0.14, 'sawtooth', 0.13);
+    playTone(130, 0.06, 0.18, 'sawtooth', 0.13);
+  } else if (kind === 'ricochet') {
+    playTone(520, 0.0, 0.06, 'square', 0.06);
+    playTone(390, 0.03, 0.08, 'triangle', 0.07);
   }
 }

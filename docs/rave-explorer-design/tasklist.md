@@ -110,12 +110,12 @@
 - [x] 60-second survival distance goal.
 
 ### 05. Deadeye (First-Person Target Gallery)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/05-deadeye.md`.
-- [ ] First-person camera lock on mounted energy cannon turret.
-- [ ] Reticle free-aiming via mouse pointer lock or touch drag.
-- [ ] Target rails with moving drone targets, stationary bullseyes, and penalty decoys.
-- [ ] Energy bolt projectile shooting with muzzle flash and impact bursts.
-- [ ] 45-second timer with accuracy rating and score thresholds.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/05-deadeye.md`.
+- [x] First-person camera lock on mounted energy cannon turret.
+- [x] Reticle free-aiming via mouse pointer lock or touch drag.
+- [x] Target rails with moving drone targets, stationary bullseyes, and penalty decoys.
+- [x] Energy bolt projectile shooting with muzzle flash and impact bursts.
+- [x] 45-second timer with accuracy rating and score thresholds.
 
 ### 06. Rampage (Destruction & Combo Arena)
 - [ ] Spec reference: `docs/rave-explorer-design/minigames/06-rampage.md`.

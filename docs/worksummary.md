@@ -185,6 +185,9 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **Wave 2 Mini-Game 04 — Overdrive (`src/minigames/overdrive/`, `src/minigames/registry.js`, `src/player/controller.js`, `src/game/input.js`, `src/game.js`, `index.html`)**:
   - Implemented the **Overdrive** 3-lane escape runner with a 780-unit green/orange industrial transit corridor, instanced tunnel ribs and lane dividers, pit gaps, low hazard barriers, tall cargo crates, overhead laser beams, speed boost pads, collectible energy tokens, and a pursuing laser wall with `enemy_eyedrone.gltf`.
   - Added `overrideLocomotion` and `updateCamera` hooks so Overdrive drives discrete single-lane switching (`A`/`D` or `Left`/`Right` + touch swipe), jump/double-jump (`Space`), roll (`X`/`S`/`ArrowDown`/`Alt` with temporary collision-height reduction to `0.72`m for passing under laser beams), substepped Z collision sweeps, 3-shield hit/invulnerability recovery, and a fixed chase camera. Bumped cache buster to `?v=40`.
+- **Wave 2 Mini-Game 05 — Deadeye (`src/minigames/deadeye/`, `src/minigames/registry.js`, `src/audio.js`, `src/styles/aim.css`, `index.html`)**:
+  - Implemented the **Deadeye** first-person stationary target gallery in a magenta/cyan simulation chamber with a firing bay, `prop_computer.gltf` console, articulated twin-barrel mounted energy emitter, static/moving rail/bonus targets (`enemy_eyedrone.gltf`), penalty decoys, and static/oscillating occluding barriers.
+  - Added `[T]` turret mount interaction (`overrideLocomotion` + `updateCamera` FPS lock + Rave visibility toggle), pointer-lock and bounded drag/keyboard aiming, occluded raycasting, energy pulse beam tracers, muzzle flash, synthesized `laserFire`/`targetHit`/`decoyHit`/`ricochet` audio, `#deadeye-reticle` with hitmarker feedback, and a 45s / 20-shot round with accuracy tracking and 600-point win threshold. Bumped cache busters (`style.css?v=41`, `game.js?v=43`).
 
 ---
 
