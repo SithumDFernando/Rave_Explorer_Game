@@ -294,29 +294,6 @@ export function buildOverdriveEnvironment(world, epoch) {
   buildPursuerWall(world);
 
   // Shared obstacle / token / boost materials & geometries
-  const barrierMat = trackMat(world, new THREE.MeshStandardMaterial({
-    color: ACCENT_ORANGE,
-    emissive: 0x9a3412,
-    emissiveIntensity: 0.5,
-    roughness: 0.45,
-    metalness: 0.35,
-  }));
-  const barrierStripeMat = trackMat(world, new THREE.MeshStandardMaterial({
-    color: 0xfef08a,
-    emissive: 0xfacc15,
-    emissiveIntensity: 0.8,
-    roughness: 0.3,
-  }));
-  const crateMat = trackMat(world, new THREE.MeshStandardMaterial({
-    color: ACCENT_ORANGE,
-    emissive: ACCENT_ORANGE,
-    emissiveIntensity: 0.6,
-    transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-    roughness: 0.25,
-    metalness: 0.3,
-  }));
   const beamFrameMat = trackMat(world, new THREE.MeshStandardMaterial({
     color: 0x1e293b,
     roughness: 0.45,
@@ -342,9 +319,6 @@ export function buildOverdriveEnvironment(world, epoch) {
     metalness: 0.3,
   }));
 
-  const barrierGeo = trackGeo(world, new THREE.BoxGeometry(1.78, 0.82, 0.55));
-  const barrierTopGeo = trackGeo(world, new THREE.BoxGeometry(1.76, 0.14, 0.57));
-  const crateGeo = trackGeo(world, new THREE.BoxGeometry(1.76, 2.05, 1.76));
   const beamPostGeo = trackGeo(world, new THREE.BoxGeometry(0.18, 2.4, 0.28));
   const beamPanelGeo = trackGeo(world, new THREE.BoxGeometry(1.92, 1.45, 0.46));
   const beamBarGeo = trackGeo(world, new THREE.BoxGeometry(1.88, 0.12, 0.12));
@@ -369,14 +343,6 @@ export function buildOverdriveEnvironment(world, epoch) {
     if (el.type === 'barrier') {
       const grp = new THREE.Group();
       grp.position.set(x, 0, el.z);
-      const body = new THREE.Mesh(barrierGeo, barrierMat);
-      body.position.y = 0.41;
-      body.castShadow = true;
-      body.receiveShadow = true;
-      const top = new THREE.Mesh(barrierTopGeo, barrierStripeMat);
-      top.position.y = 0.78;
-      grp.add(body, top);
-      grp.userData.placeholders = [body, top];
       world.group.add(grp);
       barrierContainers.push(grp);
 
@@ -394,11 +360,6 @@ export function buildOverdriveEnvironment(world, epoch) {
     } else if (el.type === 'crate') {
       const grp = new THREE.Group();
       grp.position.set(x, 0, el.z);
-      const box = new THREE.Mesh(crateGeo, crateMat);
-      box.position.y = 1.025;
-      box.castShadow = true;
-      box.receiveShadow = true;
-      grp.add(box);
       world.group.add(grp);
       crateContainers.push(grp);
 
@@ -490,9 +451,6 @@ async function loadKitDecorations(world, epoch, barrierContainers, crateContaine
     if (barrierGltf) {
       world.loadedGltfRoots.push(barrierGltf.scene);
       for (const grp of barrierContainers) {
-        if (grp.userData.placeholders) {
-          for (const m of grp.userData.placeholders) m.visible = false;
-        }
         const clone = barrierGltf.scene.clone(true);
         clone.scale.set(0.85, 0.9, 0.85);
         clone.position.set(0, 0, 0);
@@ -504,7 +462,7 @@ async function loadKitDecorations(world, epoch, barrierContainers, crateContaine
       world.loadedGltfRoots.push(crateGltf.scene);
       for (const grp of crateContainers) {
         const clone = crateGltf.scene.clone(true);
-        clone.scale.set(0.82, 1.35, 0.82);
+        clone.scale.set(0.9, 1.1, 0.9);
         clone.position.set(0, 0, 0);
         grp.add(clone);
       }
