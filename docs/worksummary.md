@@ -163,6 +163,9 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **Curated Asset Kits & Dependency Refactor (`assets/kits/`, `src/worlds/assetPaths.js`)**:
   - Copied 112 reusable `.glb`/`.gltf` assets (171 total files, ~68 MB) from gitignored `assets/external/` into a git-tracked, `snake_case` structure under `assets/kits/` (`scifi_architecture/`, `industrial/`, `scifi_props/`, `robots/`, `nature_ruins/`, `clutter/`, `textures/`, `licenses/`, and `PROVENANCE.md`) while keeping `assets/external/` intact.
   - Normalized all `.gltf` buffer `.bin` URIs and shared `../textures/` image URIs to eliminate `setResourcePath` `.bin` 404 failures, replaced 4 unoptimized ~95 MB meshes in `outpostWorld.js` with lightweight Quaternius equivalents, and centralized kit paths in `src/worlds/assetPaths.js`.
+- **Wave 1 Mini-Game 01 — Skybound (`src/minigames/skyboundWorld.js`, `src/player.js`, `src/scene.js`, `src/audio.js`, `src/ui.js`)**:
+  - Implemented the **Skybound** vertical parkour course featuring a safe practice deck, timed Start Gate, 5 sequential checkpoints, 2 upward launch pads (`launchPlayer`), 2 moving platforms with grounded player displacement carry, 2 optional advanced shortcuts, 6 collectible Sky Shards, a fall-out reset plane, `assets/kits/nature_ruins/` ruins props with tight colliders, and a Summit Finish Ring awarding the Skybound completion token.
+  - Extended `src/player.js` (`baseFloorY` void support, `launchPlayer`), `src/scene.js` (`camera.far = 250`, `setAtmosphere` / `resetAtmosphere`, shadow frustum calibration), `src/audio.js` (`launch`, `checkpoint`, `fall` chimes), and `src/ui.js` (dynamic HUD stat labels).
 
 ---
 

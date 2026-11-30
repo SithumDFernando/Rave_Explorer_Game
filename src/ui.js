@@ -1,6 +1,8 @@
 // ui.js — Encapsulated DOM / HUD / Modal / Toast / Loading interface
 
 const animStateEl      = document.getElementById('anim-state');
+const statLabel1El     = document.getElementById('stat-label-1');
+const statLabel2El     = document.getElementById('stat-label-2');
 const carriedCountEl   = document.getElementById('carried-count');
 const coreCountEl      = document.getElementById('core-count');
 const objectiveEl      = document.getElementById('objective');
@@ -66,7 +68,13 @@ export const ui = {
     }
   },
 
-  setStats({ carried, cores, objective, victory = false }) {
+  setStats({ carried, cores, carriedLabel, coresLabel, objective, victory = false }) {
+    if (statLabel1El) {
+      statLabel1El.textContent = carriedLabel ?? 'Carried:';
+    }
+    if (statLabel2El) {
+      statLabel2El.textContent = coresLabel ?? 'Deposited:';
+    }
     if (carriedCountEl && carried !== undefined) {
       carriedCountEl.textContent = `${carried}`;
     }

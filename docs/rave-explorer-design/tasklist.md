@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0: Agent Mandates & Architecture** | Codebase-wide | **COMPLETED** | Guidelines in `AGENTS.md` and specialized docs created |
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
-| **Wave 1: Mini-games 01–03** | Core Mechanics | **PENDING** | Skybound (Parkour), Catapult (Slingshot), The Vault (Escape) |
+| **Wave 1: Mini-games 01–03** | Core Mechanics | **IN PROGRESS** | **Skybound (Completed)**; Catapult & The Vault next |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **PENDING** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
 
@@ -72,12 +72,12 @@
 ## Wave 1: Core Mechanics Expansion
 
 ### 01. Skybound (Vertical Parkour)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/01-skybound.md`.
-- [ ] Static terrain platforms, ruins, and stone pillars with tight AABB colliders.
-- [ ] Moving platforms with player momentum inheritance.
-- [ ] Upward launch pads (vertical velocity impulse + thruster audio).
-- [ ] Checkpoint volumes and fall-out reset plane.
-- [ ] Finish ring with token award and fanfare.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/01-skybound.md`.
+- [x] Static terrain platforms, ruins, and stone pillars with tight AABB colliders.
+- [x] Moving platforms with player momentum inheritance.
+- [x] Upward launch pads (vertical velocity impulse + thruster audio).
+- [x] Checkpoint volumes and fall-out reset plane.
+- [x] Finish ring with token award and fanfare.
 
 ### 02. Catapult (Slingshot Physics)
 - [ ] Spec reference: `docs/rave-explorer-design/minigames/02-catapult.md`.

@@ -1,4 +1,5 @@
 // registry.js — Selected mini-game metadata, rules, color accents, and world factories
+import { createSkyboundWorld } from './skyboundWorld.js';
 
 export const MINIGAME_LIST = [
   {
@@ -11,8 +12,8 @@ export const MINIGAME_LIST = [
     scoreType: 'time',
     objective: 'Ascend the floating sky ruins to reach the summit beacon.',
     controlsHint: 'WASD Move • Space Jump / Double Jump / Mantle • Q Dash',
-    implemented: false,
-    worldFactory: null,
+    implemented: true,
+    worldFactory: (context) => createSkyboundWorld(context),
   },
   {
     id: 'catapult',

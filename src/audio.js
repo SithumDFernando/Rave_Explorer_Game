@@ -78,5 +78,16 @@ export function playChime(kind) {
   } else if (kind === 'throwHeavy') {
     playTone(150, 0.0, 0.16, 'sawtooth', 0.10);
     playTone(240, 0.04, 0.18, 'triangle', 0.11);
+  } else if (kind === 'launch') {
+    playTone(280, 0.0, 0.14, 'triangle', 0.11);
+    playTone(460, 0.05, 0.18, 'sine', 0.12);
+    playTone(740, 0.10, 0.22, 'sine', 0.10);
+  } else if (kind === 'checkpoint') {
+    playTone(587.33, 0.0, 0.14, 'triangle', 0.11);
+    playTone(783.99, 0.06, 0.18, 'sine', 0.12);
+    playTone(1046.5, 0.12, 0.24, 'sine', 0.10);
+  } else if (kind === 'fall') {
+    playTone(320, 0.0, 0.14, 'triangle', 0.10);
+    playTone(210, 0.08, 0.22, 'sine', 0.10);
   }
 }

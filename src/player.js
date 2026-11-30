@@ -477,13 +477,38 @@ export function setGuard(active) {
   }
 }
 
+export function launchPlayer(vy, { resetDoubleJump = true, sound = 'launch' } = {}) {
+  if (!rave) return;
+  ensureAudio();
+  isWaving = false;
+  isCelebrating = false;
+  isLanding = false;
+  isDashing = false;
+  dashTimer = 0;
+  isDodging = false;
+  dodgeTimer = 0;
+  isMantling = false;
+  isGroundSlamming = false;
+  isSlamImpacting = false;
+  isGrounded = false;
+  velocityY = vy;
+  if (resetDoubleJump) jumpsUsed = 1;
+  fadeTo('Jump_Start', 0.06, 1.25);
+  if (sound) playChime(sound);
+}
+
 // --- Collision helpers ---
-export function getSupportHeight(x, z, currentY) {
-  let highest = 0.0;
+export function getSupportHeight(x, z, currentY, worldInstance = null) {
+  let highest = worldInstance?.baseFloorY !== undefined ? worldInstance.baseFloorY : 0.0;
   const footMargin = 0.22;
 
-  // Central Deposit Beacon dais (radius ~1.62, top y = 0.18)
-  if (Math.hypot(x, z) <= 1.62 && 0.18 <= currentY + MAX_STEP_HEIGHT && 0.18 > highest) {
+  // Central Deposit Beacon dais (Arena Prototype only, radius ~1.62, top y = 0.18)
+  if (
+    (!worldInstance || worldInstance.id === 'arena') &&
+    Math.hypot(x, z) <= 1.62 &&
+    0.18 <= currentY + MAX_STEP_HEIGHT &&
+    0.18 > highest
+  ) {
     highest = 0.18;
   }
 
@@ -1206,7 +1231,7 @@ export function updateDynamicObjects(dt, worldInstance) {
   for (const obj of [...physicsCrates, ...throwableCubes]) {
     if (obj.userData.isHeld) continue;
     const halfH = obj.userData.halfHeight || 0.36;
-    const support = getSupportHeight(obj.position.x, obj.position.z, obj.position.y - halfH) + halfH;
+    const support = getSupportHeight(obj.position.x, obj.position.z, obj.position.y - halfH, worldInstance) + halfH;
     const airborne = obj.position.y > support + 0.01 || obj.userData.vel.y > 0.05;
 
     if (airborne) {
@@ -1335,7 +1360,7 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
     resolveHorizontalCollisions(rave.position);
   }
 
-  const supportY = getSupportHeight(rave.position.x, rave.position.z, rave.position.y);
+  const supportY = getSupportHeight(rave.position.x, rave.position.z, rave.position.y, worldInstance);
 
   if (isMantling) {
     // Position is driven by mantle interpolation
