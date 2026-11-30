@@ -115,6 +115,9 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - **Interactive Mechanical Door**: `Door_Frame_Square.gltf` + dual sliding `Door_Metal.gltf` leaves at the room-to-corridor threshold (`T` to toggle), dynamically enabling/disabling its blocking AABB collider.
   - **Interactive Computer Terminal**: `Prop_Computer.gltf` (`T` to open `#terminal-modal` with facility diagnostics and remote door override).
   - **Friendly Robot NPC & Patrolling Drone**: Quaternius `Enemy_QuadShell.gltf` (cyan-accented friendly companion with `Idle`/`Look`, proximity facing, and `T` greeting) and `Enemy_EyeDrone.gltf` (animated waypoint patrol through the corridor and main room with scanner spotlight).
+- **World 3 — Scrapyard Oasis (`src/worlds/outpostWorld.js`)**:
+  - Open-air mashup valley combining **Kenney Nature Kit** (`bridge_wood.glb`, `bridge_stone.glb`, `tent_detailedOpen.glb`, `campfire_stones.glb`, `tree_oak.glb`, `tree_pineTallA.glb`, `platform_*`, `statue_obelisk.glb`), **Kenney Conveyor / Industrial Kit** (`conveyor-stripe.glb`, `robot-arm-a.glb`, `piston-round.glb`, `crane.glb`, `lever-single.glb`, `button-floor-square.glb`), **Simulator Kits Sampler** (Gas Station, Factory, Apartment, Store `.glb` props), and **SciFi Props FreePack** (`terminal de control.glb`, `cofre.glb`, `barril.glb`, `lampara.glb`).
+  - Interactive campfire toggle, conveyor power lever, floor surge button, cash register chime, and animated moving conveyor packages/robot arm/piston; selectable via `#world-select` or `?world=outpost`.
 
 ---
 

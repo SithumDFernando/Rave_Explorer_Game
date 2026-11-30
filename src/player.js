@@ -868,7 +868,7 @@ export function updateProceduralPose(dt) {
 export function loadRave(onLoaded) {
   const loader = new GLTFLoader();
   loader.load(
-    './assets/models/Rave_Rigged.glb?v=9',
+    './assets/models/Rave_Rigged.glb?v=10',
     (gltf) => {
       visualRoot = gltf.scene;
       rave = new THREE.Group();
@@ -1025,12 +1025,27 @@ export function loadRave(onLoaded) {
         animStateEl.textContent = 'Idle';
       }
 
-      loadingEl.style.display = 'none';
+      if (loadingEl) loadingEl.style.display = 'none';
       if (onLoaded) onLoaded();
     },
-    undefined,
+    (xhr) => {
+      if (!loadingEl) return;
+      if (xhr.lengthComputable && xhr.total > 0) {
+        const pct = Math.round((xhr.loaded / xhr.total) * 100);
+        loadingEl.textContent = `Loading Rave_Rigged.glb (${pct}%)...`;
+      } else if (xhr.loaded > 0) {
+        const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
+        loadingEl.textContent = `Loading Rave_Rigged.glb (${mb} MB)...`;
+      }
+    },
     (err) => {
-      loadingEl.textContent = 'Error loading Rave_Rigged.glb: ' + err.message;
+      if (loadingEl) {
+        loadingEl.innerHTML = '<div style="text-align:center;padding:20px;background:#1e293b;border:1px solid #ef4444;border-radius:12px;">' +
+          '<div style="color:#ef4444;font-weight:bold;margin-bottom:8px;">Error loading Rave_Rigged.glb</div>' +
+          '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">' + (err.message || 'Network error') + '</div>' +
+          '<button onclick="location.reload()" style="background:#ef4444;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Retry</button>' +
+          '</div>';
+      }
       console.error(err);
     }
   );

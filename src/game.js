@@ -10,6 +10,7 @@ import {
 } from './worlds/worldState.js';
 import { createArenaWorld } from './worlds/arenaWorld.js';
 import { createScifiPlaygroundWorld } from './worlds/scifiPlayground.js';
+import { createOutpostWorld } from './worlds/outpostWorld.js';
 import { spawnBurst, spawnShockwave, updateEffects } from './effects.js';
 import {
   rave, actions, activeName, energyShield,
@@ -61,6 +62,7 @@ const btnReset        = document.getElementById('btn-reset');
 const worlds = {
   arena: createArenaWorld(),
   scifi: createScifiPlaygroundWorld(),
+  outpost: createOutpostWorld(),
 };
 
 const ui = {
@@ -518,7 +520,8 @@ function animate() {
 }
 
 // --- Boot ---
-const initialWorld = new URLSearchParams(window.location.search).get('world') === 'scifi' ? 'scifi' : 'arena';
+const urlWorld = new URLSearchParams(window.location.search).get('world');
+const initialWorld = worlds[urlWorld] ? urlWorld : 'arena';
 switchWorld(initialWorld);
 loadRave(() => {
   if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
