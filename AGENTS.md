@@ -1,255 +1,189 @@
 # AGENTS.md — AI Agent Guidelines & Architecture Manual
 
-This document provides instructions, technical specifications, and architectural rules for AI agents operating on the **Rave Explorer** codebase.
+This document establishes the binding rules, operational directives, design specifications, and architecture manual for all AI agents working on the **Rave Explorer** codebase.
 
 ---
 
-## 1. Project Mission & Overview
+## 1. Project Mission & Tech Stack
 
-**Rave Explorer** is a 3D character pipeline and interactive web game prototype featuring **Rave**, a chibi humanoid mecha mascot robot, built for the **Robogames 2027** project.
+**Rave Explorer** is a 3D character pipeline and interactive browser adventure featuring **Rave**, a chibi humanoid mecha mascot robot, built for the **Robogames 2027** project.
 
-### Core Architecture
-
-- **3D Modeling & Rigging Engine**: Blender 5.0 (automated via Blender Python `bpy` & Blender MCP Server on port `9876`).
+- **3D Modeling & Rigging**: Blender 5.0 (automated via Blender Python `bpy` & Blender MCP Server on port `9876`).
 - **Runtime Web Engine**: Three.js (v0.170.0 via browser ES module importmap in `index.html`).
-- **Master Files**:
-  - `assets/blender/rave_v0.blend`: Source mesh, materials, 62-bone armature (`Rave_Rig`), and animation actions.
-  - `assets/models/Rave_Rigged.glb`: Optimized glTF 2.0 binary asset with skinning and baked animation clips.
-  - `src/game.js`: Input orchestrator, main `animate()` loop, camera follow, and world lifecycle management.
-  - `src/player.js`: Rave model loading, animation mixers, upper-body mask, locomotion/combat state machine, dynamic object carry/slingshot throwing, and collision resolution.
-  - `src/ui.js`: Cyberpunk HUD updates, diagnostics modals, toast notifications, world switcher dropdown, and interaction buttons.
-  - `src/worlds/worldState.js`: Centralized registry for active colliders, dynamic physics props, interactables, and camera boundary limits.
-  - `src/worlds/arenaWorld.js`: Circular platforming arena with ramps, perimeter pillars, floating pads, and Energy Core deposit beacon.
-  - `src/worlds/scifiPlayground.js`: Modular Kenney sci-fi interior with interactive sliding blast doors, diagnostics computer terminal, QuadShell NPC, and patrolling drone.
-  - `src/worlds/outpostWorld.js`: Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulation props.
-  - `src/scene.js`: Three.js scene, camera, renderer, OrbitControls, and lighting.
-  - `src/audio.js`: Web Audio API synthesized sound generator for pickups, deposits, combat strikes, and slingshot throws.
-  - `src/effects.js`: Particle burst system and shockwave rings.
+- **Core Design Vision**: A central hub atrium connected to 6 distinct mini-game districts (see [Central Hub & Mini-game Design](docs/rave-explorer-design/README.md)).
 
 ---
 
-## 2. Directory Structure & Asset Conventions
+## 2. Core Directives & Mandatory Agent Rules
 
-Agents must respect the following directory organization:
+These rules are non-negotiable. Every agent must adhere to them on every task.
+
+### Rule 1: Mandatory Object Colliders & Physics Simulation
+- **Universal Collision Mandate**: Always add object colliders and apply physical interactions to all solid world geometry, barriers, platforms, ramps, obstacles, and dynamic props unless explicitly instructed otherwise by the user.
+- **No Ghost Meshes**: Never place visual-only solid geometry that the player or objects can pass through. Every solid mesh must be registered in the centralized collision system (`src/worlds/worldState.js`).
+- **Dynamic Physics Props**: Movable objects (crates, throwable items, balls, debris) must simulate realistic Newtonian mechanics (gravity, velocity integration, ground penetration resolution, friction damping, restitution bounciness).
+- *Deep Dive*: See [Physics, World Building & Asset Discipline](docs/physics-and-world-building.md).
+
+### Rule 2: 3D Rendering Quality & Glitch Elimination
+- **Zero Z-Fighting**: Maintain tight camera clip bounds (`camera.near = 0.1`, `camera.far = 250.0`). Never place two geometric planes at identical coordinates; offset decals by `0.005`–`0.01` units or use `polygonOffset`.
+- **Shadow Quality**: Prevent shadow acne and detached shadows (peter-panning) by balancing directional light `shadow.bias = -0.0004` and `shadow.normalBias = 0.02`. Fit shadow camera frustums snugly around the active arena.
+- **Transparency & Alpha Sorting**: Transparent surfaces must not glitch through each other. Use `alphaTest: 0.5` with `depthWrite: true` for cutout textures, `THREE.AdditiveBlending` with `depthWrite: false` for energy shields/thrusters, and explicit `renderOrder` for layered transparent materials.
+- **Normal & Culling Integrity**: Verify outward-facing normals and CCW face winding. Avoid indiscriminate `THREE.DoubleSide` usage. Compute bounding spheres (`geometry.computeBoundingSphere()`) on modified geometries to prevent frustum pop-in.
+- *Deep Dive*: See [3D Rendering, Performance & Responsiveness Guidelines](docs/rendering-and-performance.md).
+
+### Rule 3: Reusable Assets & Modular Kit Discipline
+- **Reuse Over Reinvention**: Always prefer reusable assets, shared geometries, shared materials, and modular CC0 kits over one-off primitives or duplicated mesh models.
+- **Kit Hierarchy**: Prioritize standardized assets from `assets/external/` (Kenney Space/Sci-Fi, Nature, Conveyor kits, Quaternius packs).
+- **Instancing & Texture Hygiene**: Clone preloaded models and share material instances across repeated props (e.g., crates, coins, pillars). Use `THREE.InstancedMesh` for repeated scene elements to minimize GPU draw calls.
+- *Deep Dive*: See [Physics, World Building & Asset Discipline](docs/physics-and-world-building.md).
+
+### Rule 4: Loosely Coupled, Modular Architecture
+- **Separation of Concerns**: Keep modules strictly decoupled:
+  - `src/scene.js`: Pure Three.js scene, camera, lighting, and renderer setup.
+  - `src/game.js`: Game loop, input orchestration, and high-level coordinator.
+  - `src/player.js`: Rave model, animation mixers, bone masking, locomotion/combat state machine, and physics controller.
+  - `src/ui.js`: DOM HUD, dialogs, toasts, and mobile control overlays.
+  - `src/audio.js`: Web Audio API synthesized sound generator.
+  - `src/effects.js`: Particle bursts and shockwave visual effects.
+  - `src/worlds/worldState.js`: Global collision, prop, and camera boundary registries.
+  - `src/minigames/`: Self-contained mini-game modules governed by the lifecycle contract (`mount`, `start`, `update`, `finish`, `dispose`).
+- **No Circular or Tight Bindings**: Systems should interact through state registries, lifecycle callbacks, or events rather than direct hardcoded cross-dependencies.
+
+### Rule 5: Accurate & Realistic Humanoid Biomechanics
+- **Human Kinematics**: Rave is a bipedal mascot with natural humanoid movement. Never introduce inverted, comedic, or broken limb motions.
+- **Opposing Limb Swings**: When `Thigh.L` swings forward, `UpperArm.L` must swing backward and `UpperArm.R` must swing forward.
+- **Hinge Constraints**: Elbows only flex forward (around local `X`). Knees (`Shin`) only bend backward (around local `X`).
+- **Neutral Anatomical Posture**: Forearms twisted ~35° inward and hands ~40° inward so palms face thighs in neutral stance. Fingers remain naturally relaxed and slightly curled.
+- **Isolated Emotes**: Gestures like `Wave` must only animate the designated arm; pelvis, hips, and legs must remain motionless on the floor.
+- *Deep Dive*: See [Rigging & Animation Technical Specification](docs/rigging-and-animation.md).
+
+### Rule 6: Proactive Escalation for Missing Assets, Animations & Tooling
+- **Speak Up Early**: If completing a feature or mini-game requires:
+  - 3D models, props, or texture maps not available in the project,
+  - Animation actions or keyframes that cannot be cleanly achieved with the current rig,
+  - Blender add-ons, extensions, or capabilities that require manual installation or configuration,
+- **Action**: Immediately flag the gap to the user in chat. Detail the exact specifications needed (poly count, bone targets, format, or extension name) and propose clean fallback options rather than silently hacking a broken workaround.
+
+### Rule 7: Responsive Design & Cross-Device UI/UX
+- **Aspect Ratio Agility**: The 3D viewport and HUD must adapt seamlessly to ultrawide screens, standard 16:9 displays, square viewports, and mobile aspect ratios upon window resize (`camera.aspect` and `camera.updateProjectionMatrix()`).
+- **DPR Capping**: Clamp device pixel ratio (`Math.min(window.devicePixelRatio, 2.0)`) to protect mobile and laptop GPUs from fill-rate exhaustion.
+- **Fluid UI Scaling**: Use `clamp()`, `rem`, and safe area insets (`env(safe-area-inset-*)`) in CSS for all cyber HUD elements.
+- **Input Parity & Pointer Lock Hygiene**: Desktop keys (`WASD`, `Space`, `Shift`, `F`, `G`, `Q`, `B`) must have mobile touch equivalents. Pointer lock in first-person modes must be cleanly released on menu pause or world exit.
+- *Deep Dive*: See [3D Rendering, Performance & Responsiveness Guidelines](docs/rendering-and-performance.md).
+
+### Rule 8: WebGL Memory Hygiene & Lifecycle Discipline (Zero-Leak Rule)
+- **Lifecycle Cleanup**: When switching worlds or exiting a mini-game, every component must cleanly dispose of its assets (`geometry.dispose()`, `material.dispose()`).
+- **Listener Hygiene**: Remove all window/document event listeners, cancel active `requestAnimationFrame` IDs, and clear intervals or timers on world unmount.
+- **Collider Purging**: Unregister transient colliders and clear dynamic prop arrays (`clearWorldArrays()`) to prevent ghost collisions in subsequent worlds.
+
+### Rule 9: Multi-Sensory Game Feel & Polish
+- **Juice Everything**: Every physical action, impact, jump, combat combo strike, and collectible pickup must trigger synchronized multi-sensory feedback:
+  - **Audio**: Synthesized Web Audio API sound (chime, strike thump, thruster sweep, or click). Must unlock audio context gracefully on first user interaction.
+  - **VFX**: Particle bursts, shockwave rings, or floating sparks.
+  - **Feel**: Camera shake on heavy ground slams and explosions; brief hit-stop pause on heavy strikes.
+
+### Rule 10: Strict Path Conventions & Version Cache-Busting
+- **Documentation Paths**: In all markdown and documentation files, always use relative paths from the repository root (e.g., `docs/worksummary.md`, `assets/models/Rave_Rigged.glb`). Never use machine-specific absolute filesystem paths (`C:\...`, `/Users/...`) or `file:///` URLs.
+- **Web Asset Paths**: In client scripts, always reference assets via `./assets/...`.
+- **Cache Busting**: Increment version query parameters whenever updating scripts or models:
+  - `<script type="module" src="./src/game.js?v=N"></script>` in `index.html`.
+  - `'./assets/models/Rave_Rigged.glb?v=N'` in `src/player.js`.
+
+---
+
+## 3. Core Design Specifications & Mini-Game Roadmap
+
+Rave Explorer features a **Central Hub** and a roster of **6 selected mini-games**:
 
 ```text
-Rave_explorer/
-├── index.html                  # HTML entry point, HUD markup, importmap
-├── README.md                   # Human-facing project overview and quickstart
-├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
-├── .gitignore                  # Git ignore rules (*.blend1, node_modules/, etc.)
-├── src/
-│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals
-│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
-│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
-│   ├── arena.js                # Legacy arena geometry exports (preserved for standalone tests)
-│   ├── effects.js              # Particle burst system and shockwave rings
-│   ├── ui.js                   # HUD management, modal dialogs, toasts, world switcher
-│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, slingshot, physics
-│   ├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
-│   └── worlds/
-│       ├── worldState.js       # Collider registry, dynamic prop tracking, clearWorldArrays
-│       ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
-│       ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
-│       └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, campfire, surge button)
-├── assets/
-│   ├── blender/
-│   │   └── rave_v0.blend       # Master Blender 5.0 source file
-│   ├── models/
-│   │   └── Rave_Rigged.glb     # Primary glTF 2.0 export with 17 baked animations
-│   ├── raw/
-│   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose model before rigging
-│   ├── external/               # CC0 1.0 modular kits (Kenney Space/Nature/Conveyor, Quaternius)
-│   └── references/             # Concept art, reference sheets, and design iterations
-└── docs/
-    ├── improvements.md         # Planned game feel & combat enhancement roadmap
-    ├── worksummary.md          # Technical changelog, bone hierarchy & export history
-    └── rave-explorer-design/   # Central Hub & 6 Mini-game design specs and roadmap
-        ├── README.md           # Hub layout, selected roster, and core rules
-        ├── implementation-plan.md # Phased implementation plan, asset audit & roadmap
-        └── minigames/          # Detailed individual mini-game design specifications
+                     [01. SKYBOUND]           [02. CATAPULT]
+                       (Sky-Blue)               (Orange)
+                           \                       /
+                            \                     /
+     [03. THE VAULT] ------- [ CENTRAL ATRIUM ] ------- [04. OVERDRIVE]
+        (Violet)             [ Spawn / Kiosk  ]            (Green)
+                            /                     \
+                           /                       \
+                     [05. DEADEYE]            [06. RAMPAGE]
+                       (Crimson)                 (Yellow)
 ```
 
-> [!IMPORTANT]
-> **Path Conventions Rule**:
->
-> 1. **Documentation Paths**: In all documentation and markdown files, always use relative paths from the repository root (e.g. `docs/worksummary.md`, `assets/models/Rave_Rigged.glb`). Never use machine-specific absolute filesystem paths (`C:\...`, `/Users/...`) or `file:///` URLs.
-> 2. **Asset Path Rule**: In client scripts, always reference 3D models via `./assets/models/Rave_Rigged.glb`.
+### Mini-game Roster & Documentation Links
+
+| ID | Mini-game | Genre / Mechanics | Spec Document |
+| :--- | :--- | :--- | :--- |
+| **01** | **Skybound** | Vertical parkour, moving platforms, launch pads | [Skybound Spec](docs/rave-explorer-design/minigames/01-skybound.md) |
+| **02** | **Catapult** | Slingshot trajectory physics, target destructibles | [Catapult Spec](docs/rave-explorer-design/minigames/02-catapult.md) |
+| **03** | **The Vault** | Escape room, pressure plates, laser grids, crates | [The Vault Spec](docs/rave-explorer-design/minigames/03-the-vault.md) |
+| **04** | **Overdrive** | High-speed 3-lane runner, obstacle dodge & slide | [Overdrive Spec](docs/rave-explorer-design/minigames/04-overdrive.md) |
+| **05** | **Deadeye** | First-person target gallery, reticle free-aiming | [Deadeye Spec](docs/rave-explorer-design/minigames/05-deadeye.md) |
+| **06** | **Rampage** | Environmental destruction, combat combo attacks | [Rampage Spec](docs/rave-explorer-design/minigames/06-rampage.md) |
+
+For complete layout details, rules, and backlog ideas, see [Central Hub & Mini-game Design Overview](docs/rave-explorer-design/README.md) and the [Phased Implementation Plan](docs/rave-explorer-design/implementation-plan.md).
+
+### Mini-Game Standard Lifecycle Contract
+
+All mini-games must conform to the unified lifecycle interface:
+
+1. `mount(context)`: Register world colliders, props, and camera mode using active `mountEpoch`.
+2. `start()`: Begin active timers, physics loops, and mini-game-specific input bindings.
+3. `update(dt)`: Step world-specific physics/moving platforms, evaluate win/loss conditions.
+4. `finish(result)`: Emit terminal result and award completion tokens via `progress.js`.
+5. `dispose()`: Release all event listeners, unregister colliders, detach held objects, unlock pointer, and restore default third-person camera & OrbitControls.
 
 ---
 
-## 3. Blender Environment & Rigging Architecture
+## 4. Web Runtime Module Map
 
-### Blender MCP Integration
-
-Blender runs on port `9876`. When using `execute_blender_code`:
-
-1. Always import necessary modules (`import bpy, mathutils, math`).
-2. Do not hardcode localized shader node names; look up nodes by type:
-   ```python
-   principled = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-   ```
-3. Use `look` tool with `mode='angles'` or `mode='frames'` to visually verify any posing, rigging, or animation modifications.
-
-### Armature Specification (`Rave_Rig`)
-
-- **Total Bones**: 62 (54 deform bones + 8 non-deform IK/pole helpers).
-- **Coordinate Space**:
-  - Grounded at `Z = 0.0`.
-  - Facing `-Y` in Blender (translates to `+Z` in Three.js).
-- **Core Skeleton**:
-  - `Root` → `Pelvis` → `Spine` → `Chest` → `Neck` → `Head`.
-- **Ear Flaps (`EarFlap.L`, `EarFlap.R`)**:
-  - Constrained via `SingleAxis_Pitch` (`LIMIT_ROTATION` in `LOCAL` space; `Y=0, Z=0`, free `X`).
-  - Rest pose baked with a **30° backwards** rotation into both mesh and armature.
-- **Arms & Hands**:
-  - Hierarchy: `Clavicle` → `UpperArm` → `Forearm` → `Hand` → Fingers (Phalanges 1–3 for `Thumb`, `Index`, `Middle`, `Ring`, `Pinky`).
-  - **Natural Human Posture Rule**:
-    - Elbows flex **forward** (around local `X`).
-    - Palms face **inward** toward the thighs in neutral stance (`Forearm` twisted ~35° inward, `Hand` twisted ~40° inward along the length axis).
-    - Fingers have natural relaxed curvature (not splayed flat).
-- **Legs & Feet**:
-  - Hierarchy: `Thigh` → `Shin` → `Foot` → `Toe`.
-- **IK Controls (`use_deform = False`)**:
-  - `IK_Hand.L/R`, `Pole_Elbow.L/R`, `IK_Foot.L/R`, `Pole_Knee.L/R`.
-  - Used for pose alignment or inverse kinematics, but muted (`influence = 0.0`) during pure FK locomotion animation.
+```text
+src/
+├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals, mobile layout
+├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting, resize
+├── audio.js                # Web Audio API synthesized sound generator
+├── effects.js              # Particle burst system and shockwave rings
+├── ui.js                   # HUD management, modal dialogs, toasts, world switcher dropdown
+├── player.js               # Rave model load, animation mixers, state machine, slingshot, physics
+├── game.js                 # Input orchestrator, camera follow, main animate() loop (entry point)
+├── minigames/
+│   ├── manager.js          # Mini-game state orchestrator (READY -> PLAYING -> RESULT -> HUB)
+│   ├── registry.js         # Mini-game metadata, rule definitions, and factory mappings
+│   └── progress.js         # LocalStorage persistence for tokens, best times, and scores
+└── worlds/
+    ├── worldState.js       # Shared collider registry, dynamic prop tracking, clearWorldArrays
+    ├── hubWorld.js         # Central Hub atrium with 6 portals, kiosk, and district previews
+    ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
+    ├── scifiPlayground.js  # Sci-Fi Playground (Kenney interior, blast doors, terminal, NPCs)
+    └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, campfire, surge button)
+```
 
 ---
 
-## 4. Animation Pipeline & Humanoid Biomechanics Rules
+## 5. Specialized Technical Documentation Reference
 
-> [!CAUTION]
-> **STRICT PROHIBITION: No Inverted or Goofy Limb Motions**
-> Rave is a **humanoid** robot and must exhibit realistic human biomechanics. Agents must NEVER create unnatural, broken, or reversed limb motions.
+Detailed technical deep dives have been separated into dedicated documentation files to maintain focus and depth:
 
-### Mandatory Biomechanical Rules for Agents:
-
-1. **Locomotion Phase Alignment (Opposing Limb Swing)**:
-   - When the **Left Leg** drives forward (`Thigh.L` rotates forward), the **Left Arm** MUST swing **backward**, and the **Right Arm** MUST swing **forward**.
-   - NEVER swing the arm and leg of the same side forward simultaneously (amphibian/trotting error).
-   - NEVER flip limb directions so arms or legs move backward relative to the locomotion vector.
-2. **Elbow & Knee Hinges (Unidirectional Flexion)**:
-   - **Elbows**: Only flex **forward** relative to the torso (bend around local `X`). Elbows must NEVER bend backward, outward like wings, or hyper-extend.
-   - **Knees (`Shin`)**: Only bend **backward** on flexion. Knees must NEVER bend forward (no bird/flamingo legs).
-3. **Forearm Pronation & Palm Orientation**:
-   - In standing, walk, and run poses, palms must face **inward toward the thighs** (neutral anatomical position), NEVER outward or backward.
-   - Maintain the ~35° forearm twist and ~40° hand twist along the bone length axis.
-   - Fingers must remain naturally relaxed and slightly curled, never flattened stiffly like paddles or contorted into erratic rotations.
-4. **Isolated Emotes & Clean Isolation**:
-   - Emotes like `Wave` must ONLY animate the intended limb (left arm + hand).
-   - Pelvis, legs, and unassociated limbs must remain grounded and motionless. Zero leg movement during wave.
-   - Torso and head can only have subtle, natural balance compensation (no violent twisting).
+- [Rigging & Animation Technical Specification](docs/rigging-and-animation.md): 62-bone armature hierarchy, bone constraints, neutral posture rules, 17-animation catalog, and Blender export script.
+- [3D Rendering, Performance & Responsiveness Guidelines](docs/rendering-and-performance.md): Anti-Z-fighting, shadow bias calibration, alpha sorting, viewport resize, mobile UI responsiveness, and GPU memory disposal.
+- [Physics, World Building & Asset Discipline](docs/physics-and-world-building.md): Collision registries, dynamic physics props, CC0 modular kits, instancing, and asset gap escalation protocol.
+- [Central Hub & Mini-game Design Overview](docs/rave-explorer-design/README.md): Hub layout, district visual language, and 14 mini-game design specifications.
+- [Phased Implementation Plan](docs/rave-explorer-design/implementation-plan.md): Step-by-step development waves, asset audits, and risk mitigation strategies.
+- [Project Tasklist & TODO](docs/rave-explorer-design/tasklist.md): Active progress tracker and milestone checklist for hub and mini-game delivery.
+- [Work Summary & Changelog](docs/worksummary.md): Technical changelog, bone hierarchy reference, and Blender export history.
+- [Future Improvements & Roadmap](docs/improvements.md): Dynamic visor face emotes, synthesized robotic audio, and game feel enhancements.
 
 ---
 
-## 5. Animation Catalog (24 fps)
+## 6. Agent Pre-Flight Verification Checklist
 
-| Action Name          | Frame Range        | Behavior / Dynamics                                                                                        |
-| :------------------- | :----------------- | :--------------------------------------------------------------------------------------------------------- |
-| `Idle`               | 1–61 (2.5 s loop)  | Neutral standing, inward palms, relaxed curled fingers, subtle breathing, head look, soft ear twitch       |
-| `Walk`               | 1–25 (1.0 s loop)  | Natural stride (2.5 m/s), opposing forward/back arm swing, forward elbow flexion, knee lift, heel-toe roll |
-| `Run`                | 1–17 (0.67 s loop) | High-speed forward sprint (4.6 m/s), forward bent elbows, lead knee drive, double pelvis bounce            |
-| `Jump_Start`         | 1–7 (0.25 s)       | Compression anticipation into explosive upward launch                                                      |
-| `Jump_Air`           | 1–17 (0.67 s loop) | Mid-air tuck pose with high front knee, fluttering ear flaps                                               |
-| `Jump_Land`          | 1–9 (0.33 s)       | Ground impact squash absorption and recovery                                                               |
-| `Dash`               | 1–13 (0.50 s)      | Forward horizontal burst (8.5 m/s), arms pinned to hips, aerodynamic ears                                  |
-| `Wave`               | 1–49 (2.0 s)       | Isolated emote: left arm raises and waves; lower body, hips, and torso stay still                          |
-| `Victory`            | 1–49 (2.0 s)       | Celebratory anticipation crouch into joyful hop, dual-arm fist pump, and perked ear flaps                  |
-| `Punch_1`            | 1–11 (0.42 s)      | Fast Left Jab with torso twist and pronated fist (upper-body masked)                                       |
-| `Punch_2`            | 1–13 (0.50 s)      | Hard Right Cross with counter-twist and left guard (upper-body masked)                                     |
-| `Punch_3`            | 1–17 (0.67 s)      | Heavy Upward Shoryuken / Uppercut finisher (upper-body masked)                                             |
-| `Spin_Kick`          | 1–19 (0.75 s)      | Full-body 360° spinning roundhouse leg sweep with radial knockback                                         |
-| `Ground_Slam_Dive`   | 1–9 (0.33 s loop)  | Aerodynamic downward dive with fists aimed at the floor                                                    |
-| `Ground_Slam_Impact` | 1–13 (0.50 s)      | Deep superhero crouch smashing both fists into the floor with recovery                                     |
-| `Guard`              | 1–13 (0.50 s loop) | Crossed-forearm defensive guard projecting a hexagonal cyan shield (upper-body masked)                     |
-| `Frontflip`          | 1–15 (0.58 s)      | Tucked 360° forward somersault for acrobatic double jump with cyan thruster ring                           |
+Before reporting completion on any task, every agent must execute the following checks:
 
-### Export Rules (Crucial!)
-
-To prevent NLA track bleed where one animation corrupts another (e.g., walk legs bleeding into wave):
-
-1. **Always export with `export_animation_mode='ACTIONS'`**:
-   ```python
-   bpy.ops.export_scene.gltf(
-       filepath=out_glb,
-       export_format='GLB',
-       use_selection=False,
-       export_cameras=False,
-       export_lights=False,
-       export_skins=True,
-       export_def_bones=True,
-       export_animations=True,
-       export_animation_mode='ACTIONS',
-       export_anim_slide_to_zero=True,
-       export_bake_animation=True,
-   )
-   ```
-2. Keep NLA tracks muted when evaluating single actions in Blender.
-3. Save the Blender file (`bpy.ops.wm.save_mainfile()`) after any animation updates.
-
----
-
-## 6. Web Runtime Architecture (`src/`)
-
-### Module Map
-
-| File                            | Responsibility                                                                                                             |
-| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------- |
-| `src/game.js`                   | Main entry point, animation loop, camera follow, input handling, and world lifecycle                                       |
-| `src/player.js`                 | Rave model loading, animation mixers, upper-body bone mask, locomotion/combat state machine, slingshot aiming, physics     |
-| `src/ui.js`                     | DOM UI management, HUD updates, modal dialogs, toasts, world switcher dropdown, mobile controls                            |
-| `src/minigames/manager.js`      | Mini-game lifecycle manager (`READY -> PLAYING -> PAUSED -> RESULT -> RETRY/HUB`), input isolation, and resource tracking |
-| `src/minigames/registry.js`     | Mini-game metadata registry, rule definitions, and world factory mappings                                                  |
-| `src/minigames/progress.js`     | Local storage persistence for completion tokens, personal best times, and high scores                                     |
-| `src/worlds/worldState.js`      | Shared world collider registry, dynamic prop tracking (`physicsCrates`, `throwableCubes`), and camera raycast boundaries   |
-| `src/worlds/hubWorld.js`        | Central Hub atrium with 6 color-coded portals, `T` prompt triggers, progress kiosk, and spawn points                        |
-| `src/worlds/arenaWorld.js`      | Circular platforming arena with ramps, pillars, floating pads, and Central Deposit Beacon                                  |
-| `src/worlds/scifiPlayground.js` | Modular Kenney sci-fi interior with interactive sliding blast doors, diagnostics terminal, QuadShell NPC, and patrol drone |
-| `src/worlds/outpostWorld.js`    | Open-air Scrapyard Oasis valley with animated conveyors, interactive campfire, floor surge button, and simulator props     |
-| `src/scene.js`                  | Scene, camera, renderer, OrbitControls, lighting, resize handler                                                           |
-| `src/audio.js`                  | Web Audio API synthesized sound generator (`ensureAudio`, `playChime`)                                                     |
-| `src/effects.js`                | Particle bursts (`spawnBurst`), shockwave rings (`spawnShockwave`), `updateEffects`                                        |
-
-### Mini-game Isolation & Lifecycle Contract
-
-When creating or modifying mini-game worlds:
-
-1. **Strict Lifecycle Contract**: All mini-game instances must conform to the standard lifecycle:
-   - `mount(context)`: Register world colliders, props, and camera mode using active `mountEpoch`.
-   - `start()`: Begin active timers, physics triggers, and player input contexts.
-   - `update(dt)`: Step world-specific physics/moving platforms, check win/loss boundaries.
-   - `finish(result)`: Emit terminal result and award tokens via `progress.js`.
-   - `dispose()`: Release all event listeners, unregister colliders, detach held objects, reset pointer lock, and restore default third-person camera & OrbitControls.
-2. **Input Isolation**: Dedicated input modes (e.g., lane runner in Overdrive, first-person pointer-lock aiming in Deadeye) must strictly release their hooks and restore default WASD + OrbitControls when exiting back to the hub.
-3. **No Cross-World Leaks**: Never retain stale colliders, event listeners, or reparented props across world transitions.
-
-### Locomotion & Combat State Machine
-
-- **State variables**: `isGrounded`, `isDashing`, `isDodging`, `isMantling`, `isLanding`, `isWaving`, `isCelebrating`, `isPunching`, `comboStep`, `isSpinKicking`, `isGroundSlamming`, `isSlamImpacting`, `isGuarding`, `isSlingshotAiming`, `heldObject`, `velocityY`.
-- **Transitions & Capabilities**:
-  - **Locomotion**: `Idle` ↔ `Walk` ↔ `Run` (toggled via `Shift`).
-  - **Jumping & Vaulting**: Grounded `Space` triggers `Jump_Start` → `Jump_Air` → `Jump_Land`. Airborne `Space` triggers `Frontflip` double jump (+5.8 m/s). Approaching a chest-high ledge with `Space` triggers smooth `Mantle` vault.
-  - **Acrobatics & Dash**: `Q` triggers high-speed forward `Dash` (8.5 m/s). `Alt` / `X` triggers tactical `Dodge_Roll` (7.2 m/s forward 360° somersault with dust burst).
-  - **Upper-Body Mecha Combat**: `F` / `Left-Click` triggers chained 3-hit combo (`Punch_1` → `Punch_2` → `Punch_3`) layered via upper-body bone masking. `Shift+F` / `V` triggers full-body `Spin_Kick`. Airborne `C` / `F` triggers `Ground_Slam_Dive` → `Ground_Slam_Impact` with camera shake and radial shockwave. Hold `B` / `Right-Click` triggers `Guard` with hexagonal energy barrier.
-  - **Dynamic Manipulation & Slingshot**: `G` picks up light mini-cubes (`Hand.R`) or heavy crates (`Chest`). Holding & dragging `Right-Click` while carrying freezes camera orbit to pull back an Angry Birds-style 3D slingshot with tension band, 40-point ballistic collision arc, and landing reticle. Releasing throws along the aim vector.
-
-### Browser Caching Mitigation
-
-Modern browsers aggressively cache `.glb` assets and `.js` modules. When modifying assets or client logic:
-
-1. Increment the version parameter on the entry script: `<script type="module" src="./src/game.js?v=N"></script>` in `index.html`.
-2. Increment the asset URL parameter: `'./assets/models/Rave_Rigged.glb?v=N'` in `src/player.js`.
-
----
-
-## 7. Agent Verification Checklist
-
-Before reporting completion to the user, every agent must execute the following checks:
-
-1. [ ] **Human Biomechanics Check**: Visually verify in Blender via `look` (in front, side, and three-quarter angles) that limbs do not move backward, elbows do not bend backward/outward, knees only bend backward, and palms face inward toward the thighs.
-2. [ ] **Blender Verification**: If `assets/blender/rave_v0.blend` was modified, ensure it was saved and renders cleanly without mesh tear or bone distortion.
-3. [ ] **GLB Integrity**: Inspect exported `.glb` using Python struct parsing to verify all animation clips and channel counts are present.
-4. [ ] **Zero Bleed Verification**: Ensure one animation does not bleed tracks into another (e.g. verify legs remain strictly stationary during `Wave`).
-5. [ ] **HTTP Reachability**: Verify that the local dev server serves the model (`curl.exe -I http://localhost:8080/assets/models/Rave_Rigged.glb` returns `HTTP 200 OK`).
-6. [ ] **Mini-game Lifecycle & Leak Verification**: When modifying or creating worlds/mini-games, verify clean enter/exit/retry cycles with no leaked DOM listeners, colliders, held objects, or stuck camera/input modes.
-7. [ ] **Documentation Sync**: Update [docs/worksummary.md](docs/worksummary.md) whenever new animations, bones, or game features are added.
+1. [ ] **Colliders & Physics Check**: Verify that all newly added objects, platforms, and props have active colliders in `worldState.js` and do not allow player or prop pass-through.
+2. [ ] **3D Rendering Check**: Verify in the browser that there is no Z-fighting, shadow acne, inverted normals, or alpha sorting glitching on new meshes and materials.
+3. [ ] **Asset Reusability Check**: Ensure new assets utilize modular kits from `assets/external/` or shared material/geometry instances instead of redundant duplicate meshes.
+4. [ ] **Decoupled Architecture Check**: Ensure new features cleanly integrate through registries, lifecycle hooks, or managers without tightly coupling modules.
+5. [ ] **Human Biomechanics Check**: If animations or poses were modified, visually verify in Blender via `look` (front, side, three-quarter) that limbs swing oppositely, elbows flex forward, knees bend backward, and palms face inward.
+6. [ ] **Asset Gap Escalation**: If any needed asset, animation, or Blender extension was missing, verify it was clearly communicated to the user with actionable requirements.
+7. [ ] **Responsiveness Check**: Verify that resizing the browser window cleanly updates camera projection and that HUD elements remain legible and positioned properly across aspect ratios.
+8. [ ] **Lifecycle & Memory Hygiene Check**: When adding or modifying worlds/mini-games, verify clean enter/exit/retry cycles with no leaked DOM listeners, timers, colliders, or undisposed geometries/materials.
+9. [ ] **Path & Cache Busting Check**: Verify all documentation links use repository-relative paths (`docs/...`, `assets/...`) and that asset/script URLs have updated version queries (`?v=N`).
+10. [ ] **Documentation Sync**: Update [docs/worksummary.md](docs/worksummary.md) or relevant design specs when new systems or animations are delivered.

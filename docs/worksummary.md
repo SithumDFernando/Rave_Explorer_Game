@@ -129,6 +129,12 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - Extracted `src/ui.js` to encapsulate all DOM/HUD/modal/toast/loading access, removing direct DOM manipulation from `src/player.js` and the world modules (`src/worlds/arenaWorld.js`, `src/worlds/scifiPlayground.js`, `src/worlds/outpostWorld.js`) and eliminating duplicated toast timers.
   - Encapsulated player locomotion, physics, combat decay, dynamic object simulation (`updatePlayer`, `updateDynamicObjects`), and `resetPlayer` inside `src/player.js`, removing 21 exported setter functions and reducing `src/game.js` to a thin world/input/camera orchestrator.
   - Decoupled `src/game.js` from `scifiPlayground.js` terminal internals by passing the door-toggle handler into `ui.openTerminalModal()`.
+- **Agent Guidelines & Documentation Modularization (`AGENTS.md`, `docs/`)**:
+  - Refactored `AGENTS.md` into a high-priority constitution emphasizing binding agent rules (mandatory object colliders/physics, 3D rendering error reduction, asset reusability, decoupled architecture, accurate biomechanics, missing asset/tooling escalation, cross-device responsiveness, memory hygiene, multi-sensory game feel, cache busting).
+  - Extracted detailed specifications into modular technical documentation:
+    - `docs/rigging-and-animation.md`: 62-bone armature hierarchy, bone constraints, neutral posture rules, 17-action animation catalog, and Blender export script.
+    - `docs/rendering-and-performance.md`: Anti-Z-fighting, shadow bias calibration, alpha sorting, viewport resize, mobile UI responsiveness, and GPU memory disposal.
+    - `docs/physics-and-world-building.md`: Collision registries, dynamic physics props, CC0 modular kits, instancing, and asset gap escalation protocol.
 
 ---
 

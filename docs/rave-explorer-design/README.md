@@ -31,7 +31,7 @@ The six checked games from the selection screen are the chosen roster. The wave 
 | 13 | Bot Bash | Backlog | Optional | Whack-a-mole targets | [Design](minigames/13-bot-bash.md) |
 | 14 | Gravity Golf | Backlog | Optional | Physics-based golf | [Design](minigames/14-gravity-golf.md) |
 
-For the phased roadmap, asset audit, and step-by-step technical execution details, see [Phased Implementation Plan](implementation-plan.md).
+For the phased roadmap, asset audit, and step-by-step technical execution details, see [Phased Implementation Plan](implementation-plan.md) and the active [Implementation Tasklist & TODO](tasklist.md).
 
 A traditional boss fight is deliberately excluded from the roster: it would require opponent behavior, health, attack telegraphs, reaction animations and more combat polish. Reconsider only if desired later.
 
