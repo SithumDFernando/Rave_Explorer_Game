@@ -159,7 +159,10 @@ export function buildPortal(world, game) {
     id: `portal-${game.id}`,
     position: interactPos,
     radius: 2.4,
-    getLabel: () => `[T] ${game.name} (${formatBestResult(game, entry)})`,
+    getLabel: () => {
+      const currentEntry = getGameProgress(game.id);
+      return `[T] ${game.name} (${formatBestResult(game, currentEntry)})`;
+    },
     onInteract: () => {
       world.manager.openPortalPrompt(game.id, { position: returnPos, yaw: inwardYaw });
     },

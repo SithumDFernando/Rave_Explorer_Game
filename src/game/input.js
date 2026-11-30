@@ -72,6 +72,21 @@ export function bindInput() {
       return;
     }
 
+    if (e.code === 'KeyH') {
+      if (ui.isControlsModalOpen?.()) {
+        e.preventDefault();
+        minigameManager.closeControlsModal();
+        clearInputKeys();
+        return;
+      }
+      if (!minigameManager.isInputSuppressed()) {
+        e.preventDefault();
+        clearInputKeys();
+        minigameManager.openControlsModal();
+        return;
+      }
+    }
+
     if (minigameManager.isInputSuppressed()) {
       keys.clear();
       return;

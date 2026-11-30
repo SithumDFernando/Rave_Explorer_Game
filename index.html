@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rave Explorer — 3D Prototype</title>
-  <link rel="stylesheet" href="./src/style.css?v=39" />
+  <link rel="stylesheet" href="./src/style.css?v=40" />
   <script type="importmap">
     {
       "imports": {
@@ -24,18 +24,10 @@
         <span><span id="stat-label-2">Deposited:</span> <strong id="core-count">0 / 5</strong></span>
       </div>
       <div id="objective">Collect Energy Cores &amp; deposit at the Beacon</div>
-      <div class="controls">
-        <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move</div>
-        <div><kbd>Shift</kbd> Run &bull; <kbd>Q</kbd> Dash</div>
-        <div><kbd>Space</kbd> Jump / Double Jump / Mantle &bull; <kbd>E</kbd> Wave</div>
-        <div><kbd>Alt</kbd>/<kbd>X</kbd> Dodge Roll &bull; <kbd>G</kbd> Grab / Quick Throw</div>
-        <div><kbd>R-Click</kbd> (Hold+Drag) Slingshot Throw &bull; <kbd>Scroll</kbd> Arc Angle</div>
-        <div><kbd>F</kbd> / <kbd>L-Click</kbd> Punch &bull; <kbd>V</kbd> Spin Kick &bull; <kbd>C</kbd>/<kbd>F</kbd> (Air) Slam</div>
-        <div><kbd>B</kbd> / <kbd>R-Click</kbd> (Empty) Shield &bull; <kbd>L-Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
-        <div><kbd>T</kbd> Interact (Door / Terminal / NPC) &bull; <kbd>Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
-      </div>
     </div>
   </div>
+
+  <button id="btn-controls" type="button" aria-label="View Controls" title="Controls (H)">? Controls</button>
 
   <div id="actions">
     <select id="world-select" aria-label="Select World">
@@ -128,6 +120,39 @@
         <button id="btn-pause-hub">Return to Hub</button>
         <button id="btn-pause-retry">Retry</button>
         <button id="btn-pause-resume" class="primary-btn">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="controls-modal-title">
+    <div class="terminal-box controls-modal-box">
+      <div class="terminal-header">
+        <span id="controls-modal-title">CONTROLS // KEYBOARD &amp; MOUSE</span>
+        <button id="btn-close-controls" type="button" aria-label="Close Controls">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <div id="controls-minigame-section" class="controls-minigame-section hidden">
+          <div class="controls-section-title" id="controls-minigame-name">MINI-GAME CONTROLS</div>
+          <div id="controls-minigame-hint" class="controls-minigame-hint"></div>
+        </div>
+        <div class="controls-section-title">GENERAL CONTROLS</div>
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move</div>
+          <div><kbd>Shift</kbd> Run &bull; <kbd>Q</kbd> Dash</div>
+          <div><kbd>Space</kbd> Jump / Double Jump / Mantle</div>
+          <div><kbd>Alt</kbd> / <kbd>X</kbd> Dodge Roll &bull; <kbd>E</kbd> Wave</div>
+          <div><kbd>G</kbd> Grab / Quick Throw</div>
+          <div><kbd>R-Click</kbd> (Hold+Drag) Slingshot &bull; <kbd>Scroll</kbd> Arc</div>
+          <div><kbd>F</kbd> / <kbd>L-Click</kbd> Punch &bull; <kbd>V</kbd> Spin Kick</div>
+          <div><kbd>C</kbd> / <kbd>F</kbd> (Air) Ground Slam</div>
+          <div><kbd>B</kbd> / <kbd>R-Click</kbd> (Empty) Shield</div>
+          <div><kbd>T</kbd> Interact (Door / Terminal / NPC)</div>
+          <div><kbd>L-Drag</kbd> Orbit &bull; <kbd>Scroll</kbd> Zoom</div>
+          <div><kbd>Esc</kbd> Pause / Close &bull; <kbd>H</kbd> Controls</div>
+        </div>
+      </div>
+      <div class="terminal-footer">
+        <button id="btn-controls-close" type="button" class="primary-btn">Close</button>
       </div>
     </div>
   </div>
@@ -230,6 +255,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=41"></script>
+  <script type="module" src="./src/game.js?v=42"></script>
 </body>
 </html>

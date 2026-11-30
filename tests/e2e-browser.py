@@ -213,9 +213,35 @@ def main():
                 throw new Error('Slingshot throw failed to impart velocity');
               }
 
-              // 3. Skybound E2E completion
+              // 3. Skybound E2E completion & Controls modal pause/resume
               selectWorld('hub');
+              const btnControls = document.getElementById('btn-controls');
+              const controlsModal = document.getElementById('controls-modal');
+              if (!btnControls || !controlsModal || !controlsModal.classList.contains('hidden')) {
+                throw new Error('Controls button missing or controls modal not initially hidden');
+              }
+              btnControls.click();
+              if (controlsModal.classList.contains('hidden') || !m.modalOpen) {
+                throw new Error('Controls modal failed to open in Hub');
+              }
+              document.getElementById('btn-controls-close').click();
+              if (!controlsModal.classList.contains('hidden') || m.modalOpen) {
+                throw new Error('Controls modal failed to close in Hub');
+              }
+
               m.enterMinigame('skybound');
+              btnControls.click();
+              if (controlsModal.classList.contains('hidden') || m.state !== 'PAUSED' || !m.pausedByControls) {
+                throw new Error(`Opening controls in minigame should pause it: state=${m.state}, pausedByControls=${m.pausedByControls}`);
+              }
+              if (document.getElementById('controls-minigame-section').classList.contains('hidden')) {
+                throw new Error('Minigame controls section should be visible inside minigame');
+              }
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
+              if (!controlsModal.classList.contains('hidden') || m.state !== 'PLAYING' || m.pausedByControls) {
+                throw new Error(`Closing controls via Escape should resume minigame: state=${m.state}`);
+              }
+
               m.pauseMinigame();
               if (m.state !== 'PAUSED') throw new Error('Skybound pause failed');
               m.resumeMinigame();

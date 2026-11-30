@@ -98,14 +98,17 @@ export function resetAllProgress() {
 }
 
 export function formatBestResult(game, entry) {
-  if (!entry || !entry.completed) {
-    return entry?.attempts > 0 ? `${entry.attempts} attempt(s)` : 'Not cleared';
+  if (game.scoreType === 'time') {
+    if (entry?.completed && typeof entry.bestTime === 'number') {
+      return `Best: ${entry.bestTime.toFixed(2)}s`;
+    }
+    return 'Best: --';
   }
-  if (game.scoreType === 'time' && entry.bestTime !== null) {
-    return `Best: ${entry.bestTime.toFixed(2)}s`;
+  if (game.scoreType === 'score') {
+    if (entry?.completed && typeof entry.bestScore === 'number') {
+      return `Best: ${entry.bestScore} pts`;
+    }
+    return 'Best: --';
   }
-  if (game.scoreType === 'score' && entry.bestScore !== null) {
-    return `Best: ${entry.bestScore} pts`;
-  }
-  return 'Cleared';
+  return entry?.completed ? 'Cleared' : 'Not cleared';
 }

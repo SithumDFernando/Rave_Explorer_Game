@@ -1,4 +1,5 @@
 import { bindVaultInputs } from './vaultDialogs.js';
+import { formatBestResult } from '../minigames/progress.js';
 
 const portalModalEl    = document.getElementById('portal-modal');
 const portalBoxEl      = document.getElementById('portal-box');
@@ -30,6 +31,13 @@ const resultMetricEl   = document.getElementById('result-metric');
 const resultBadgeEl    = document.getElementById('result-badge');
 const btnResultRetry   = document.getElementById('btn-result-retry');
 const btnResultHub     = document.getElementById('btn-result-hub');
+const btnControls      = document.getElementById('btn-controls');
+const controlsModalEl  = document.getElementById('controls-modal');
+const btnCloseControls = document.getElementById('btn-close-controls');
+const btnControlsClose = document.getElementById('btn-controls-close');
+const controlsMinigameSectionEl = document.getElementById('controls-minigame-section');
+const controlsMinigameNameEl    = document.getElementById('controls-minigame-name');
+const controlsMinigameHintEl    = document.getElementById('controls-minigame-hint');
 let pendingPortalGameId = null;
 let modalCallbacks = {};
 
@@ -81,16 +89,7 @@ export const minigameDialogs = {
     for (const game of games) {
       const entry = progressMap[game.id];
       const cleared = Boolean(entry?.completed);
-      let bestText = 'Not cleared';
-      if (cleared) {
-        if (game.scoreType === 'time' && entry.bestTime !== null) {
-          bestText = `Best: ${entry.bestTime.toFixed(2)}s`;
-        } else if (game.scoreType === 'score' && entry.bestScore !== null) {
-          bestText = `Best: ${entry.bestScore} pts`;
-        } else {
-          bestText = 'Cleared';
-        }
-      }
+      const bestText = formatBestResult(game, entry);
 
       const card = document.createElement('div');
       card.className = 'kiosk-card';
@@ -161,6 +160,33 @@ export const minigameDialogs = {
     if (resultModalEl) resultModalEl.classList.add('hidden');
   },
 
+  openControlsModal(activeGame = null) {
+    if (controlsMinigameSectionEl) {
+      if (activeGame?.controlsHint) {
+        if (controlsMinigameNameEl) {
+          controlsMinigameNameEl.textContent = `${activeGame.name.toUpperCase()} CONTROLS`;
+        }
+        if (controlsMinigameHintEl) {
+          controlsMinigameHintEl.textContent = activeGame.controlsHint;
+        }
+        controlsMinigameSectionEl.classList.remove('hidden');
+      } else {
+        controlsMinigameSectionEl.classList.add('hidden');
+      }
+    }
+    if (controlsModalEl) controlsModalEl.classList.remove('hidden');
+  },
+
+  isControlsModalOpen() {
+    return Boolean(controlsModalEl && !controlsModalEl.classList.contains('hidden'));
+  },
+
+  closeControlsModal() {
+    if (!controlsModalEl || controlsModalEl.classList.contains('hidden')) return;
+    controlsModalEl.classList.add('hidden');
+    modalCallbacks.onControlsClosed?.();
+  },
+
   bindMinigameModals(callbacks) {
     modalCallbacks = callbacks || {};
     btnClosePortal?.addEventListener('click', () => minigameDialogs.closePortalModal());
@@ -179,6 +205,16 @@ export const minigameDialogs = {
 
     btnResultRetry?.addEventListener('click', () => modalCallbacks.onResultRetry?.());
     btnResultHub?.addEventListener('click', () => modalCallbacks.onResultHub?.());
+
+    btnControls?.addEventListener('click', () => {
+      btnControls.blur();
+      modalCallbacks.onControlsToggle?.();
+    });
+    btnCloseControls?.addEventListener('click', () => minigameDialogs.closeControlsModal());
+    btnControlsClose?.addEventListener('click', () => minigameDialogs.closeControlsModal());
+    controlsModalEl?.addEventListener('click', (e) => {
+      if (e.target === controlsModalEl) minigameDialogs.closeControlsModal();
+    });
 
     bindVaultInputs(callbacks);
   },

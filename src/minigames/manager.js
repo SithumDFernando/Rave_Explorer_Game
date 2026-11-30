@@ -28,6 +28,7 @@ class MinigameManager {
     this.activeDisposers = [];
     this.lastPortalReturn = null;
     this.modalOpen = false;
+    this.pausedByControls = false;
     this.elapsedSeconds = 0;
 
     this.ui = null;
@@ -64,6 +65,8 @@ class MinigameManager {
         onModalClosed: () => {
           this.modalOpen = false;
         },
+        onControlsToggle: () => this.toggleControlsModal(),
+        onControlsClosed: () => this.onControlsClosed(),
       });
     }
   }
@@ -100,6 +103,42 @@ class MinigameManager {
       this.ui.closeKioskModal?.();
       this.ui.closeVaultKeypadModal?.();
       this.ui.closeVaultClueModal?.();
+      this.ui.closeControlsModal?.();
+    }
+  }
+
+  openControlsModal() {
+    if (!this.ui) return;
+    if (this.isInMinigame() && this.state === LIFECYCLE.PLAYING) {
+      this.pausedByControls = true;
+      this.state = LIFECYCLE.PAUSED;
+      if (document.pointerLockElement) {
+        document.exitPointerLock?.();
+      }
+    }
+    this.modalOpen = true;
+    this.ui.openControlsModal?.(this.isInMinigame() ? this.activeGame : null);
+  }
+
+  closeControlsModal() {
+    this.ui?.closeControlsModal?.();
+  }
+
+  toggleControlsModal() {
+    if (this.ui?.isControlsModalOpen?.()) {
+      this.closeControlsModal();
+    } else {
+      this.openControlsModal();
+    }
+  }
+
+  onControlsClosed() {
+    this.modalOpen = false;
+    if (this.pausedByControls) {
+      this.pausedByControls = false;
+      if (this.isInMinigame() && this.state === LIFECYCLE.PAUSED) {
+        this.state = LIFECYCLE.PLAYING;
+      }
     }
   }
 
@@ -237,6 +276,7 @@ class MinigameManager {
   }
 
   disposeActiveMinigame() {
+    this.pausedByControls = false;
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
