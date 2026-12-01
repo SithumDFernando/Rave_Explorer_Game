@@ -753,6 +753,49 @@ def main():
                 throw new Error('Hub HUD or 6/6 token count not preserved after The Labyrinth exit');
               }
 
+              // 6d. Optional Bonus Arcade: Bot Bash E2E verification
+              m.openKioskModal();
+              const bashBtn = Array.from(document.querySelectorAll('#kiosk-game-list button'))
+                .find((btn) => btn.closest('.kiosk-card')?.textContent.includes('Bot Bash'));
+              if (!bashBtn) throw new Error('Bot Bash launch button not found in Hub Kiosk');
+              bashBtn.click();
+              if (w.activeWorld.id !== 'bot-bash' || m.state !== 'PLAYING') {
+                throw new Error(`Bot Bash failed to launch: id=${w.activeWorld.id}, state=${m.state}`);
+              }
+
+              // Bash active targets across the 3x3 grid using Spin Kick / Punch until score >= 700
+              const socketPositions = [
+                [0, 0], [0, -3.2], [0, 3.2], [-3.2, 0], [3.2, 0],
+                [-3.2, -3.2], [3.2, 3.2], [3.2, -3.2], [-3.2, 3.2],
+              ];
+              for (let wave = 0; wave < 12 && Number(document.querySelector('#core-count').textContent) < 700; wave++) {
+                tick(0.8);
+                for (const [sx, sz] of socketPositions) {
+                  p.getRave().position.set(sx, 0, sz + 0.6);
+                  p.triggerSpinKick();
+                  tick(0.05);
+                  step(45);
+                  if (Number(document.querySelector('#core-count').textContent) >= 700) break;
+                }
+              }
+
+              const bashScore = Number(document.querySelector('#core-count').textContent);
+              if (bashScore < 700) throw new Error(`Bot Bash score too low: ${bashScore}`);
+
+              for (let j = 0; j < 1000 && m.state === 'PLAYING'; j++) tick(0.05);
+              if (m.state !== 'RESULT' || !document.querySelector('#result-outcome').textContent.includes('CLEARED')) {
+                throw new Error(`Bot Bash did not clear to RESULT: state=${m.state}`);
+              }
+
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || document.querySelector('#core-count').textContent !== '0') {
+                throw new Error('Bot Bash retry did not cleanly reset score');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:' || document.querySelector('#core-count').textContent !== '6 / 6') {
+                throw new Error('Hub HUD or 6/6 token count not preserved after Bot Bash exit');
+              }
+
               // Verify portal spawn restoration and recovery from losing focus or failing to load.
               const { getMinigameById } = await import('/src/minigames/registry.js');
               const returnSpawn = p.getRave().position.clone().set(0, 0.14, 1);
@@ -1117,9 +1160,10 @@ def main():
               m.openKioskModal();
               return [...document.querySelectorAll('.kiosk-card-meta')].map(el => el.textContent);
             })()""")
-            assert len(best_results) == 10 and all('Best: --' not in best for best in best_results[:6]), best_results
+            assert len(best_results) == 11 and all('Best: --' not in best for best in best_results[:6]), best_results
             assert any('Conveyor Sorting' in best and 'Best: --' not in best for best in best_results[6:]), best_results
             assert any('Maze Navigation' in best and 'Best: --' not in best for best in best_results[6:]), best_results
+            assert any('Whack-a-Bot Arena' in best and 'Best: --' not in best for best in best_results[6:]), best_results
 
             assert not errors, f'Uncaught browser runtime exceptions: {errors}'
             assert not shader_errors, f'Shader validation errors: {shader_errors}'

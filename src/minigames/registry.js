@@ -9,6 +9,7 @@ import { createFloorIsLavaWorld } from './floorIsLava/world.js';
 import { createGravityBallWorld } from './gravityBall/world.js';
 import { createFactoryFrenzyWorld } from './factoryFrenzy/world.js';
 import { createTheLabyrinthWorld } from './theLabyrinth/world.js';
+import { createBotBashWorld } from './botBash/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -150,6 +151,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Joystick Move • Tap Use at switches or the South Hint Beacon',
     implemented: true,
     worldFactory: (context) => createTheLabyrinthWorld(context),
+  },
+  {
+    id: 'bot-bash',
+    name: 'Bot Bash',
+    subtitle: 'Whack-a-Bot Arena',
+    optional: true,
+    colorHex: '#f43f5e',
+    colorInt: 0xf43f5e,
+    scoreType: 'score',
+    objective: 'Bash active pop-up bots [F Punch / V Spin Kick / Air Slam]! Score 700+ in 45s!',
+    controlsHint: 'F Punch • V Spin Kick • Space+C/F (Air) Ground Slam • WASD Move',
+    touchHint: 'Move near glowing sockets • Tap Strike or Kick to bash active bots!',
+    implemented: true,
+    worldFactory: (context) => createBotBashWorld(context),
   },
 ];
 
