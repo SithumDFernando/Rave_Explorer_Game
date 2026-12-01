@@ -3,8 +3,9 @@ import { boxColliders, rampColliders, cylinderColliders, physicsCrates, throwabl
 import { PLAYER_RADIUS, PLAYER_HEIGHT, MAX_STEP_HEIGHT } from './constants.js';
 
 // --- Collision helpers ---
-export function getSupportHeight(x, z, currentY, worldInstance = null) {
+export function getSupportHeight(x, z, currentY, worldInstance = null, contact = null) {
   let highest = worldInstance?.baseFloorY !== undefined ? worldInstance.baseFloorY : 0.0;
+  let surface = worldInstance?.floorSurface ?? 'metal';
   const footMargin = 0.22;
 
   // Central Deposit Beacon dais (Arena Prototype only, radius ~1.62, top y = 0.18)
@@ -15,6 +16,7 @@ export function getSupportHeight(x, z, currentY, worldInstance = null) {
     0.18 > highest
   ) {
     highest = 0.18;
+    surface = 'metal';
   }
 
   for (const box of boxColliders) {
@@ -26,6 +28,7 @@ export function getSupportHeight(x, z, currentY, worldInstance = null) {
     ) {
       if (box.maxY <= currentY + MAX_STEP_HEIGHT && box.maxY > highest) {
         highest = box.maxY;
+        surface = box.surface ?? 'metal';
       }
     }
   }
@@ -38,6 +41,7 @@ export function getSupportHeight(x, z, currentY, worldInstance = null) {
     if (dx * dx + dz * dz <= maxR * maxR) {
       if (cyl.maxY <= currentY + MAX_STEP_HEIGHT && cyl.maxY > highest) {
         highest = cyl.maxY;
+        surface = cyl.surface ?? 'metal';
       }
     }
   }
@@ -55,6 +59,7 @@ export function getSupportHeight(x, z, currentY, worldInstance = null) {
     ) {
       if (topY <= currentY + MAX_STEP_HEIGHT && topY > highest) {
         highest = topY;
+        surface = crate.userData.surface ?? 'metal';
       }
     }
   }
@@ -68,11 +73,13 @@ export function getSupportHeight(x, z, currentY, worldInstance = null) {
         const ry = THREE.MathUtils.lerp(ramp.yStart, ramp.yEnd, t);
         if (ry <= currentY + 0.42 && ry > highest) {
           highest = ry;
+          surface = ramp.surface ?? 'metal';
         }
       }
     }
   }
 
+  if (contact) contact.surface = surface;
   return highest;
 }
 

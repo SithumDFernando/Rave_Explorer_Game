@@ -1,24 +1,43 @@
 // audio.js — Web Audio API synthesized chimes for game events
 
 let audioCtx = null;
+let noiseBuffer = null;
+let resumePromise = null;
+let uiCuePending = false;
 
 export function ensureAudio() {
+  if (audioCtx?.state === 'running' || navigator.userActivation?.isActive === false) return;
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
+  if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+    resumePromise ??= audioCtx.resume().catch(() => {}).finally(() => { resumePromise = null; });
+    return resumePromise;
   }
 }
 
-function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.12) {
-  if (!audioCtx) return;
+export function playUiCue() {
+  const resuming = ensureAudio();
+  if (audioCtx?.state === 'running') {
+    playChime('ui');
+  } else if (resuming && !uiCuePending) {
+    uiCuePending = true;
+    resuming.then(() => {
+      uiCuePending = false;
+      playChime('ui');
+    });
+  }
+}
+
+function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.12, endFreq = freq) {
+  if (audioCtx?.state !== 'running') return;
   const now = audioCtx.currentTime + startOffset;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
@@ -28,9 +47,49 @@ function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.12) {
   osc.stop(now + duration + 0.02);
 }
 
+function playNoise(duration, frequency, endFrequency, volume, attack = 0.008) {
+  if (audioCtx?.state !== 'running') return;
+  if (!noiseBuffer) {
+    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+    const samples = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const now = audioCtx.currentTime;
+  const source = audioCtx.createBufferSource();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+  source.buffer = noiseBuffer;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(frequency, now);
+  filter.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  source.connect(filter).connect(gain).connect(audioCtx.destination);
+  source.start(now, Math.random() * 0.5, duration);
+}
+
+export function playFootstep(surface, strength = 1) {
+  const variation = 0.92 + Math.random() * 0.16;
+  if (surface === 'wood') {
+    playNoise(0.06, 480, 240, 0.07 * strength);
+    playTone(195 * variation, 0, 0.065, 'triangle', 0.035 * strength, 140);
+  } else if (surface === 'stone') {
+    playNoise(0.08, 1650 * variation, 700, 0.09 * strength);
+    playTone(270, 0, 0.05, 'triangle', 0.028 * strength, 160);
+  } else {
+    playNoise(0.05, 2600 * variation, 1300, 0.07 * strength);
+    playTone(920 * variation, 0, 0.09, 'sine', 0.036 * strength, 620);
+  }
+}
+
+export function playThruster(power = 1) {
+  playNoise(0.24, 380, 2050 * power, 0.16 * power, 0.04);
+  playTone(115, 0, 0.19, 'triangle', 0.08 * power, 410 * power);
+}
+
 export function playChime(kind) {
-  ensureAudio();
-  if (!audioCtx) return;
+  if (audioCtx?.state !== 'running') return;
   if (kind === 'pickup') {
     playTone(587.33, 0.0, 0.16, 'triangle', 0.11);  // D5
     playTone(880.0, 0.07, 0.22, 'sine', 0.12);       // A5
@@ -43,6 +102,13 @@ export function playChime(kind) {
     playTone(659.25, 0.10, 0.18, 'triangle', 0.13);  // E5
     playTone(783.99, 0.20, 0.20, 'triangle', 0.13);  // G5
     playTone(1046.5, 0.32, 0.55, 'sine', 0.15);      // C6
+    playTone(950, 0.43, 0.11, 'triangle', 0.055, 1470);
+    playTone(1520, 0.53, 0.13, 'triangle', 0.045, 1140);
+  } else if (kind === 'ui') {
+    playTone(710, 0, 0.07, 'triangle', 0.055, 980);
+    playTone(1240, 0.045, 0.08, 'sine', 0.048, 990);
+  } else if (kind === 'jump') {
+    playTone(145, 0, 0.10, 'triangle', 0.045, 275);
   } else if (kind === 'punch1') {
     playTone(220, 0.0, 0.09, 'sawtooth', 0.08);
     playTone(140, 0.02, 0.08, 'triangle', 0.11);
@@ -79,6 +145,7 @@ export function playChime(kind) {
     playTone(150, 0.0, 0.16, 'sawtooth', 0.10);
     playTone(240, 0.04, 0.18, 'triangle', 0.11);
   } else if (kind === 'launch') {
+    playThruster();
     playTone(280, 0.0, 0.14, 'triangle', 0.11);
     playTone(460, 0.05, 0.18, 'sine', 0.12);
     playTone(740, 0.10, 0.22, 'sine', 0.10);

@@ -45,7 +45,7 @@ import { spawnBurst, spawnShockwave } from '../effects.js';
 import { resolveHorizontalCollisions, getSupportHeight } from '../physics/collisions.js';
 import { MAX_STEP_HEIGHT, GRAVITY, PLAYER_HEIGHT } from '../physics/constants.js';
 import { boxColliders } from '../worlds/worldState.js';
-import { playChime } from '../audio.js';
+import { playChime, playFootstep } from '../audio.js';
 import { applyCombatImpulse, emitCombatEvent } from './combat.js';
 
 export let cameraShakeTimer = 0;
@@ -53,6 +53,8 @@ export let cameraShakeIntensity = 0;
 const camForward = new THREE.Vector3();
 const camRight   = new THREE.Vector3();
 const targetQuat = new THREE.Quaternion();
+const supportContact = { surface: 'metal' };
+let strideDistance = 0;
 
 export function getRave()            { return rave; }
 
@@ -77,6 +79,7 @@ export function getCameraShakeOffset(out = new THREE.Vector3()) {
 }
 
 export function resetPlayer(spawnPosition, spawnYaw = 0) {
+  strideDistance = 0;
   clearHeldObject();
   moveVec.set(0, 0, 0);
   dashDir.set(0, 0, 1);
@@ -154,6 +157,10 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
   const strafe    = input?.strafe || 0;
   const moving    = forward !== 0 || strafe !== 0;
   const sprinting = Boolean(input?.sprinting);
+  const previousX = rave.position.x;
+  const previousZ = rave.position.z;
+  const wasGrounded = isGrounded;
+  let takingStep = false;
 
   if (moving) {
     camera.getWorldDirection(camForward);
@@ -199,7 +206,8 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
     let baseSpeed = isGuarding ? 1.6 : sprinting ? 4.6 : 2.5;
     if (heldObject && heldObject.userData.isHeavy) baseSpeed *= 0.72;
     const speed = isGrounded ? baseSpeed : baseSpeed * 0.85;
-    rave.position.addScaledVector(moveVec, speed * dt);
+    rave.position.addScaledVector(moveVec, speed * dt * Math.min(1, Math.hypot(forward, strafe)));
+    takingStep = true;
 
     const angle = Math.atan2(moveVec.x, moveVec.z);
     targetQuat.setFromAxisAngle(upVec, angle);
@@ -210,7 +218,7 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
     resolveHorizontalCollisions(rave.position);
   }
 
-  const supportY = getSupportHeight(rave.position.x, rave.position.z, rave.position.y, worldInstance);
+  const supportY = getSupportHeight(rave.position.x, rave.position.z, rave.position.y, worldInstance, supportContact);
 
   if (isMantling) {
     // Position is driven by mantle interpolation
@@ -272,6 +280,18 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
   // World boundary
   if (worldInstance && worldInstance.clampPosition) {
     worldInstance.clampPosition(rave.position);
+  }
+
+  if (takingStep && wasGrounded && isGrounded) {
+    const distance = Math.hypot(rave.position.x - previousX, rave.position.z - previousZ);
+    const stride = sprinting && !isGuarding ? 1.35 : 1.1;
+    strideDistance += distance;
+    if (strideDistance >= stride) {
+      strideDistance %= stride;
+      playFootstep(supportContact.surface, sprinting && !isGuarding ? 1 : 0.72);
+    }
+  } else {
+    strideDistance = 0;
   }
 
   // Animation state selection

@@ -19,7 +19,7 @@ import { isSpinKicking, isGroundSlamming, isSlamImpacting, setCombatState } from
 import { PLAYER_RADIUS } from '../physics/constants.js';
 import { boxColliders } from '../worlds/worldState.js';
 import { fadeTo, stopUpperAction } from './animation.js';
-import { playChime, ensureAudio } from '../audio.js';
+import { playChime, playThruster, ensureAudio } from '../audio.js';
 import { spawnBurst } from '../effects.js';
 import * as THREE from 'three';
 import { heldObject } from './equipmentState.js';
@@ -98,9 +98,13 @@ export function triggerJump() {
   if (isGrounded) {
     setMotionState({ isGrounded: false, jumpsUsed: 1, velocityY: JUMP_VELOCITY });
     fadeTo('Jump_Start', 0.08, 1.0);
+    playChime('jump');
+    spawnBurst(rave.position, 0x94a3b8, 6, 1.6);
   } else if (jumpsUsed < MAX_JUMPS && actions['Frontflip']) {
     setMotionState({ jumpsUsed: 2, velocityY: DOUBLE_JUMP_VELOCITY });
     fadeTo('Frontflip', 0.06, 1.25);
+    playThruster(0.85);
+    spawnBurst(rave.position, 0x22d3ee, 12, 2.6);
   }
 }
 
@@ -118,6 +122,8 @@ export function triggerDash() {
   const angle = Math.atan2(dashDir.x, dashDir.z);
   rave.quaternion.setFromAxisAngle(upVec, angle);
   fadeTo('Dash', 0.08, 1.25);
+  playThruster(0.95);
+  spawnBurst(rave.position, 0x38bdf8, 10, 2.1);
 }
 
 export function launchPlayer(vy, { resetDoubleJump = true, sound = 'launch' } = {}) {
