@@ -21,7 +21,8 @@ All runtime environment, prop, and robot models used across **Rave Explorer** (H
 
 1. **Kenney Modular Space Kit (1.0)** — CC0 1.0 Universal (`licenses/kenney_modular_space_CC0.txt`)
    - Source: `kenney.nl`
-   - Used in `scifi_architecture/` and `industrial/` (Kenney Conveyor/Industrial + Space GLBs).
+   - Used in `scifi_architecture/` and `industrial/`.
+   - The [Kenney Conveyor Kit](https://kenney.nl/assets/conveyor-kit) is also CC0 1.0 and supplies the conveyors and robot arms in `industrial/`.
 2. **Kenney Nature Kit (2.1)** — CC0 1.0 Universal (`licenses/kenney_nature_kit_CC0.txt`)
    - Source: `kenney.nl`
    - Used in `nature_ruins/`.
@@ -32,7 +33,7 @@ All runtime environment, prop, and robot models used across **Rave Explorer** (H
    - Source: `quaternius.com`
    - Used in `scifi_architecture/` and `scifi_props/`. All `.gltf` image URIs were normalized to `../textures/` so `.bin` buffers and textures load without `setResourcePath` conflicts.
 5. **Simulator Kits Sampler (24 Free CC0)** — CC0 (`licenses/simulator_kits_sampler_CC0.txt`)
-   - Used in `clutter/` and `industrial/`.
+   - Used in `clutter/` and `industrial/`. See the [publisher's sampler](https://vuena.itch.io/simulator-kits-sampler-free) and the [included license](licenses/simulator_kits_sampler_CC0.txt).
 
 ## Optimization Note (`outpostWorld.js`)
 - Previously `outpostWorld.js` loaded four ~90–96 MB unoptimized meshes from `assets/external/SciFi_Props_FreePack/` (`terminal de control.glb`, `cofre.glb`, `lampara.glb`, `barril.glb`). Those have been refactored to lightweight Quaternius equivalents in `assets/kits/scifi_props/` (`prop_computer.gltf`, `prop_chest.gltf`, `prop_light_floor.gltf`, `prop_barrel_closed.gltf`), cutting ~380 MB of network payload while keeping `assets/external/` untouched.
