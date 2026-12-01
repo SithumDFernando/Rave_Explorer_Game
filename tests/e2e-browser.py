@@ -650,6 +650,63 @@ def main():
               if (kioskTokens !== '6 / 6') throw new Error(`Expected 6 / 6 kiosk tokens, got ${kioskTokens}`);
               document.querySelector('#btn-close-kiosk').click();
 
+              // 6b. Optional Bonus Arcade: Factory Frenzy E2E verification
+              m.openKioskModal();
+              const ffBtn = Array.from(document.querySelectorAll('#kiosk-game-list button'))
+                .find((btn) => btn.closest('.kiosk-card')?.textContent.includes('Factory Frenzy'));
+              if (!ffBtn) throw new Error('Factory Frenzy launch button not found in Hub Kiosk');
+              ffBtn.click();
+              if (w.activeWorld.id !== 'factory-frenzy' || m.state !== 'PLAYING') {
+                throw new Error(`Factory Frenzy failed to launch: id=${w.activeWorld.id}, state=${m.state}`);
+              }
+
+              // Wait for first package to spawn on the conveyor belt
+              for (let j = 0; j < 20 && w.throwableCubes.length === 0; j++) tick(0.1);
+              if (w.throwableCubes.length === 0) throw new Error('Factory Frenzy did not spawn initial package');
+
+              // Test conveyor pause lever toggle
+              const beltLever = w.interactables.find((i) => i.id === 'factory-belt-lever');
+              if (!beltLever) throw new Error('Factory Frenzy belt lever interactable missing');
+              beltLever.onInteract();
+              if (!beltLever.getLabel().includes('Resume')) throw new Error('Factory Frenzy lever did not pause belt');
+              beltLever.onInteract();
+              if (!beltLever.getLabel().includes('Pause')) throw new Error('Factory Frenzy lever did not resume belt');
+
+              // Sort 6 packages into their matching bins to reach 600+ pts
+              for (let s = 0; s < 6; s++) {
+                for (let j = 0; j < 40 && w.throwableCubes.length === 0; j++) tick(0.1);
+                const pkg = w.throwableCubes[0];
+                if (!pkg) throw new Error(`Factory Frenzy missing package at sort step ${s}`);
+                p.getRave().position.set(pkg.position.x, 0, pkg.position.z + 0.9);
+                p.triggerInteractOrThrow();
+                tick(0.05);
+                if (p.heldObject !== pkg) throw new Error('Factory Frenzy failed to grab package');
+                if (pkg.userData.onBelt) throw new Error('Grabbed package remained registered on belt');
+                const targetBin = w.interactables.find((i) => i.id === `factory-bin-${pkg.userData.packageType}`);
+                if (!targetBin) throw new Error(`Missing bin for package type ${pkg.userData.packageType}`);
+                targetBin.onInteract();
+                if (p.heldObject) throw new Error('Factory Frenzy failed to detach package on bin placement');
+              }
+
+              const ffScore = Number(document.querySelector('#core-count').textContent);
+              if (ffScore < 600) throw new Error(`Factory Frenzy score too low after 6 sorts: ${ffScore}`);
+
+              // Advance remaining 60s shift timer to RESULT
+              for (let j = 0; j < 1400 && m.state === 'PLAYING'; j++) tick(0.05);
+              if (m.state !== 'RESULT') throw new Error(`Factory Frenzy did not finish to RESULT: state=${m.state}`);
+              if (!document.querySelector('#result-outcome').textContent.includes('CLEARED')) {
+                throw new Error(`Factory Frenzy did not clear with score ${ffScore}`);
+              }
+
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || document.querySelector('#core-count').textContent !== '0') {
+                throw new Error('Factory Frenzy retry did not cleanly reset score');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:' || document.querySelector('#core-count').textContent !== '6 / 6') {
+                throw new Error('Hub HUD or 6/6 token count not preserved after Factory Frenzy exit');
+              }
+
               // Verify portal spawn restoration and recovery from losing focus or failing to load.
               const { getMinigameById } = await import('/src/minigames/registry.js');
               const returnSpawn = p.getRave().position.clone().set(0, 0.14, 1);
@@ -1014,7 +1071,8 @@ def main():
               m.openKioskModal();
               return [...document.querySelectorAll('.kiosk-card-meta')].map(el => el.textContent);
             })()""")
-            assert len(best_results) == 6 and all('Best: --' not in best for best in best_results), best_results
+            assert len(best_results) == 9 and all('Best: --' not in best for best in best_results[:6]), best_results
+            assert any('Conveyor Sorting' in best and 'Best: --' not in best for best in best_results[6:]), best_results
 
             assert not errors, f'Uncaught browser runtime exceptions: {errors}'
             assert not shader_errors, f'Shader validation errors: {shader_errors}'

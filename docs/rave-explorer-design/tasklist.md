@@ -16,7 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
-| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava & Gravity Ball implemented; launched via Hub Directory Kiosk |
+| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball & Factory Frenzy implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
@@ -163,3 +163,7 @@
   - [x] Spec reference: `docs/rave-explorer-design/minigames/08-floor-is-lava.md`.
   - [x] 5×5 disappearing tile grid over glowing lava floor with dynamic `boxColliders` add/remove.
   - [x] 3.0s grace period, 8 deterministic escalating wave patterns, warning flash/shudder, bonus heat-shield orbs, and 45s survival win.
+- [x] **09. Factory Frenzy (`src/minigames/factoryFrenzy/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/09-factory-frenzy.md`.
+  - [x] Industrial logistics hall using `ASSET_KITS.INDUSTRIAL` (`conveyor_long_sides.glb`, `lever_single.glb`, `robot_arm_a.glb`, `piston_round.glb`, `crane.glb`, `bollard_steel.glb`) with solid colliders.
+  - [x] Shape- & color-coded packages (`Alpha Cube`, `Beta Cylinder`, `Gamma Prism`) on an escalating conveyor belt; grab (`G`), place (`T`) into matching bins via `detachHeldObject()`, pause/resume lever, 60s shift timer, and `600+` pt win threshold.

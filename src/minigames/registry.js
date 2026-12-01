@@ -7,6 +7,7 @@ import { createDeadeyeWorld } from './deadeye/world.js';
 import { createRampageWorld } from './rampage/world.js';
 import { createFloorIsLavaWorld } from './floorIsLava/world.js';
 import { createGravityBallWorld } from './gravityBall/world.js';
+import { createFactoryFrenzyWorld } from './factoryFrenzy/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -120,6 +121,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Grab the ball • Set Arc − / + • Drag Pull to aim, then release to throw',
     implemented: true,
     worldFactory: (context) => createGravityBallWorld(context),
+  },
+  {
+    id: 'factory-frenzy',
+    name: 'Factory Frenzy',
+    subtitle: 'Conveyor Sorting',
+    optional: true,
+    colorHex: '#eab308',
+    colorInt: 0xeab308,
+    scoreType: 'score',
+    objective: 'Sort incoming packages into matching bins [G Grab, T Place]. Score 600+ in 60s!',
+    controlsHint: 'G Grab Package • T Place in Matching Bin • T Lever Pause Belt',
+    touchHint: 'Grab a package on the belt • Tap Use at the matching color/shape bin',
+    implemented: true,
+    worldFactory: (context) => createFactoryFrenzyWorld(context),
   },
 ];
 
