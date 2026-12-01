@@ -35,3 +35,10 @@ build/
 # Large external 3D asset packs
 assets/external/
 
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
