@@ -5,6 +5,7 @@ import { createVaultWorld } from './vault/world.js';
 import { createOverdriveWorld } from './overdrive/world.js';
 import { createDeadeyeWorld } from './deadeye/world.js';
 import { createRampageWorld } from './rampage/world.js';
+import { createFloorIsLavaWorld } from './floorIsLava/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -91,6 +92,20 @@ export const MINIGAME_LIST = [
     implemented: true,
     worldFactory: (context) => createRampageWorld(context),
   },
+  {
+    id: 'floor-is-lava',
+    name: 'Floor Is Lava',
+    subtitle: 'Platform Survival',
+    optional: true,
+    colorHex: '#ef4444',
+    colorInt: 0xef4444,
+    scoreType: 'score',
+    objective: 'Survive 45s on the disappearing tile grid without falling into the lava.',
+    controlsHint: 'WASD Move • Space Jump / Double Jump • Q Dash',
+    touchHint: 'Joystick Move • Tap Jump twice to double jump • Dash across gaps',
+    implemented: true,
+    worldFactory: (context) => createFloorIsLavaWorld(context),
+  },
 ];
 
 const BY_ID = new Map(MINIGAME_LIST.map((g) => [g.id, g]));
@@ -104,5 +119,5 @@ export function getMinigameById(id) {
 }
 
 export function getSelectedGameIds() {
-  return MINIGAME_LIST.map((g) => g.id);
+  return MINIGAME_LIST.filter((g) => !g.optional).map((g) => g.id);
 }

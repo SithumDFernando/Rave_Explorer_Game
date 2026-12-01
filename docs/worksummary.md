@@ -5,6 +5,13 @@
 
 ---
 
+## Optional Mini-Game: Floor Is Lava (1 December 2026)
+
+- Added **Bonus Arcade (Optional)** support in `src/minigames/registry.js`, `src/ui/minigameDialogs.js`, and `src/styles/dialogs.css` so optional mini-games launch directly from the Hub Directory Kiosk without modifying the 6-portal Central Hub layout or `Tokens: X / 6` counter.
+- Implemented **Floor Is Lava** (`src/minigames/floorIsLava/config.js`, `arena.js`, `world.js`): a 5×5 disappearing tile grid over an emissive lava floor with perimeter wall colliders, 3.0s grace period, 8 deterministic escalating wave patterns, warning shudder/flash states synced with dynamic `boxColliders` add/remove, bonus heat-shield orbs, and 45s survival win / lava-fall loss handling.
+
+---
+
 ## Phase 3 release polish (1 December 2026)
 
 - Fixed a Rampage control lock when attacking during a ledge climb. The climb now finishes without starting a ground slam, and an interrupted slam impact releases its movement lock.

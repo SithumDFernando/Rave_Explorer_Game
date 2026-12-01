@@ -85,11 +85,13 @@ export const minigameDialogs = {
   },
 
   renderKioskModal(games, progressMap, totalTokens) {
-    if (kioskTokenEl) kioskTokenEl.textContent = `${totalTokens} / ${games.length}`;
+    const coreGames = games.filter((g) => !g.optional);
+    const optionalGames = games.filter((g) => g.optional);
+    if (kioskTokenEl) kioskTokenEl.textContent = `${totalTokens} / ${coreGames.length}`;
     if (!kioskGameListEl) return;
     kioskGameListEl.innerHTML = '';
 
-    for (const game of games) {
+    const appendCard = (game) => {
       const entry = progressMap[game.id];
       const cleared = Boolean(entry?.completed);
       const bestText = formatBestResult(game, entry);
@@ -100,7 +102,10 @@ export const minigameDialogs = {
 
       const head = document.createElement('div');
       head.className = 'kiosk-card-head';
-      head.innerHTML = `<span>${game.name}</span><span>${cleared ? '★' : (game.implemented ? 'READY' : `W${game.wave}`)}</span>`;
+      const statusBadge = cleared
+        ? '★'
+        : (game.implemented ? (game.optional ? 'BONUS' : 'READY') : `W${game.wave}`);
+      head.innerHTML = `<span>${game.name}</span><span>${statusBadge}</span>`;
 
       const meta = document.createElement('div');
       meta.className = 'kiosk-card-meta';
@@ -118,6 +123,21 @@ export const minigameDialogs = {
 
       card.append(head, meta, actions);
       kioskGameListEl.appendChild(card);
+    };
+
+    for (const game of coreGames) {
+      appendCard(game);
+    }
+
+    if (optionalGames.length > 0) {
+      const divider = document.createElement('div');
+      divider.className = 'kiosk-section-label';
+      divider.textContent = 'Bonus Arcade (Optional)';
+      kioskGameListEl.appendChild(divider);
+
+      for (const game of optionalGames) {
+        appendCard(game);
+      }
     }
   },
 
@@ -151,7 +171,9 @@ export const minigameDialogs = {
     }
     if (resultBadgeEl) {
       const badges = [];
-      if (recorded?.tokenNewlyEarned) badges.push('★ COMPLETION TOKEN EARNED!');
+      if (recorded?.tokenNewlyEarned) {
+        badges.push(game.optional ? '★ BONUS CHALLENGE CLEARED!' : '★ COMPLETION TOKEN EARNED!');
+      }
       if (recorded?.isNewBest) badges.push('NEW PERSONAL BEST!');
       resultBadgeEl.textContent = badges.join('  ');
       resultBadgeEl.classList.toggle('hidden', badges.length === 0);
