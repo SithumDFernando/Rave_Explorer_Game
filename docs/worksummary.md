@@ -9,6 +9,7 @@
 
 - Added **Bonus Arcade (Optional)** support in `src/minigames/registry.js`, `src/ui/minigameDialogs.js`, and `src/styles/dialogs.css` so optional mini-games launch directly from the Hub Directory Kiosk without modifying the 6-portal Central Hub layout or `Tokens: X / 6` counter.
 - Implemented **Floor Is Lava** (`src/minigames/floorIsLava/config.js`, `arena.js`, `world.js`): a 5×5 disappearing tile grid over an emissive lava floor with perimeter wall colliders, 3.0s grace period, 8 deterministic escalating wave patterns, warning shudder/flash states synced with dynamic `boxColliders` add/remove, bonus heat-shield orbs, and 45s survival win / lava-fall loss handling.
+- Implemented **Gravity Ball** (`src/minigames/gravityBall/config.js`, `court.js`, `world.js`): a neon sports court with 3 elevated hoops (100 / 200 / 300 pts), solid backboard colliders, energy basketball slingshot throwing via `setThrowObserver`, downward hoop-plane crossing detection, 10-shot round tracking, and automatic ball return to the dispenser pad.
 
 ---
 

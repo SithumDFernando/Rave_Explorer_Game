@@ -6,6 +6,7 @@ import { createOverdriveWorld } from './overdrive/world.js';
 import { createDeadeyeWorld } from './deadeye/world.js';
 import { createRampageWorld } from './rampage/world.js';
 import { createFloorIsLavaWorld } from './floorIsLava/world.js';
+import { createGravityBallWorld } from './gravityBall/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -105,6 +106,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Joystick Move • Tap Jump twice to double jump • Dash across gaps',
     implemented: true,
     worldFactory: (context) => createFloorIsLavaWorld(context),
+  },
+  {
+    id: 'gravity-ball',
+    name: 'Gravity Ball',
+    subtitle: 'Trick-Shot Hoops',
+    optional: true,
+    colorHex: '#06b6d4',
+    colorInt: 0x06b6d4,
+    scoreType: 'score',
+    objective: 'Grab the energy ball and sink 400+ pts across 3 neon hoops in 10 shots.',
+    controlsHint: 'G Grab • Hold R-Click + Drag Aim • Scroll Pitch • Release Throw',
+    touchHint: 'Grab the ball • Set Arc − / + • Drag Pull to aim, then release to throw',
+    implemented: true,
+    worldFactory: (context) => createGravityBallWorld(context),
   },
 ];
 
