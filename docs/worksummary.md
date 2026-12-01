@@ -7,6 +7,8 @@
 
 ## Phase 3 release polish (1 December 2026)
 
+- Fixed a Rampage control lock when attacking during a ledge climb. The climb now finishes without starting a ground slam, and an interrupted slam impact releases its movement lock.
+
 - Added an analog touch joystick, camera drag and pinch, and controls that vary by mini-game. Catapult supports drag-and-release slingshot aiming with separate arc buttons. Overdrive has dedicated lane, jump, and roll buttons alongside swipes. Deadeye has independent drag aim and Fire.
 - Synthesized surface footsteps, thrusters, jump cues, and robotic chirps through Web Audio. The contact used by the player controller determines the footstep material.
 - Batched hub curbs, pillars, and trims with instancing and kept their collision proxies. Particle bursts share an instance buffer and transient effects are cleared when changing worlds.

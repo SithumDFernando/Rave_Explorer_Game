@@ -121,6 +121,9 @@ export function resetPlayer(spawnPosition, spawnYaw = 0) {
 
 export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
   updateMixer(dt);
+  if (isSlamImpacting && activeName !== 'Ground_Slam_Impact') {
+    setCombatState({ isSlamImpacting: false });
+  }
   updateUpperBody(dt);
   updateProceduralPose(dt);
   updateTrajectoryArc(elapsed);

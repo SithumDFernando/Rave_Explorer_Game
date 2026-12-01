@@ -116,7 +116,8 @@ export function triggerSpinKick() {
 }
 
 export function triggerGroundSlam() {
-  if (!rave || isGrounded || isDashing || isGroundSlamming || isSlamImpacting || heldObject || !actions['Ground_Slam_Dive']) return;
+  if (!rave || isGrounded || isDashing || isDodging || isMantling || isSpinKicking ||
+      isGroundSlamming || isSlamImpacting || heldObject || !actions['Ground_Slam_Dive']) return;
   ensureAudio();
   setAnimationState({ isWaving: false, isCelebrating: false, isLanding: false });
   setCombatState({ isPunching: false, comboStep: 0, comboBuffered: false });

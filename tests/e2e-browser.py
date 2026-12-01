@@ -531,6 +531,23 @@ def main():
                 throw new Error('Rampage countdown overlay should be hidden after GO! flash');
               }
 
+              const { moveVec } = await import('/src/player/motionState.js');
+              p.getRave().position.set(-10.4, 0, 4.25);
+              moveVec.set(0, 0, 1);
+              p.triggerJump();
+              if (!p.isMantling) throw new Error('Rampage step block did not start a mantle');
+              window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' }));
+              step(30);
+              if (p.isGroundSlamming || p.isMantling || !p.isGrounded) {
+                throw new Error('Airborne attack during a Rampage mantle blocked recovery');
+              }
+              const mantleExit = p.getRave().position.clone();
+              step(15, { strafe: 1 });
+              if (p.getRave().position.distanceTo(mantleExit) < 0.2) {
+                throw new Error('Rave could not move after the interrupted Rampage attack');
+              }
+              reset();
+
               // Wall occlusion test: Ground slam on west side of bulkhead must NOT break frag-3 on center side
               p.getRave().position.set(-5.3, 1.8, -1.6);
               p.getRave().quaternion.setFromAxisAngle(p.upVec, Math.PI * 0.5);
