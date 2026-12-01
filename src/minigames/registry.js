@@ -115,7 +115,7 @@ export const MINIGAME_LIST = [
     colorHex: '#06b6d4',
     colorInt: 0x06b6d4,
     scoreType: 'score',
-    objective: 'Grab the energy ball and sink 400+ pts across 3 neon hoops in 10 shots.',
+    objective: 'Grab the energy ball and sink 200+ pts across 3 neon hoops in 10 shots.',
     controlsHint: 'G Grab • Hold R-Click + Drag Aim • Scroll Pitch • Release Throw',
     touchHint: 'Grab the ball • Set Arc − / + • Drag Pull to aim, then release to throw',
     implemented: true,

@@ -33,6 +33,10 @@ function updateHud(world, force = false) {
 function resetBallToDispenser(world) {
   const ball = world.ball;
   if (!ball) return;
+  if (world.group && ball.parent !== world.group) {
+    if (ball.parent) ball.parent.remove(ball);
+    world.group.add(ball);
+  }
   ball.position.set(BALL_SPAWN[0], BALL_SPAWN[1], BALL_SPAWN[2]);
   ball.rotation.set(0, 0, 0);
   ball.userData.vel.set(0, 0, 0);
@@ -84,7 +88,7 @@ export function createGravityBallWorld(context) {
     name: 'Gravity Ball',
     subtitle: 'Trick-Shot Hoops',
     baseFloorY: 0,
-    spawnPosition: new THREE.Vector3(0, 0, 9.6),
+    spawnPosition: new THREE.Vector3(0, 0, 7.8),
     spawnYaw: Math.PI,
     resetButtonLabel: 'Reset Round',
 
@@ -95,17 +99,17 @@ export function createGravityBallWorld(context) {
       world.mountEpoch += 1;
 
       setAtmosphere({
-        background: 0x0b1120,
-        fogColor: 0x0b1120,
-        fogNear: 28,
-        fogFar: 90,
+        background: 0x1e3a5f,
+        fogColor: 0x1e3a5f,
+        fogNear: 36,
+        fogFar: 110,
         lightPos: [12, 24, 14],
         lightTarget: [0, 2, -2],
         shadowExtent: 18,
         shadowFar: 60,
-        hemiSky: 0xbae6fd,
-        hemiGround: 0x0f172a,
-        hemiIntensity: 1.25,
+        hemiSky: 0xf0f9ff,
+        hemiGround: 0x334155,
+        hemiIntensity: 1.9,
       });
       controls.maxPolarAngle = Math.PI * 0.56;
 
@@ -152,7 +156,7 @@ export function createGravityBallWorld(context) {
         const currZ = ball.position.z;
         const prevY = ball.userData.prevY ?? currY;
 
-        // Check downward hoop-plane crossings
+            // Check downward hoop-plane crossings
         if (!ball.userData.scoredHoop) {
           for (const hoop of world.hoops) {
             const distXZ = Math.hypot(currX - hoop.x, currZ - hoop.z);
@@ -165,6 +169,18 @@ export function createGravityBallWorld(context) {
               spawnBurst(new THREE.Vector3(hoop.x, hoop.y, hoop.z), hoop.colorInt, 24, 4.2);
               world.uiRef?.showToast?.(`SWISH! +${hoop.points} pts (${hoop.label})`, 2.0);
               updateHud(world, true);
+
+              if (world.score >= WIN_SCORE_THRESHOLD) {
+                world.finished = true;
+                onVictory?.();
+                updateHud(world, true);
+                world.context?.finish({
+                  outcome: 'win',
+                  score: world.score,
+                  summary: `Baskets: ${world.basketsMade} • Shots left: ${world.shotsRemaining}`,
+                });
+                return;
+              }
               break;
             }
           }
@@ -213,6 +229,8 @@ export function createGravityBallWorld(context) {
       setThrowObserver(null);
       clearHeldObject();
       if (world.ball) {
+        if (world.ball.parent) world.ball.parent.remove(world.ball);
+        disposeObjectTree(world.ball);
         const idx = throwableCubes.indexOf(world.ball);
         if (idx !== -1) throwableCubes.splice(idx, 1);
         world.ball = null;

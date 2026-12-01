@@ -16,6 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
+| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava & Gravity Ball implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
@@ -145,3 +146,20 @@
   - [x] Compared DevTools heap snapshots, DOM listeners, collider registrations, and WebGL allocations across 20 rapid world switches.
   - [x] Verified the 60 FPS frame budget in warmed scene samples at 1440×900 on AMD Radeon 780M integrated graphics.
 - [ ] **Creator playtest** on the target phone and laptop for controls, scoring, difficulty, audio balance, and visual coherence.
+
+---
+
+## Optional Bonus Arcade (Hub Directory Kiosk)
+
+- [x] **Bonus Arcade Kiosk Integration (`src/minigames/registry.js`, `src/ui/minigameDialogs.js`)**
+  - [x] Register optional mini-games with `optional: true` without altering the 6-portal Central Hub or `Tokens: X / 6` counter.
+  - [x] Separate **Bonus Arcade (Optional)** section in the Hub Directory Kiosk modal.
+- [x] **07. Gravity Ball (`src/minigames/gravityBall/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/07-gravity-ball.md`.
+  - [x] Brightened neon sports court, perimeter wall colliders, and 3 elevated hoops with solid backboards.
+  - [x] Energy basketball slingshot throwing via `setThrowObserver`, downward hoop-plane crossing detection, 10-shot round tracking, and immediate win at `200+` pts.
+  - [x] Clean ball removal/disposal from `scene` on exit to Hub.
+- [x] **08. Floor Is Lava (`src/minigames/floorIsLava/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/08-floor-is-lava.md`.
+  - [x] 5×5 disappearing tile grid over glowing lava floor with dynamic `boxColliders` add/remove.
+  - [x] 3.0s grace period, 8 deterministic escalating wave patterns, warning flash/shudder, bonus heat-shield orbs, and 45s survival win.

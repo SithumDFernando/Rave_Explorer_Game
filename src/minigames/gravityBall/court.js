@@ -32,23 +32,32 @@ function addStaticBox(world, x, y, z, w, h, d, mat, surface = 'metal') {
 }
 
 export function buildGravityBallCourt(world) {
-  // Court floor
+  // Court floor (brightened indoor sports court)
   const floorGeo = trackGeo(world, new THREE.BoxGeometry(COURT_HALF_W * 2, 0.4, COURT_HALF_D * 2));
   const floorMat = trackMat(world, new THREE.MeshStandardMaterial({
-    color: 0x0f172a,
-    roughness: 0.55,
-    metalness: 0.35,
+    color: 0x1e293b,
+    roughness: 0.48,
+    metalness: 0.25,
   }));
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.position.set(0, -0.2, 0);
   floor.receiveShadow = true;
   world.group.add(floor);
 
+  // Overhead stadium fill lights
+  const mainCourtLight = new THREE.PointLight(0xffffff, 18, 42);
+  mainCourtLight.position.set(0, 10.5, 1.5);
+  world.group.add(mainCourtLight);
+
+  const hoopFillLight = new THREE.PointLight(0xbae6fd, 14, 34);
+  hoopFillLight.position.set(0, 8.5, -5.0);
+  world.group.add(hoopFillLight);
+
   // Court perimeter walls (solid colliders so balls & player stay in-bounds)
   const wallMat = trackMat(world, new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.5,
-    metalness: 0.55,
+    color: 0x334155,
+    roughness: 0.45,
+    metalness: 0.45,
   }));
   addStaticBox(world, 0, 1.4, -COURT_HALF_D - 0.3, COURT_HALF_W * 2 + 1.2, 3.2, 0.6, wallMat);
   addStaticBox(world, 0, 1.4, COURT_HALF_D + 0.3, COURT_HALF_W * 2 + 1.2, 3.2, 0.6, wallMat);
