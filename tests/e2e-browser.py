@@ -1,7 +1,7 @@
 """End-to-end headless browser verification suite for Rave Explorer."""
 
 import http.server
-import io
+import base64
 import json
 import os
 import pathlib
@@ -53,6 +53,7 @@ class QuietServer(http.server.ThreadingHTTPServer):
 
 def main():
     browser = find_browser_exe()
+    hardware = os.environ.get('RAVE_QA_HARDWARE') == '1'
     srv = QuietServer(('127.0.0.1', 0), QuietHandler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{srv.server_port}'
@@ -63,9 +64,9 @@ def main():
                 browser,
                 '--headless=new',
                 '--disable-extensions',
+                '--window-size=640,480',
                 '--no-first-run',
-                '--enable-unsafe-swiftshader',
-                '--use-angle=swiftshader',
+                *(['--enable-gpu'] if hardware else ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']),
                 '--remote-debugging-port=0',
                 f'--user-data-dir={tmp}',
                 'about:blank',
@@ -84,18 +85,25 @@ def main():
             tab = json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list'))[0]
             ws = websocket.create_connection(tab['webSocketDebuggerUrl'], suppress_origin=True, timeout=65)
             errors = []
+            shader_errors = []
             msg_id = 0
 
-            def call(method, params=None):
+            def call(method, params=None, on_event=None):
                 nonlocal msg_id
                 msg_id += 1
                 curr_id = msg_id
                 ws.send(json.dumps({'id': curr_id, 'method': method, 'params': params or {}}))
                 while True:
                     r = json.loads(ws.recv())
+                    if on_event and 'method' in r:
+                        on_event(r)
                     if r.get('method') == 'Runtime.exceptionThrown':
                         details = r['params']['exceptionDetails']
                         errors.append(details.get('exception', {}).get('description') or details.get('text'))
+                    if r.get('method') == 'Log.entryAdded':
+                        entry = r['params']['entry']
+                        if entry['level'] == 'error' and 'VALIDATE_STATUS' in entry['text']:
+                            shader_errors.append(entry['text'])
                     if r.get('id') == curr_id:
                         return r.get('result', {})
 
@@ -105,7 +113,18 @@ def main():
                     raise AssertionError(f"Browser evaluation failed: {r['exceptionDetails']}")
                 return r.get('result', {}).get('value')
 
+            def heap_snapshot(name):
+                folder = os.environ.get('RAVE_QA_HEAP_SNAPSHOTS')
+                if not folder:
+                    return
+                with (pathlib.Path(folder) / f'{name}.heapsnapshot').open('w', encoding='utf-8') as output:
+                    def save_chunk(event):
+                        if event['method'] == 'HeapProfiler.addHeapSnapshotChunk':
+                            output.write(event['params']['chunk'])
+                    call('HeapProfiler.takeHeapSnapshot', on_event=save_chunk)
+
             call('Runtime.enable')
+            call('Log.enable')
             call('Page.navigate', {'url': url})
             for _ in range(60):
                 time.sleep(0.4)
@@ -348,7 +367,7 @@ def main():
                 throw new Error('Vault retry did not cleanly reset state');
               }
               m.returnToHub();
-              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:') {
                 throw new Error('Hub stat labels were not restored after Vault exit');
               }
 
@@ -410,7 +429,7 @@ def main():
                 throw new Error('Overdrive retry did not cleanly reset position');
               }
               m.returnToHub();
-              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:') {
                 throw new Error('Hub stat labels were not restored after Overdrive exit');
               }
 
@@ -485,7 +504,7 @@ def main():
               }
               m.returnToHub();
               if (
-                document.querySelector('#stat-label-1').textContent !== 'Carried:' ||
+                document.querySelector('#stat-label-2').textContent !== 'Tokens:' ||
                 !document.getElementById('deadeye-reticle').classList.contains('hidden') ||
                 !document.getElementById('deadeye-score-hud').classList.contains('hidden')
               ) {
@@ -600,7 +619,7 @@ def main():
                 throw new Error('Rampage retry did not cleanly reset score and props');
               }
               m.returnToHub();
-              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:') {
                 throw new Error('Hub HUD not restored after Rampage exit');
               }
 
@@ -614,9 +633,41 @@ def main():
               if (kioskTokens !== '6 / 6') throw new Error(`Expected 6 / 6 kiosk tokens, got ${kioskTokens}`);
               document.querySelector('#btn-close-kiosk').click();
 
+              // Verify portal spawn restoration and recovery from losing focus or failing to load.
+              const { getMinigameById } = await import('/src/minigames/registry.js');
+              const returnSpawn = p.getRave().position.clone().set(0, 0.14, 1);
+              m.openPortalPrompt('skybound', { position: returnSpawn, yaw: Math.PI });
+              document.querySelector('#btn-portal-enter').click();
+              window.dispatchEvent(new Event('blur'));
+              if (!m.isPaused()) throw new Error('Focus loss did not pause Skybound');
+              m.retryMinigame();
+              m.returnToHub();
+              if (!p.getRave().position.equals(returnSpawn)) throw new Error('Retry lost portal return spawn');
+              const skybound = getMinigameById('skybound');
+              const originalFactory = skybound.worldFactory;
+              skybound.worldFactory = () => ({
+                ...originalFactory(m.createScopedContext()),
+                start() { throw new Error('Simulated load failure'); },
+              });
+              try {
+                m.enterMinigame('skybound');
+                if (m.state !== 'HUB' || w.activeWorld.id !== 'hub' ||
+                    !document.querySelector('#toast').textContent.includes('Could not load Skybound')) {
+                  throw new Error('Failed load did not restore the hub and show feedback');
+                }
+              } finally {
+                skybound.worldFactory = originalFactory;
+              }
+
               // 7. 20 rapid hub returns & async load / WebGL memory hygiene
               // Warm one rendered cycle first so shared caches settle, then verify zero leaks across cycles
-              await new Promise(r => setTimeout(r, 1500));
+              const waitForHubAssets = async () => {
+                for (let i = 0; i < 50 && w.cylinderColliders.length < 78; i++) {
+                  await new Promise(r => setTimeout(r, 100));
+                }
+              };
+              await waitForHubAssets();
+              const hubBeforeCycles = counts();
               renderer.render(scene, camera);
               const geoBeforeCycles = renderer.info.memory.geometries;
               const texBeforeCycles = renderer.info.memory.textures;
@@ -628,11 +679,14 @@ def main():
                 renderer.render(scene, camera);
               }
               const hubImmediate = counts();
-              await new Promise(r => setTimeout(r, 1700));
+              await waitForHubAssets();
               renderer.render(scene, camera);
               const hubAfterAsync = counts();
               const geoAfterCycles = renderer.info.memory.geometries;
               const texAfterCycles = renderer.info.memory.textures;
+              if (JSON.stringify(hubAfterAsync) !== JSON.stringify(hubBeforeCycles)) {
+                throw new Error(`Stale registrations after asynchronous loads: ${JSON.stringify(hubAfterAsync)}`);
+              }
               if (JSON.stringify(hubImmediate) !== JSON.stringify(['hub', 4, 77, 0, 7, 0, 0])) {
                 throw new Error(`Unexpected hub counts after 20 cycles: ${JSON.stringify(hubImmediate)}`);
               }
@@ -659,17 +713,113 @@ def main():
               };
             })()""")
 
+            audit_width, audit_height = (1440, 900) if hardware else (640, 480)
+            call('Emulation.setDeviceMetricsOverride', {
+                'width': audit_width, 'height': audit_height, 'deviceScaleFactor': 1, 'mobile': False,
+            })
+            ev("""(async () => {
+              const { renderer, scene, camera, controls } = await import('/src/scene.js');
+              const { activeWorld } = await import('/src/worlds/worldState.js');
+              const { minigameManager: m } = await import('/src/minigames/manager.js');
+              const gl = renderer.getContext();
+              const debug = gl.getExtension('WEBGL_debug_renderer_info');
+              window.auditRenderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+              window.measureFrameTimes = () => new Promise(resolve => {
+                const samples = [];
+                let start = 0;
+                let previous = 0;
+                const sample = (time) => {
+                  if (!start) start = time;
+                  if (previous) samples.push(time - previous);
+                  previous = time;
+                  if (time - start < 1500 || samples.length < 10) {
+                    requestAnimationFrame(sample);
+                    return;
+                  }
+                  samples.sort((a, b) => a - b);
+                  return resolve({
+                    medianMs: samples[Math.floor(samples.length * 0.5)],
+                    p95Ms: samples[Math.floor(samples.length * 0.95)],
+                  });
+                };
+                requestAnimationFrame(sample);
+              });
+              window.measureDrawCalls = async (id) => {
+                if (['hub', 'arena', 'scifi', 'outpost'].includes(id)) {
+                  const select = document.querySelector('#world-select');
+                  select.value = id;
+                  select.dispatchEvent(new Event('change'));
+                } else {
+                  m.enterMinigame(id);
+                }
+                const world = activeWorld.instance;
+                if (world.assetsReady) await world.assetsReady;
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                const poses = world.overrideLocomotion ? [null] : [0, 1, 2, 3];
+                let peak = 0;
+                for (const direction of poses) {
+                  if (direction !== null) {
+                    const angle = direction * Math.PI / 2;
+                    camera.position.copy(world.spawnPosition);
+                    camera.position.x += Math.sin(angle) * 4.4;
+                    camera.position.z += Math.cos(angle) * 4.4;
+                    camera.position.y += 3;
+                    camera.lookAt(controls.target);
+                  }
+                  renderer.render(scene, camera);
+                  peak = Math.max(peak, renderer.info.render.calls);
+                }
+                return peak;
+              };
+            })()""")
+            gpu = ev('window.auditRenderer')
+            print(f'WebGL renderer: {gpu}', flush=True)
+            draw_calls = {}
+            frame_times = {}
+            for world in ['hub', 'arena', 'scifi', 'outpost', 'skybound', 'catapult', 'vault', 'overdrive', 'deadeye', 'rampage']:
+                draw_calls[world] = ev(f'window.measureDrawCalls({json.dumps(world)})')
+                print(f"{world}: {draw_calls[world]} sampled draw calls", flush=True)
+                if hardware:
+                    ev('window.measureFrameTimes()')
+                    frame_times[world] = ev('window.measureFrameTimes()')
+                    print(f"{world}: {frame_times[world]}", flush=True)
+            assert max(draw_calls.values()) < 150, f'Sampled scene exceeds the draw call budget: {draw_calls}'
+            memory_cycle = """(async (count) => {
+              const { minigameManager: m } = await import('/src/minigames/manager.js');
+              m.returnToHub();
+              const games = ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye', 'rampage'];
+              for (let i = 0; i < count; i++) {
+                m.enterMinigame(games[i % games.length]);
+                m.returnToHub();
+              }
+              await new Promise(resolve => setTimeout(resolve, 2000));
+            })"""
+            ev(f'{memory_cycle}(6)')
+            call('HeapProfiler.collectGarbage')
+            memory_before = call('Runtime.getHeapUsage')
+            dom_before = call('Memory.getDOMCounters')
+            heap_snapshot('before-20-world-switches')
+            ev(f'{memory_cycle}(20)')
+            time.sleep(1.7)
+            call('HeapProfiler.collectGarbage')
+            memory_after = call('Runtime.getHeapUsage')
+            dom_after = call('Memory.getDOMCounters')
+            heap_snapshot('after-20-world-switches')
+            assert dom_before['jsEventListeners'] == dom_after['jsEventListeners'], f'Listener count changed: {dom_before} → {dom_after}'
+
             # 8. Desktop & Mobile viewport responsiveness check
             viewports = {}
-            for w_px, h_px in [(1440, 900), (390, 844)]:
+            for w_px, h_px, mobile, dpr in [(1440, 900, False, 1), (390, 844, True, 3), (844, 390, True, 2), (320, 568, True, 1)]:
                 call('Emulation.setDeviceMetricsOverride', {
                     'width': w_px,
                     'height': h_px,
-                    'deviceScaleFactor': 1,
-                    'mobile': w_px < 600,
+                    'deviceScaleFactor': dpr,
+                    'mobile': mobile,
                 })
+                call('Emulation.setTouchEmulationEnabled', {'enabled': mobile})
                 time.sleep(0.2)
-                viewports[f'{w_px}x{h_px}'] = ev("""(() => {
+                viewports[f'{w_px}x{h_px}'] = ev("""(async () => {
+                  const { camera, renderer } = await import('/src/scene.js');
                   window.dispatchEvent(new Event('resize'));
                   const hud = document.querySelector('#hud').getBoundingClientRect();
                   const actions = document.querySelector('#actions').getBoundingClientRect();
@@ -686,15 +836,178 @@ def main():
                     hudFitsWidth: hud.left >= 0 && hud.right <= window.innerWidth,
                     actionsFitsWidth: actions.left >= 0 && actions.right <= window.innerWidth,
                     noVerticalOverlap: hud.bottom < actions.top,
+                    touchVisible: !document.querySelector('#touch-controls').hidden,
+                    cameraAspect: camera.aspect,
+                    pixelRatio: renderer.getPixelRatio(),
                   };
                 })()""")
                 vp = viewports[f'{w_px}x{h_px}']
                 assert vp['canvasW'] == w_px and vp['canvasH'] == h_px, f'Canvas size mismatch: {vp}'
                 assert vp['hudFitsWidth'] and vp['actionsFitsWidth'] and vp['noVerticalOverlap'], f'UI layout issue on {w_px}x{h_px}: {vp}'
+                assert vp['touchVisible'] == mobile, f'Wrong controls for {w_px}x{h_px}: {vp}'
+                assert abs(vp['cameraAspect'] - w_px / h_px) < 0.001, f'Incorrect camera aspect: {vp}'
+                assert vp['pixelRatio'] == min(dpr, 2), f'Incorrect pixel ratio: {vp}'
+
+            ev("""(async () => {
+              const { minigameManager: manager } = await import('/src/minigames/manager.js');
+              const player = await import('/src/player.js');
+              const world = await import('/src/worlds/worldState.js');
+              const { ui } = await import('/src/ui.js');
+              window.touchAudit = { manager, player, world, ui };
+              window.touchAudioVoices = 0;
+              window.audioResumes = [];
+              const originalCreateOscillator = AudioContext.prototype.createOscillator;
+              const originalResume = AudioContext.prototype.resume;
+              AudioContext.prototype.resume = function () {
+                window.audioResumes.push([this.state, navigator.userActivation.isActive]);
+                return originalResume.call(this).then(() => { window.audioResumes.push(this.state); });
+              };
+              AudioContext.prototype.createOscillator = function () {
+                if (this.state === 'running') window.touchAudioVoices += 1;
+                return originalCreateOscillator.call(this);
+              };
+            })()""")
+
+            def point(selector, x=0.5, y=0.5):
+                pos = ev(f"""(() => {{
+                  const el = document.querySelector({json.dumps(selector)});
+                  if (!el) return null;
+                  const r = el.getBoundingClientRect();
+                  if (!r.width || !r.height) return null;
+                  const x = Math.round(r.left + r.width * {x});
+                  const y = Math.round(r.top + r.height * {y});
+                  return {{x, y, hittable: el.contains(document.elementFromPoint(x, y))}};
+                }})()""")
+                assert pos and pos.pop('hittable'), f'Touch target is not hittable: {selector} {pos}'
+                return pos
+
+            def touch(action, points):
+                call('Input.dispatchTouchEvent', {'type': action, 'touchPoints': points})
+
+            def tap(selector):
+                touch('touchStart', [point(selector)])
+                touch('touchEnd', [])
+                time.sleep(0.15)
+
+            def action(name):
+                return f'#touch-actions [data-action="{name}"]'
+
+            def screenshot(label):
+                target = os.environ.get('RAVE_QA_SCREENSHOTS')
+                if target:
+                    output = pathlib.Path(target) / f'{label}.png'
+                    output.write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+
+            screenshot('hub-portrait')
+            original_z = ev('touchAudit.player.getRave().position.z')
+            touch('touchStart', [point('#touch-stick', y=0.1)])
+            time.sleep(0.6)
+            touch('touchEnd', [])
+            assert ev('touchAudit.player.getRave().position.z') < original_z - 0.15, 'Touch joystick did not move Rave'
+            assert ev("import('/src/ui/touchControls.js').then(({touchMovement}) => touchMovement.forward)") == 0
+            ev("touchAudit.player.getRave().position.copy(touchAudit.world.interactables.find(i => i.id === 'hub-kiosk').position)")
+            time.sleep(0.15)
+            tap(action('interact'))
+            assert ev("!document.querySelector('#kiosk-modal').classList.contains('hidden')"), 'Touch Use did not open the kiosk'
+            tap('#btn-kiosk-close')
+
+            for game, controls in {
+                'skybound': ['jump', 'dash'],
+                'catapult': ['grab', 'interact'],
+                'vault': ['grab', 'interact'],
+                'overdrive': ['left', 'right', 'jump', 'roll'],
+                'deadeye': ['interact'],
+                'rampage': ['attack', 'kick', 'guard'],
+            }.items():
+                ev(f'touchAudit.manager.enterMinigame({json.dumps(game)})')
+                time.sleep(0.2)
+                for button in [*controls, 'pause']:
+                    point(action(button))
+                if game == 'rampage':
+                    call('Emulation.setDeviceMetricsOverride', {
+                        'width': 844, 'height': 390, 'deviceScaleFactor': 1, 'mobile': True,
+                    })
+                    time.sleep(0.2)
+                    screenshot('rampage-landscape')
+                tap(action('pause'))
+                assert ev('touchAudit.manager.isPaused()'), f'Touch pause failed in {game}'
+                tap('#btn-pause-resume')
+                assert ev('touchAudit.manager.isPlaying()'), f'Touch resume failed in {game}'
+                ev('touchAudit.manager.returnToHub()')
+
+            ev("""(() => {
+              const { manager, player, world } = touchAudit;
+              manager.enterMinigame('catapult');
+              player.getRave().position.copy(world.throwableCubes[0].position);
+            })()""")
+            time.sleep(0.2)
+            tap(action('grab'))
+            assert ev('touchAudit.player.isHoldingObject()'), 'Touch Grab did not pick up a projectile'
+            tap(action('raiseArc'))
+            aim = point(action('aim'))
+            touch('touchStart', [aim])
+            assert ev('touchAudit.player.isAimingSlingshot()'), 'Aim drag did not start'
+            touch('touchMove', [{'x': aim['x'] - 70, 'y': aim['y'] + 60}])
+            touch('touchEnd', [])
+            assert not ev('touchAudit.player.isHoldingObject()'), 'Aim release did not throw the projectile'
+            time.sleep(0.2)
+
+            ev("""(() => {
+              const { manager, player, world } = touchAudit;
+              manager.enterMinigame('deadeye');
+              const console = world.interactables.find(item => item.getLabel()?.includes('Mount Energy Emitter'));
+              const position = console.position.clone();
+              position.y = 0;
+              position.z += 1.1;
+              player.getRave().position.copy(position);
+              window.lastTouchClick = null;
+              document.addEventListener('click', event => {
+                window.lastTouchClick = event.target.dataset.action;
+              }, {capture: true, once: true});
+            })()""")
+            time.sleep(0.2)
+            assert ev("document.querySelector('#interact-prompt').textContent.includes('Mount Energy Emitter')"), 'Turret prompt is out of reach'
+            tap(action('interact'))
+            assert ev('touchAudit.world.activeWorld.instance.overrideLocomotion'), f'Touch mount did not enter turret mode, click: {ev("window.lastTouchClick")}'
+            assert ev('document.pointerLockElement === null'), 'Touch mount attempted to lock the pointer'
+            ev("""(() => {
+              const { player, world, ui } = touchAudit;
+              for (let i = 0; i < 65; i++) world.activeWorld.instance.update(0.05, 3, player.getRave(), ui);
+            })()""")
+            aim = point('canvas', x=0.5, y=0.5)
+            yaw = ev('touchAudit.world.activeWorld.instance.aimYaw')
+            touch('touchStart', [aim])
+            touch('touchMove', [{'x': aim['x'] + 40, 'y': aim['y']}])
+            touch('touchEnd', [])
+            assert ev('touchAudit.world.activeWorld.instance.aimYaw') != yaw, 'Touch drag did not aim the turret'
+            tap(action('fire'))
+            assert ev("document.querySelector('#core-count').textContent.endsWith('19')"), 'Touch Fire did not spend one shot'
+            assert ev('window.touchAudioVoices') > 0, f'Touch interaction did not unlock synthesized audio: {ev("window.audioResumes")}'
+            screenshot('deadeye-landscape')
+            ev('touchAudit.manager.returnToHub()')
+
+            call('Page.reload')
+            for _ in range(40):
+                if ev("document.querySelector('#core-count')?.textContent === '6 / 6'"):
+                    break
+                time.sleep(0.15)
+            assert ev("document.querySelector('#core-count')?.textContent === '6 / 6'"), 'Hub progress was lost on reload'
+            best_results = ev("""(async () => {
+              const { minigameManager: m } = await import('/src/minigames/manager.js');
+              m.openKioskModal();
+              return [...document.querySelectorAll('.kiosk-card-meta')].map(el => el.textContent);
+            })()""")
+            assert len(best_results) == 6 and all('Best: --' not in best for best in best_results), best_results
 
             assert not errors, f'Uncaught browser runtime exceptions: {errors}'
+            assert not shader_errors, f'Shader validation errors: {shader_errors}'
             print('E2E browser verification PASSED:')
-            print(json.dumps({'report': report, 'viewports': viewports}, indent=2))
+            print(json.dumps({
+                'report': report, 'viewports': viewports, 'drawCalls': draw_calls,
+                'renderer': gpu, 'frameTimes': frame_times,
+                'usedHeapBytes': [memory_before.get('usedSize'), memory_after.get('usedSize')],
+                'domCounters': [dom_before, dom_after],
+            }, indent=2))
         finally:
             proc.terminate()
             proc.wait(timeout=10)

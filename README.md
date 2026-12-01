@@ -26,6 +26,8 @@ Right-click `index.html` and select **"Open with Live Server"**.
 
 ## 🎮 Controls
 
+On a touch screen, move with the joystick, drag the scene to look around, and pinch to zoom. Tap **Use** when a portal or console prompt appears. Each mini-game shows its own action buttons and has **Pause**, **Retry**, and **Return to Hub**. Open **Controls** to see the current game's touch instructions.
+
 ### Movement & Acrobatics
 | Action | Input | Description |
 | :--- | :--- | :--- |

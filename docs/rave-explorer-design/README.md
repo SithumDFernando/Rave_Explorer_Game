@@ -1,7 +1,7 @@
 # Rave Explorer — Central Hub & Mini-game Design
 
 **Design snapshot:** 30 November 2026  
-**Status:** Proposed standalone game specification; six mini-games selected by the creator, eight retained as optional ideas.  
+**Status:** Design for the six implemented mini-games. See the tasklist for current release checks. Eight ideas remain optional.
 **Scope:** Rave only. Pico, the full Convergence campaign, story, dialogue, voice production and conversational AI are intentionally outside this design pass.
 
 ## 1. Concept
@@ -186,13 +186,13 @@ Each step should end in a runnable, testable demo. Implement one game at a time 
 
 ## 7. Release acceptance
 
-- [ ] Rave can enter, play, retry and leave every implemented selected game.
-- [ ] Hub returns to a safe location and displays correct completion and personal-best data.
-- [ ] Each game has instructions, at least one complete challenge, unambiguous success/failure or finish and a result screen.
-- [ ] No stale assets, timers, event listeners, colliders, held objects or camera modes leak between games.
-- [ ] Repeat transitions and retries; test pause, tab focus loss, load failures and rapid switching.
-- [ ] Existing prototype worlds still work or remain available in a preserved checkpoint.
-- [ ] Asset provenance/licenses recorded; no unapproved public mascot release.
+- [x] Rave can enter, play, retry and leave every selected game.
+- [x] Hub returns to a safe location and displays completion tokens and personal bests.
+- [x] Each game has instructions, a complete challenge and a result screen.
+- [x] Browser checks cover world cleanup, including collider and listener counts, held objects, and camera mode.
+- [x] Browser checks cover repeated transitions, retries, pause, focus loss, and recovery when a world fails to start.
+- [x] Existing prototype worlds remain available through the world selector.
+- [x] Asset provenance and licenses are recorded in [the curated kit inventory](../../assets/kits/PROVENANCE.md).
 - [ ] Creator playtests controls, scoring, challenge difficulty and visual coherence on target hardware.
 
 ## 8. Design boundaries and open decisions

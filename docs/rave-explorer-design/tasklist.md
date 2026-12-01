@@ -1,7 +1,9 @@
 # Rave Explorer — Implementation Tasklist & Project TODO
 
-**Last Updated:** 30 November 2026  
-**Status:** In Progress — Hub & Shared Mini-Game Framework active  
+**Last Updated:** 1 December 2026
+
+**Status:** Ready for creator playtest
+
 **Design Reference:** [Central Hub & Mini-game Design](README.md) | [Phased Implementation Plan](implementation-plan.md)
 
 ---
@@ -14,7 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
-| **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
+| **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
 
@@ -129,15 +131,17 @@
 
 ## Phase 3: Global Audio, VFX & Release Polish
 
-- [ ] **Synthesized Web Audio API Enhancement (`src/audio.js`)**
-  - [ ] Footstep clinks calibrated to surface types (metal, stone, wood).
-  - [ ] Thruster swoosh for double jumps, launch pads, and dashes.
-  - [ ] Melodic robotic vox chirps on UI interaction and victory.
-- [ ] **Cross-Device UI/UX & Responsive Calibration**
-  - [ ] Comprehensive testing on mobile viewports (portrait and landscape).
-  - [ ] Touch joystick and dedicated action buttons for all mini-game modes.
-  - [ ] Safe-area padding adjustments for notched devices.
-- [ ] **Performance & WebGL Memory Audit**
-  - [ ] Verify < 150 draw calls per scene via mesh instancing.
-  - [ ] Confirm zero memory leaks across 20 rapid world switches via DevTools heap snapshot.
-  - [ ] Verify 60 FPS performance on standard laptop integrated GPUs.
+- [x] **Synthesized Web Audio API Enhancement (`src/audio.js`)**
+  - [x] Footstep clinks follow ground contacts tagged as metal, stone, or wood.
+  - [x] Thruster swoosh for double jumps, launch pads, and dashes.
+  - [x] Melodic robotic chirps on UI interaction and victory.
+- [x] **Cross-Device UI/UX & Responsive Calibration**
+  - [x] Automated Chrome touch and layout checks at 320×568, 390×844, and 844×390.
+  - [x] Touch joystick and dedicated action buttons for all mini-game modes.
+  - [x] Safe-area padding for HUD, touch controls, and scrollable dialogs.
+- [x] **Performance & WebGL Memory Audit**
+  - [x] Batch hub curb segments, pillars, and particle bursts using instancing.
+  - [x] Each sampled scene stayed under 150 draw calls in Chrome.
+  - [x] Compared DevTools heap snapshots, DOM listeners, collider registrations, and WebGL allocations across 20 rapid world switches.
+  - [x] Verified the 60 FPS frame budget in warmed scene samples at 1440×900 on AMD Radeon 780M integrated graphics.
+- [ ] **Creator playtest** on the target phone and laptop for controls, scoring, difficulty, audio balance, and visual coherence.

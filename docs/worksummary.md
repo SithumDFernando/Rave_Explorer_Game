@@ -5,6 +5,16 @@
 
 ---
 
+## Phase 3 release polish (1 December 2026)
+
+- Added an analog touch joystick, camera drag and pinch, and controls that vary by mini-game. Catapult supports drag-and-release slingshot aiming with separate arc buttons. Overdrive has dedicated lane, jump, and roll buttons alongside swipes. Deadeye has independent drag aim and Fire.
+- Synthesized surface footsteps, thrusters, jump cues, and robotic chirps through Web Audio. The contact used by the player controller determines the footstep material.
+- Batched hub curbs, pillars, and trims with instancing and kept their collision proxies. Particle bursts share an instance buffer and transient effects are cleared when changing worlds.
+- Added tests for focus loss, load failure recovery, portal return positions, sampled draw calls, rapid world switching, and touch input in portrait and landscape. Run `python tests/e2e-browser.py` for the software renderer or set `RAVE_QA_HARDWARE=1` to measure frame times and report the WebGL adapter. Set `RAVE_QA_HEAP_SNAPSHOTS` to an existing output directory to save DevTools snapshots before and after 20 switches.
+- Warming the hub and six mini-games on Radeon 780M integrated graphics kept sampled frame intervals within the 60 FPS budget at 1440×900. The legacy Sci-Fi Playground sometimes stalled while loading assets, outside the steady frame measurements.
+
+---
+
 ## Repository Structure
 
 ```text
