@@ -47,7 +47,6 @@ function updateHud(world, raveObj, force = false) {
     coresLabel: 'Time:',
     cores: timeStr,
     objective,
-    victory: world.isFinished && world.shields > 0,
   });
 }
 
@@ -96,6 +95,15 @@ export function createOverdriveWorld(context) {
 
   const camDesiredPos = new THREE.Vector3();
   const camLookTarget = new THREE.Vector3();
+  let swipeStart = null;
+
+  function handleAction(action) {
+    if (!world.isRunning || world.isFinished || world.context?.manager?.isInputSuppressed()) return;
+    if (action === 'left') switchLane(world, -1);
+    if (action === 'right') switchLane(world, 1);
+    if (action === 'jump') triggerRunnerJump(world, getRave());
+    if (action === 'roll') triggerRunnerRoll(world);
+  }
 
   return {
     id: 'overdrive',
@@ -106,6 +114,10 @@ export function createOverdriveWorld(context) {
     spawnPosition: new THREE.Vector3(0, 0, 0),
     spawnYaw: Math.PI,
     resetButtonLabel: 'Restart Run',
+    handleTouchAction: handleAction,
+    clearModeInput() {
+      swipeStart = null;
+    },
 
     mount(uiRef) {
       world.uiRef = uiRef || world.uiRef;
@@ -176,13 +188,13 @@ export function createOverdriveWorld(context) {
 
           if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
             e.preventDefault();
-            if (!e.repeat) switchLane(world, -1);
+            if (!e.repeat) handleAction('left');
           } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
             e.preventDefault();
-            if (!e.repeat) switchLane(world, 1);
+            if (!e.repeat) handleAction('right');
           } else if (e.code === 'Space') {
             e.preventDefault();
-            if (!e.repeat) triggerRunnerJump(world, getRave());
+            if (!e.repeat) handleAction('jump');
           } else if (
             e.code === 'KeyX' ||
             e.code === 'KeyS' ||
@@ -191,29 +203,25 @@ export function createOverdriveWorld(context) {
             e.code === 'AltRight'
           ) {
             e.preventDefault();
-            if (!e.repeat) triggerRunnerRoll(world);
+            if (!e.repeat) handleAction('roll');
           }
         });
 
         // Mobile / touch swipe parity
-        let touchStart = null;
         addScopedListener(renderer.domElement, 'pointerdown', (e) => {
-          if (e.pointerType === 'mouse') return;
-          touchStart = { x: e.clientX, y: e.clientY };
+          if (e.pointerType === 'mouse' || swipeStart || world.context?.manager?.isInputSuppressed()) return;
+          swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
         });
-        addScopedListener(renderer.domElement, 'pointerup', (e) => {
-          if (!touchStart || e.pointerType === 'mouse') return;
-          const dx = e.clientX - touchStart.x;
-          const dy = e.clientY - touchStart.y;
-          touchStart = null;
+        addScopedListener(window, 'pointerup', (e) => {
+          if (!swipeStart || e.pointerId !== swipeStart.id) return;
+          const dx = e.clientX - swipeStart.x;
+          const dy = e.clientY - swipeStart.y;
+          swipeStart = null;
           if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
-          if (Math.abs(dx) > Math.abs(dy)) {
-            switchLane(world, dx > 0 ? 1 : -1);
-          } else if (dy < 0) {
-            triggerRunnerJump(world, getRave());
-          } else {
-            triggerRunnerRoll(world);
-          }
+          handleAction(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy < 0 ? 'jump' : 'roll'));
+        });
+        addScopedListener(window, 'pointercancel', (e) => {
+          if (e.pointerId === swipeStart?.id) swipeStart = null;
         });
       }
 

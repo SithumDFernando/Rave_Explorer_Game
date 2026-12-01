@@ -2,6 +2,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 import { boxColliders, cylinderColliders } from '../worldState.js';
 import { ASSET_KITS } from '../assetPaths.js';
+import { disposeObjectTree } from '../../minigames/resources.js';
 
 function loadModel(basePath, file, resourcePath = null) {
   return new Promise((resolve, reject) => {
@@ -60,7 +61,10 @@ export function loadHubProps(world, epoch) {
   // Central Progress Kiosk computer
   loadModel(ASSET_KITS.SCIFI_PROPS, 'prop_computer.gltf')
     .then((gltf) => {
-      if (!world.mounted || epoch !== world.mountEpoch || !world.group) return;
+      if (!world.mounted || epoch !== world.mountEpoch || !world.group) {
+        disposeObjectTree(gltf.scene);
+        return;
+      }
       const comp = gltf.scene;
       comp.position.set(0, 0.14, 0);
       comp.scale.setScalar(0.95);
@@ -88,7 +92,10 @@ export function loadHubProps(world, epoch) {
   // Friendly decorative QuadShell bot beside kiosk
   loadModel(ASSET_KITS.ROBOTS, 'enemy_quadshell.gltf')
     .then((gltf) => {
-      if (!world.mounted || epoch !== world.mountEpoch || !world.group) return;
+      if (!world.mounted || epoch !== world.mountEpoch || !world.group) {
+        disposeObjectTree(gltf.scene);
+        return;
+      }
       const bot = gltf.scene;
       bot.position.set(2.0, 0.14, 0.8);
       bot.rotation.y = -Math.PI * 0.35;

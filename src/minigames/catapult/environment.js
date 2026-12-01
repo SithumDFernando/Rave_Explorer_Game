@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { registerBox } from './colliders.js';
-import { trackMat, trackGeo, trackTex, loadGLTF } from '../resources.js';
+import { disposeObjectTree, trackMat, trackGeo, trackTex, loadGLTF } from '../resources.js';
 import { DISPENSER_SLOTS } from './config.js';
 import { interactables } from '../../worlds/worldState.js';
 import { replenishBayAmmo } from './projectiles.js';
@@ -146,7 +146,10 @@ export function buildYardEnvironment(world, epoch) {
   const placeKit = (base, file, pos, { scale = 1.0, rotY = 0, collider = true } = {}) =>
     loadGLTF(base, file)
       .then((gltf) => {
-        if (!world.mounted || epoch !== world.mountEpoch || !world.group) return;
+        if (!world.mounted || epoch !== world.mountEpoch || !world.group) {
+          disposeObjectTree(gltf.scene);
+          return;
+        }
         const m = gltf.scene;
         m.scale.setScalar(scale);
         m.rotation.y = rotY;

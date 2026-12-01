@@ -32,7 +32,6 @@ function updateHud(world, force = false) {
     coresLabel: 'Checkpoints:',
     cores: cpStr,
     objective,
-    victory: world.finished,
   });
 }
 

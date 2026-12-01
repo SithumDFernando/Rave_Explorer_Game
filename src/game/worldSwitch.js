@@ -8,6 +8,7 @@ import { controls, camera } from '../scene.js';
 import { activeWorld, clearWorldArrays } from '../worlds/worldState.js';
 import { clearInputKeys } from './input.js';
 import { ui } from '../ui.js';
+import { clearEffects } from '../effects.js';
 
 // --- Worlds ---
 export const worlds = {
@@ -34,11 +35,13 @@ export function switchWorld(worldId, customInstance = null) {
     }
   }
   clearWorldArrays();
+  clearEffects();
   clearInputKeys();
+  ui.hideToast();
   activeWorld.id = next.id;
   activeWorld.name = next.name;
   activeWorld.instance = next;
-  ui.setWorldSelection(next.id, next.resetButtonLabel || 'Reset');
+  ui.setWorldSelection(next.id, next.resetButtonLabel || 'Reset', next.name);
   next.mount(ui);
   resetPlayerToWorld(next);
 }

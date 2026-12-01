@@ -54,13 +54,13 @@ function updateHud(world, force = false) {
   }
 
   const accuracy = world.shotsFired > 0 ? Math.round((world.hits / world.shotsFired) * 100) : 0;
-  let objective = 'Approach console & press [T] to mount Energy Emitter';
+  let objective = 'Mount the Energy Emitter at the console.';
   if (world.isFinished) {
     objective = `Round Complete • Score: ${world.score} • Accuracy: ${accuracy}%`;
   } else if (world.isMounted && cdBeat > 0) {
     objective = `Calibrating Energy Emitter — Starting in ${cdBeat}...`;
   } else if (world.isMounted) {
-    objective = `Aim & L-Click Fire • Ammo: ${world.ammo}/${MAX_AMMO} • Acc: ${accuracy}% • Goal: ${WIN_SCORE_THRESHOLD}`;
+    objective = `Ammo: ${world.ammo}/${MAX_AMMO} • Accuracy: ${accuracy}% • Goal: ${WIN_SCORE_THRESHOLD}`;
   }
 
   world.uiRef.setStats({
@@ -69,7 +69,6 @@ function updateHud(world, force = false) {
     coresLabel: 'Time / Ammo:',
     cores: `${timeStr} • ${world.ammo}`,
     objective,
-    victory: world.isFinished && world.score >= WIN_SCORE_THRESHOLD,
   });
 }
 
@@ -101,7 +100,7 @@ export function createDeadeyeWorld(context) {
     fireCooldown: 0,
     aimYaw: 0,
     aimPitch: 0.07,
-    isDragging: false,
+    dragPointer: null,
     lastPointerX: 0,
     lastPointerY: 0,
     dragDistance: 0,
@@ -175,7 +174,7 @@ export function createDeadeyeWorld(context) {
     world.deltaTimer = 0.85;
   }
 
-  function enterTurretMode() {
+  function enterTurretMode({ pointerLock = true } = {}) {
     if (world.isMounted || world.isFinished || world.disposed) return;
     world.isMounted = true;
     world.overrideLocomotion = true;
@@ -196,13 +195,16 @@ export function createDeadeyeWorld(context) {
     }
 
     playChime('switch');
+    world.uiRef?.hideToast();
     world.uiRef?.showCountdown?.(`${world.lastCountdownBeat}`, 'TARGET RANGE CALIBRATING', false);
 
-    try {
-      const p = renderer.domElement.requestPointerLock?.();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch {
-      // Fallback drag aim works if pointer lock is denied
+    if (pointerLock) {
+      try {
+        const p = renderer.domElement.requestPointerLock?.();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {
+        // Drag aim works if pointer lock is denied.
+      }
     }
     updateHud(world, true);
   }
@@ -224,7 +226,7 @@ export function createDeadeyeWorld(context) {
   function completeRound() {
     if (world.isFinished) return;
     world.isFinished = true;
-    world.isDragging = false;
+    world.dragPointer = null;
     heldAimKeys.clear();
 
     if (document.pointerLockElement) {
@@ -276,6 +278,15 @@ export function createDeadeyeWorld(context) {
       world.aimYaw = v;
     },
 
+    handleTouchAction(action) {
+      if (action === 'fire' && world.isMounted && !world.isFinished) triggerShot();
+    },
+
+    clearModeInput() {
+      world.dragPointer = null;
+      heldAimKeys.clear();
+    },
+
     mount(uiRef) {
       world.uiRef = uiRef || world.uiRef;
       world.mounted = true;
@@ -305,7 +316,7 @@ export function createDeadeyeWorld(context) {
         position: new THREE.Vector3(CONSOLE_POS.x, 0.8, CONSOLE_POS.z),
         radius: 2.8,
         getLabel: () => (world.isMounted ? null : '[T] Mount Energy Emitter'),
-        onInteract: () => enterTurretMode(),
+        onInteract: enterTurretMode,
       };
       interactables.push(consoleInteractable);
       world.activeInteractables.push(consoleInteractable);
@@ -313,12 +324,12 @@ export function createDeadeyeWorld(context) {
       if (addScopedListener) {
         addScopedListener(renderer.domElement, 'pointerdown', (e) => {
           if (!world.isMounted || world.isFinished || manager?.isInputSuppressed()) return;
-          if (e.button !== 0) return;
+          if (e.button !== 0 || world.dragPointer !== null) return;
 
           if (document.pointerLockElement === renderer.domElement) {
             triggerShot();
           } else {
-            world.isDragging = true;
+            world.dragPointer = e.pointerId;
             world.lastPointerX = e.clientX;
             world.lastPointerY = e.clientY;
             world.dragDistance = 0;
@@ -330,7 +341,7 @@ export function createDeadeyeWorld(context) {
           if (document.pointerLockElement === renderer.domElement) {
             world.aimYaw = clamp(world.aimYaw - e.movementX * 0.0022, -YAW_LIMIT, YAW_LIMIT);
             world.aimPitch = clamp(world.aimPitch - e.movementY * 0.0022, PITCH_MIN, PITCH_MAX);
-          } else if (world.isDragging) {
+          } else if (e.pointerId === world.dragPointer) {
             const dx = e.clientX - world.lastPointerX;
             const dy = e.clientY - world.lastPointerY;
             world.lastPointerX = e.clientX;
@@ -342,16 +353,16 @@ export function createDeadeyeWorld(context) {
         });
 
         addScopedListener(window, 'pointerup', (e) => {
-          if (!world.isMounted || world.isFinished || manager?.isInputSuppressed()) {
-            world.isDragging = false;
-            return;
+          if (e.button !== 0 || e.pointerId !== world.dragPointer) return;
+          world.dragPointer = null;
+          if (e.pointerType !== 'touch' && world.dragDistance < 8 &&
+              !manager?.isInputSuppressed() && document.pointerLockElement !== renderer.domElement) {
+            triggerShot();
           }
-          if (e.button === 0 && world.isDragging) {
-            world.isDragging = false;
-            if (world.dragDistance < 8 && document.pointerLockElement !== renderer.domElement) {
-              triggerShot();
-            }
-          }
+        });
+
+        addScopedListener(window, 'pointercancel', (e) => {
+          if (e.pointerId === world.dragPointer) world.dragPointer = null;
         });
 
         addScopedListener(window, 'keydown', (e) => {
@@ -378,7 +389,7 @@ export function createDeadeyeWorld(context) {
         });
 
         addScopedListener(window, 'blur', () => {
-          world.isDragging = false;
+          world.dragPointer = null;
           heldAimKeys.clear();
         });
       }
@@ -387,7 +398,7 @@ export function createDeadeyeWorld(context) {
     },
 
     start() {
-      world.uiRef?.showToast('Press [T] at the console to mount the Energy Emitter!', 3.5);
+      world.uiRef?.showToast('Approach the console to mount the Energy Emitter.', 3.5);
     },
 
     update(dt, elapsed) {

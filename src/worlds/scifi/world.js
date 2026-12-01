@@ -76,11 +76,12 @@ export function createScifiPlaygroundWorld() {
         victory: false,
       });
 
-      loadExternalAssets(world, epoch);
+      this.assetsReady = loadExternalAssets(world, epoch);
     },
 
     unmount() {
       world.mounted = false;
+      this.assetsReady = null;
       world.mountEpoch++;
       for (const mx of world.mixers) mx.stopAllAction();
       world.mixers.length = 0;

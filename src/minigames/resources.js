@@ -1,19 +1,23 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export function disposeObjectTree(root) {
+  const resources = new Set();
   root.traverse((child) => {
+    if (child.isLight && child.shadow) resources.add(child.shadow);
     if (child.isMesh) {
-      if (child.geometry) child.geometry.dispose();
+      if (child.isInstancedMesh) resources.add(child);
+      if (child.geometry) resources.add(child.geometry);
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const m of mats) {
         if (!m) continue;
         for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
-          if (m[key]) m[key].dispose();
+          if (m[key]) resources.add(m[key]);
         }
-        m.dispose();
+        resources.add(m);
       }
     }
   });
+  for (const resource of resources) resource.dispose();
 }
 
 export function trackGeo(world, geo) {

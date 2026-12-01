@@ -23,6 +23,5 @@ export function updateHud(world, force = false) {
     coresLabel: `L${layoutStr} Shots:`,
     cores: `${world.shotsRemaining} / ${SHOTS_PER_LAYOUT}`,
     objective,
-    victory: world.finished,
   });
 }

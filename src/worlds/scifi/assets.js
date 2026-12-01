@@ -1,6 +1,7 @@
 import { loadModel, groundAndShadows, registerPropCollider } from './resources.js';
 import { ASSET_KITS } from '../assetPaths.js';
 import { cameraColliders } from '../worldState.js';
+import { setDoorState } from './interactions.js';
 import * as THREE from 'three';
 
 export async function loadExternalAssets(world, epoch) {
@@ -76,9 +77,7 @@ export async function loadExternalAssets(world, epoch) {
       bar.position.set(0, 3.65, -10.0);
       world.group.add(bar);
 
-      world.doorLight = new THREE.PointLight(0xf59e0b, 6, 7);
-      world.doorLight.position.set(0, 3.2, -9.2);
-      world.group.add(world.doorLight);
+      setDoorState(world, world.doorOpen, true);
     })
   );
 
@@ -93,16 +92,13 @@ export async function loadExternalAssets(world, epoch) {
       world.group.add(comp);
       registerPropCollider(comp, 0.05);
 
-      const termLight = new THREE.PointLight(0x22d3ee, 4, 5);
-      termLight.position.set(-4.8, 1.5, -4.1);
-      world.group.add(termLight);
     })
   );
 
   // 4. Environmental Props (Quaternius Sci-Fi Essentials + MegaKit)
   const addQuatProp = (file, pos, rotY = 0, scale = 1.0, withCollider = true) =>
     loadModel(ASSET_KITS.SCIFI_PROPS, file).then((gltf) => {
-      if (!world.mounted || epoch !== world.mountEpoch) return gltf;
+      if (!world.mounted || epoch !== world.mountEpoch) return null;
       const m = gltf.scene;
       m.position.copy(pos);
       m.rotation.y = rotY;
@@ -124,7 +120,7 @@ export async function loadExternalAssets(world, epoch) {
   // Animated Chest
   tasks.push(
     addQuatProp('prop_chest.gltf', new THREE.Vector3(0, 0, -20.8), 0, 0.9, true).then((gltf) => {
-      if (!world.mounted || !gltf) return;
+      if (!world.mounted || epoch !== world.mountEpoch || !gltf) return;
       const mx = new THREE.AnimationMixer(gltf.scene);
       world.mixers.push(mx);
       for (const clip of gltf.animations) {
@@ -208,7 +204,7 @@ export async function loadExternalAssets(world, epoch) {
       });
       world.group.add(world.eyeDrone);
 
-      world.droneSpotLight = new THREE.SpotLight(0xef4444, 12, 8, Math.PI * 0.22, 0.5);
+      world.droneSpotLight.intensity = 12;
       world.droneSpotLight.position.set(0, 0, 0.2);
       const target = new THREE.Object3D();
       target.position.set(0, -2.0, 1.2);

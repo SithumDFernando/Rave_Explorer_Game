@@ -67,33 +67,39 @@ export function buildAtriumGeometry(world) {
 
   const segments = 12;
   const wallRadius = 17.6;
+  const curbs = new THREE.InstancedMesh(new THREE.BoxGeometry(9.6, 1.4, 0.6), wallMat, segments);
+  const pillars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 5.2, 0.9), wallMat, segments / 2);
+  const strips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.94, 0.16, 0.94), trimMat, segments / 2);
+  const transform = new THREE.Object3D();
+  curbs.castShadow = curbs.receiveShadow = true;
+  pillars.castShadow = true;
   for (let i = 0; i < segments; i++) {
     const a = (i / segments) * Math.PI * 2;
     const wx = Math.cos(a) * wallRadius;
     const wz = Math.sin(a) * wallRadius;
-    const seg = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.4, 0.6), wallMat);
-    seg.position.set(wx, 0.7, wz);
-    seg.rotation.y = -a + Math.PI / 2;
-    seg.castShadow = true;
-    seg.receiveShadow = true;
-    world.group.add(seg);
-    cameraColliders.push(seg);
+    transform.position.set(wx, 0.7, wz);
+    transform.rotation.y = -a + Math.PI / 2;
+    transform.updateMatrix();
+    curbs.setMatrixAt(i, transform.matrix);
 
     // Decorative tall pillar at every other vertex
     if (i % 2 === 0) {
       const px = Math.cos(a + Math.PI / segments) * (wallRadius - 0.3);
       const pz = Math.sin(a + Math.PI / segments) * (wallRadius - 0.3);
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.2, 0.9), wallMat);
-      pillar.position.set(px, 2.6, pz);
-      pillar.castShadow = true;
-      world.group.add(pillar);
+      transform.position.set(px, 2.6, pz);
+      transform.rotation.y = 0;
+      transform.updateMatrix();
+      pillars.setMatrixAt(i / 2, transform.matrix);
       cylinderColliders.push({ x: px, z: pz, radius: 0.6, minY: 0, maxY: 5.2 });
 
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.16, 0.94), trimMat);
-      strip.position.set(px, 4.6, pz);
-      world.group.add(strip);
+      transform.position.y = 4.6;
+      transform.updateMatrix();
+      strips.setMatrixAt(i / 2, transform.matrix);
     }
   }
+  for (const mesh of [curbs, pillars, strips]) mesh.computeBoundingSphere();
+  world.group.add(curbs, pillars, strips);
+  cameraColliders.push(curbs);
 
   // Perimeter collision ring using evenly spaced cylinder colliders along the curb
   const curbColliders = 48;

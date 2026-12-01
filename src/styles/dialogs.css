@@ -78,6 +78,35 @@
   backdrop-filter: blur(4px);
 }
 
+.modal-overlay,
+#terminal-modal {
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+}
+
+.modal-overlay .terminal-box,
+#terminal-modal .terminal-box {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.terminal-box > .terminal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.terminal-header,
+.terminal-footer {
+  flex-shrink: 0;
+}
+
+.terminal-footer {
+  flex-wrap: wrap;
+}
+
 .kiosk-box {
   width: min(620px, 94vw);
 }

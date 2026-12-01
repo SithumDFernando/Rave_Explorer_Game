@@ -51,7 +51,10 @@ export const minigameDialogs = {
     }
     if (portalSubtitleEl) portalSubtitleEl.textContent = `${game.subtitle} • Wave ${game.wave}`;
     if (portalObjEl) portalObjEl.textContent = game.objective;
-    if (portalControlsEl) portalControlsEl.textContent = game.controlsHint;
+    if (portalControlsEl) {
+      portalControlsEl.textContent = document.body.classList.contains('touch-ui')
+        ? game.touchHint : game.controlsHint;
+    }
     if (portalBestEl) portalBestEl.textContent = bestLabel;
     if (portalStatusEl) {
       portalStatusEl.textContent = game.implemented
@@ -167,7 +170,8 @@ export const minigameDialogs = {
           controlsMinigameNameEl.textContent = `${activeGame.name.toUpperCase()} CONTROLS`;
         }
         if (controlsMinigameHintEl) {
-          controlsMinigameHintEl.textContent = activeGame.controlsHint;
+          controlsMinigameHintEl.textContent = document.body.classList.contains('touch-ui')
+            ? activeGame.touchHint : activeGame.controlsHint;
         }
         controlsMinigameSectionEl.classList.remove('hidden');
       } else {

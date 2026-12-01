@@ -1,7 +1,8 @@
 import { minigameManager } from './minigames/manager.js';
 import { ui } from './ui.js';
 import { switchWorld, resetPlayerToWorld, resetGame, worlds } from './game/worldSwitch.js';
-import { bindInput, readMovementInput } from './game/input.js';
+import { bindInput, clearInputKeys, readMovementInput } from './game/input.js';
+import { updateTouchControls } from './ui/touchControls.js';
 import {
   triggerWave,
   updatePlayer,
@@ -25,6 +26,7 @@ minigameManager.init({
   ui,
   switchWorld,
   resetPlayerToWorld,
+  clearInput: clearInputKeys,
 });
 
 bindInput();
@@ -39,12 +41,15 @@ ui.bindControls({
 
 // --- Main Loop ---
 const clock        = new THREE.Clock();
+let inputWasSuppressed = false;
 
 function animate() {
   requestAnimationFrame(animate);
   const dt      = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
   const suppressed = minigameManager.isInputSuppressed();
+  if (suppressed && !inputWasSuppressed) clearInputKeys();
+  inputWasSuppressed = suppressed;
   const pausedOrResult = minigameManager.isInMinigame() && !minigameManager.isPlaying();
 
   if (!pausedOrResult) {
@@ -63,8 +68,15 @@ function animate() {
   ui.setAimReticle(!suppressed && !customCam && holding && isAimingSlingshot(), getThrowPower());
 
   const raveObj = getRave();
+  updateTouchControls(activeWorld.instance, {
+    suppressed,
+    holding,
+    ready: Boolean(raveObj),
+    playing: minigameManager.isPlaying(),
+  });
   if (activeWorld.instance && !pausedOrResult) {
-    activeWorld.instance.update(dt, elapsed, raveObj, ui, triggerVictory);
+    const worldTime = minigameManager.isInMinigame() ? minigameManager.elapsedSeconds : elapsed;
+    activeWorld.instance.update(dt, worldTime, raveObj, ui, triggerVictory);
   }
 
   updateEffects(dt);

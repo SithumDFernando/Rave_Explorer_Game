@@ -34,6 +34,7 @@ export const hud = {
   setStats({ carried, cores, carriedLabel, coresLabel, objective, victory = false }) {
     if (statLabel1El) {
       statLabel1El.textContent = carriedLabel ?? 'Carried:';
+      statLabel1El.parentElement.hidden = carriedLabel === '';
     }
     if (statLabel2El) {
       statLabel2El.textContent = coresLabel ?? 'Deposited:';
@@ -87,7 +88,8 @@ export const hud = {
   setInteractPrompt(label) {
     if (!interactPromptEl) return;
     if (label) {
-      interactPromptEl.textContent = label;
+      const prompt = document.body.classList.contains('touch-ui') ? label.replace(/^\[T\]/, 'Use ·') : label;
+      if (interactPromptEl.textContent !== prompt) interactPromptEl.textContent = prompt;
       interactPromptEl.classList.remove('hidden');
     } else {
       interactPromptEl.classList.add('hidden');
@@ -131,13 +133,21 @@ export const hud = {
     if (terminalModalEl) terminalModalEl.classList.add('hidden');
   },
 
-  setWorldSelection(worldId, resetButtonLabel) {
+  isTerminalModalOpen() {
+    return terminalModalEl && !terminalModalEl.classList.contains('hidden');
+  },
+
+  setWorldSelection(worldId, resetButtonLabel, worldName) {
     if (btnReset && resetButtonLabel) btnReset.textContent = resetButtonLabel;
     if (worldSelectEl) {
-      const hasOption = Array.from(worldSelectEl.options).some((o) => o.value === worldId);
-      if (hasOption && worldSelectEl.value !== worldId) {
-        worldSelectEl.value = worldId;
+      worldSelectEl.querySelector('[data-active-minigame]')?.remove();
+      if (!Array.from(worldSelectEl.options).some((option) => option.value === worldId)) {
+        const active = new Option(worldName, worldId);
+        active.dataset.activeMinigame = '';
+        active.disabled = true;
+        worldSelectEl.prepend(active);
       }
+      worldSelectEl.value = worldId;
     }
   },
 

@@ -22,12 +22,15 @@ import { ui } from '../ui.js';
 import { minigameManager } from '../minigames/manager.js';
 import { activeWorld } from '../worlds/worldState.js';
 import { triggerNearestInteractable } from './interactions.js';
+import { bindTouchControls, clearTouchControls, touchMovement } from '../ui/touchControls.js';
+import { ensureAudio, playUiCue } from '../audio.js';
 
 // --- Input ---
 const keys = new Set();
 
 export function clearInputKeys() {
   keys.clear();
+  clearTouchControls();
   setGuard(false);
   if (isAimingSlingshot()) {
     controls.enabled = true;
@@ -48,13 +51,70 @@ let leftDownTime = 0;
 let rightDownPos = null;
 let rightDragged = false;
 
+function playAttack() {
+  if (isPlayerGrounded()) triggerPunch();
+  else triggerGroundSlam();
+}
+
+const touchActions = {
+  jump: triggerJump,
+  dash: triggerDash,
+  roll: triggerDodgeRoll,
+  grab: triggerInteractOrThrow,
+  attack: playAttack,
+  kick: triggerSpinKick,
+  interact: () => triggerNearestInteractable({ pointerLock: false }),
+  guardStart: () => setGuard(true),
+  guardEnd: () => setGuard(false),
+  lowerArc: () => adjustAimPitch(-0.10),
+  raiseArc: () => adjustAimPitch(0.10),
+  aimStart: () => {
+    if (!startSlingshotAim()) return false;
+    controls.enabled = false;
+    rightDragged = false;
+    return true;
+  },
+  aimEnd: () => {
+    if (!isAimingSlingshot()) return;
+    controls.enabled = true;
+    if (rightDragged) releaseSlingshotThrow();
+    else cancelSlingshotAim();
+    rightDragged = false;
+  },
+};
+
 export function bindInput() {
-  window.addEventListener('blur', clearInputKeys);
+  bindTouchControls({
+    onAction(action) {
+      if (minigameManager.isInputSuppressed()) return false;
+      if (action === 'pause') return minigameManager.pauseMinigame();
+      const world = activeWorld.instance;
+      if (world?.overrideLocomotion) return world.handleTouchAction?.(action);
+      return touchActions[action]?.();
+    },
+    onAimMove(dx, dy) {
+      rightDragged = dx * dx + dy * dy > 144;
+      updateSlingshotDrag(dx, dy, camera);
+    },
+    onCancelInput: clearInputKeys,
+  });
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) {
+    window.addEventListener(type, ensureAudio, { capture: true, passive: true });
+  }
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button && !button.closest('#touch-controls')) playUiCue();
+  }, { capture: true });
+  function suspendInput() {
+    clearInputKeys();
+    minigameManager.pauseMinigame();
+  }
+  window.addEventListener('blur', suspendInput);
   window.addEventListener('focus', clearInputKeys);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInputKeys();
+    if (document.hidden) suspendInput();
   });
-  window.addEventListener('pointercancel', clearInputKeys);
+  renderer.domElement.addEventListener('pointercancel', clearInputKeys);
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
@@ -88,7 +148,7 @@ export function bindInput() {
     }
 
     if (minigameManager.isInputSuppressed()) {
-      keys.clear();
+      clearInputKeys();
       return;
     }
 
@@ -157,7 +217,7 @@ export function bindInput() {
 
   renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
   renderer.domElement.addEventListener('pointerdown', (e) => {
-    if (minigameManager.isInputSuppressed() || activeWorld.instance?.overrideLocomotion) return;
+    if (e.pointerType === 'touch' || minigameManager.isInputSuppressed() || activeWorld.instance?.overrideLocomotion) return;
     if (e.button === 0) {
       leftDownPos  = { x: e.clientX, y: e.clientY };
       leftDownTime = performance.now();
@@ -188,6 +248,11 @@ export function bindInput() {
     }
   }, { passive: false });
   window.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (minigameManager.isInputSuppressed()) {
+      clearInputKeys();
+      return;
+    }
     if (activeWorld.instance?.overrideLocomotion) {
       leftDownPos = null;
       rightDownPos = null;
@@ -200,8 +265,7 @@ export function bindInput() {
       const dtMs = performance.now() - leftDownTime;
       leftDownPos = null;
       if (dx * dx + dy * dy < 36 && dtMs < 260 && !isHoldingObject()) {
-        if (!isPlayerGrounded()) triggerGroundSlam();
-        else triggerPunch();
+        playAttack();
       }
     } else if (e.button === 2) {
       if (isAimingSlingshot()) {
@@ -230,6 +294,10 @@ export function readMovementInput() {
   if (keys.has('KeyS') || keys.has('ArrowDown'))  forward -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) strafe  += 1;
   if (keys.has('KeyA') || keys.has('ArrowLeft'))  strafe  -= 1;
-  const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  if (!forward && !strafe) {
+    forward = touchMovement.forward;
+    strafe = touchMovement.strafe;
+  }
+  const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchMovement.sprinting;
   return { forward, strafe, sprinting };
 }

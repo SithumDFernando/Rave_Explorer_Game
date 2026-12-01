@@ -36,14 +36,15 @@ class MinigameManager {
     this.resetPlayerToWorldFn = null;
   }
 
-  init({ ui, switchWorld, resetPlayerToWorld }) {
+  init({ ui, switchWorld, resetPlayerToWorld, clearInput }) {
     this.ui = ui;
     this.switchWorldFn = switchWorld;
     this.resetPlayerToWorldFn = resetPlayerToWorld;
+    this.clearInput = clearInput;
 
     if (this.ui && this.ui.bindMinigameModals) {
       this.ui.bindMinigameModals({
-        onPortalEnter: (gameId) => this.enterMinigame(gameId),
+        onPortalEnter: (gameId) => this.enterMinigame(gameId, this.pendingPortalReturn),
         onPortalCancel: () => this.closeModals(),
         onPauseResume: () => this.resumeMinigame(),
         onPauseRetry: () => this.retryMinigame(),
@@ -84,7 +85,7 @@ class MinigameManager {
   }
 
   isInputSuppressed() {
-    if (this.modalOpen) return true;
+    if (this.modalOpen || this.ui?.isTerminalModalOpen?.()) return true;
     return (
       this.state === LIFECYCLE.READY ||
       this.state === LIFECYCLE.PAUSED ||
@@ -98,7 +99,9 @@ class MinigameManager {
 
   closeModals() {
     this.modalOpen = false;
+    this.pendingPortalReturn = null;
     if (this.ui) {
+      this.ui.closeTerminalModal?.();
       this.ui.closePortalModal?.();
       this.ui.closeKioskModal?.();
       this.ui.closeVaultKeypadModal?.();
@@ -112,6 +115,7 @@ class MinigameManager {
     if (this.isInMinigame() && this.state === LIFECYCLE.PLAYING) {
       this.pausedByControls = true;
       this.state = LIFECYCLE.PAUSED;
+      this.clearGameplayInput();
       if (document.pointerLockElement) {
         document.exitPointerLock?.();
       }
@@ -145,12 +149,10 @@ class MinigameManager {
   openPortalPrompt(gameId, returnSpawn = null) {
     const game = getMinigameById(gameId);
     if (!game || !this.ui) return;
-    if (returnSpawn) {
-      this.lastPortalReturn = {
-        position: returnSpawn.position.clone(),
-        yaw: returnSpawn.yaw ?? 0,
-      };
-    }
+    this.pendingPortalReturn = returnSpawn ? {
+      position: returnSpawn.position.clone(),
+      yaw: returnSpawn.yaw ?? 0,
+    } : null;
     const entry = getGameProgress(gameId);
     const bestLabel = formatBestResult(game, entry);
     this.modalOpen = true;
@@ -187,7 +189,7 @@ class MinigameManager {
     };
   }
 
-  enterMinigame(gameId) {
+  enterMinigame(gameId, returnSpawn = null) {
     const game = getMinigameById(gameId);
     if (!game) return;
     this.closeModals();
@@ -199,25 +201,32 @@ class MinigameManager {
 
     this.disposeActiveMinigame();
     this.activeGame = game;
+    this.lastPortalReturn = returnSpawn;
     this.elapsedSeconds = 0;
     this.state = LIFECYCLE.READY;
 
-    const instance = game.worldFactory(this.createScopedContext());
-    this.activeInstance = instance;
-
-    if (this.switchWorldFn) {
-      this.switchWorldFn(game.id, instance);
+    try {
+      const instance = game.worldFactory(this.createScopedContext());
+      this.activeInstance = instance;
+      this.switchWorldFn?.(game.id, instance);
+      instance.start?.();
+      this.state = LIFECYCLE.PLAYING;
+    } catch (error) {
+      console.error(`Could not start ${game.name}`, error);
+      this.returnToHub();
+      this.ui?.showToast(`Could not load ${game.name}. Try entering again.`, 4);
     }
+  }
 
-    if (typeof instance.start === 'function') {
-      instance.start();
-    }
-    this.state = LIFECYCLE.PLAYING;
+  clearGameplayInput() {
+    this.clearInput?.();
+    this.activeInstance?.clearModeInput?.();
   }
 
   pauseMinigame() {
     if (!this.isInMinigame() || this.state !== LIFECYCLE.PLAYING) return;
     this.state = LIFECYCLE.PAUSED;
+    this.clearGameplayInput();
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
@@ -235,12 +244,13 @@ class MinigameManager {
     const gameId = this.activeGame.id;
     this.ui?.closePauseModal?.();
     this.ui?.closeResultModal?.();
-    this.enterMinigame(gameId);
+    this.enterMinigame(gameId, this.lastPortalReturn);
   }
 
   finishMinigame(result) {
     if (!this.activeGame || this.state === LIFECYCLE.RESULT) return;
     this.state = LIFECYCLE.RESULT;
+    this.clearGameplayInput();
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
@@ -273,6 +283,7 @@ class MinigameManager {
         spawnYaw: this.lastPortalReturn.yaw,
       });
     }
+    this.lastPortalReturn = null;
   }
 
   disposeActiveMinigame() {
@@ -317,6 +328,7 @@ class MinigameManager {
     this.ui?.closePauseModal?.();
     this.ui?.closeResultModal?.();
     this.disposeActiveMinigame();
+    this.lastPortalReturn = null;
     this.state = LIFECYCLE.HUB;
   }
 

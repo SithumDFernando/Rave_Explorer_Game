@@ -57,7 +57,6 @@ function updateHud(world, force = false) {
     coresLabel: 'Time:',
     cores: timeStr,
     objective,
-    victory: world.isFinished && world.score >= WIN_SCORE_THRESHOLD,
   });
 }
 

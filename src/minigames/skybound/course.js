@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { registerBoxCollider, registerPropBoxFromObject } from './colliders.js';
-import { trackMat, trackGeo, trackTex, loadGLTF } from '../resources.js';
+import { disposeObjectTree, trackMat, trackGeo, trackTex, loadGLTF } from '../resources.js';
 import {
   SKY_ACCENT,
   STATIC_PLATFORMS,
@@ -82,7 +82,8 @@ export function buildCourseGeometry(world) {
     mesh.receiveShadow = true;
     world.group.add(mesh);
 
-    registerBoxCollider(p.x, p.topY, p.z, p.w, p.h, p.d);
+    const collider = registerBoxCollider(p.x, p.topY, p.z, p.w, p.h, p.d);
+    if (p.style === 'stone') collider.surface = 'stone';
 
     // Sleek glowing perimeter band slightly proud of platform sides (no Z-fighting)
     const bandGeo = trackGeo(world, new THREE.BoxGeometry(p.w + 0.04, 0.08, p.d + 0.04));
@@ -385,7 +386,10 @@ export function loadKitDecorations(world, epoch) {
   const placeModel = (base, file, pos, { scale = 1.0, rotY = 0, collider = true } = {}) =>
     loadGLTF(base, file)
       .then((gltf) => {
-        if (!world.mounted || epoch !== world.mountEpoch || !world.group) return;
+        if (!world.mounted || epoch !== world.mountEpoch || !world.group) {
+          disposeObjectTree(gltf.scene);
+          return;
+        }
         const m = gltf.scene;
         m.scale.setScalar(scale);
         m.rotation.y = rotY;

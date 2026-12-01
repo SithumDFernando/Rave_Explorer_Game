@@ -24,6 +24,5 @@ export function updateHud(world, force = false) {
     coresLabel: 'Aux Power:',
     cores: `${pCount} / 2 Cells`,
     objective,
-    victory: world.isCompleted,
   });
 }

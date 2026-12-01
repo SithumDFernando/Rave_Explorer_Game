@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { scene } from '../../scene.js';
 import { boxColliders } from '../../worlds/worldState.js';
 import { ASSET_KITS } from '../../worlds/assetPaths.js';
-import { loadGLTF, trackGeo, trackMat } from '../resources.js';
+import { disposeObjectTree, loadGLTF, trackGeo, trackMat } from '../resources.js';
 import {
   LANES,
   TRACK_HALF_WIDTH,
@@ -442,9 +442,9 @@ async function loadKitDecorations(world, epoch, barrierContainers, crateContaine
     ]);
 
     if (!world.mounted || world.disposed || world.mountEpoch !== epoch || !world.group) {
-      if (barrierGltf) world.loadedGltfRoots.push(barrierGltf.scene);
-      if (crateGltf) world.loadedGltfRoots.push(crateGltf.scene);
-      if (droneGltf) world.loadedGltfRoots.push(droneGltf.scene);
+      for (const gltf of [barrierGltf, crateGltf, droneGltf]) {
+        if (gltf) disposeObjectTree(gltf.scene);
+      }
       return;
     }
 

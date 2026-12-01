@@ -40,6 +40,15 @@ export function buildLighting(world) {
   const corrLight2 = new THREE.PointLight(0xf59e0b, 10, 14, 1.6);
   corrLight2.position.set(0, 3.4, -20.5);
   world.group.add(corrLight2);
+
+  // Keep light counts stable while the pieces of the room load.
+  world.doorLight = new THREE.PointLight(0xf59e0b, 6, 7);
+  world.doorLight.position.set(0, 3.2, -9.2);
+  const terminalLight = new THREE.PointLight(0x22d3ee, 4, 5);
+  terminalLight.position.set(-4.8, 1.5, -4.1);
+  world.droneSpotLight = new THREE.SpotLight(0xef4444, 0, 8, Math.PI * 0.22, 0.5);
+  world.droneSpotLight.position.y = 3;
+  world.group.add(world.doorLight, terminalLight, world.droneSpotLight);
 }
 
 export function spawnRoomPhysicsProps(world) {

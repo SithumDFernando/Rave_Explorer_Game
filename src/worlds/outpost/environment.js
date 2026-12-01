@@ -54,9 +54,11 @@ export function buildTerrainAndRiver(world) {
 
   // Walkable Bridge Colliders (Main Wood Bridge at X=0, Stone Bridge at X=-7.5)
   for (const bx of [0, -7.5]) {
-    addBoxCollider(bx - 1.35, bx + 1.35, 0, 0.42, -1.5, 1.5);
-    rampColliders.push({ minX: bx - 1.35, maxX: bx + 1.35, zStart: 2.3, zEnd: 1.5, yStart: 0.0, yEnd: 0.42 });
-    rampColliders.push({ minX: bx - 1.35, maxX: bx + 1.35, zStart: -2.3, zEnd: -1.5, yStart: 0.0, yEnd: 0.42 });
+    const surface = bx === 0 ? 'wood' : 'stone';
+    addBoxCollider(bx - 1.35, bx + 1.35, 0, 0.42, -1.5, 1.5).surface = surface;
+    for (const side of [-1, 1]) {
+      rampColliders.push({ minX: bx - 1.35, maxX: bx + 1.35, zStart: side * 2.3, zEnd: side * 1.5, yStart: 0, yEnd: 0.42, surface });
+    }
   }
 }
 

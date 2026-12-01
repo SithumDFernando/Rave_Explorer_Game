@@ -12,10 +12,10 @@ function updateHud(ui) {
   if (!ui) return;
   const total = getTotalTokens(getSelectedGameIds());
   ui.setStats({
-    carried: total,
+    carriedLabel: '',
+    coresLabel: 'Tokens:',
     cores: `${total} / 6`,
-    objective: 'Explore portals • [T] Kiosk or Portal to play',
-    victory: total === 6,
+    objective: 'Explore the portals or visit the directory.',
   });
 }
 

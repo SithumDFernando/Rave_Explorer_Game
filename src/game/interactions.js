@@ -2,9 +2,9 @@ import { interactables } from '../worlds/worldState.js';
 import { ui } from '../ui.js';
 
 let nearestInteractable = null;
-export function triggerNearestInteractable() {
-  if (nearestInteractable && nearestInteractable.onInteract) {
-    nearestInteractable.onInteract();
+export function triggerNearestInteractable(options) {
+  if (nearestInteractable?.onInteract && interactables.includes(nearestInteractable)) {
+    nearestInteractable.onInteract(options);
   }
 }
 
