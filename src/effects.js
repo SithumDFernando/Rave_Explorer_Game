@@ -24,9 +24,9 @@ export function spawnBurst(origin, colorHex, count = 18, speed = 3.8) {
 
 // --- Shockwave Rings ---
 const shockwaves = [];
+const shockwaveGeo = new THREE.RingGeometry(0.18, 0.34, 32);
 
 export function spawnShockwave(origin, colorHex = 0x22d3ee, maxRadius = 3.2) {
-  const geo = new THREE.RingGeometry(0.18, 0.34, 32);
   const mat = new THREE.MeshBasicMaterial({
     color: colorHex,
     transparent: true,
@@ -34,7 +34,7 @@ export function spawnShockwave(origin, colorHex = 0x22d3ee, maxRadius = 3.2) {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const ring = new THREE.Mesh(geo, mat);
+  const ring = new THREE.Mesh(shockwaveGeo, mat);
   ring.rotation.x = -Math.PI / 2;
   ring.position.set(origin.x, origin.y + 0.04, origin.z);
   ring.userData.life = 0.42;
@@ -71,7 +71,6 @@ export function updateEffects(dt) {
     ring.userData.life -= dt;
     if (ring.userData.life <= 0) {
       scene.remove(ring);
-      ring.geometry.dispose();
       ring.material.dispose();
       shockwaves.splice(i, 1);
       continue;

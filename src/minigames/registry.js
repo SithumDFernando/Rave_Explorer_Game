@@ -4,6 +4,7 @@ import { createCatapultWorld } from './catapult/world.js';
 import { createVaultWorld } from './vault/world.js';
 import { createOverdriveWorld } from './overdrive/world.js';
 import { createDeadeyeWorld } from './deadeye/world.js';
+import { createRampageWorld } from './rampage/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -79,10 +80,10 @@ export const MINIGAME_LIST = [
     colorHex: '#f59e0b',
     colorInt: 0xf59e0b,
     scoreType: 'score',
-    objective: 'Smash crates and targets before the 60-second timer expires.',
-    controlsHint: 'F Punch • V Spin Kick • C/F (Air) Slam • G Throw',
-    implemented: false,
-    worldFactory: null,
+    objective: 'Smash crates & targets to score 1,800+ pts before the 60s timer expires.',
+    controlsHint: 'F Punch • V Spin Kick • Space+C/F (Air) Slam • G Grab/Throw',
+    implemented: true,
+    worldFactory: (context) => createRampageWorld(context),
   },
 ];
 

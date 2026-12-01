@@ -30,6 +30,10 @@ function getReticleEls() {
   return {
     root: document.getElementById('deadeye-reticle'),
     hitmarker: document.getElementById('deadeye-hitmarker'),
+    scoreHud: document.getElementById('deadeye-score-hud'),
+    bigScore: document.getElementById('deadeye-big-score'),
+    scoreDelta: document.getElementById('deadeye-score-delta'),
+    reticleDelta: document.getElementById('deadeye-reticle-delta'),
   };
 }
 
@@ -42,6 +46,12 @@ function updateHud(world, force = false) {
   const sig = `${world.score}|${world.ammo}|${timeStr}|${world.isMounted}|${world.isFinished}`;
   if (!force && sig === world.lastHudSignature) return;
   world.lastHudSignature = sig;
+
+  const { bigScore } = getReticleEls();
+  if (bigScore) {
+    bigScore.textContent = `${world.score}`;
+    bigScore.classList.toggle('won', world.score >= WIN_SCORE_THRESHOLD);
+  }
 
   const accuracy = world.shotsFired > 0 ? Math.round((world.hits / world.shotsFired) * 100) : 0;
   let objective = 'Approach console & press [T] to mount Energy Emitter';
@@ -78,6 +88,8 @@ export function createDeadeyeWorld(context) {
     isFinished: false,
     countdownTimer: 0,
     lastCountdownBeat: 0,
+    goFlashTimer: 0,
+    deltaTimer: 0,
     pendingFinishTimer: -1,
     timeRemaining: ROUND_DURATION,
     ammo: MAX_AMMO,
@@ -120,22 +132,71 @@ export function createDeadeyeWorld(context) {
     world.hitmarkerTimer = 0.18;
   }
 
+  function showScoreDelta(pts, kind) {
+    const { bigScore, scoreDelta, reticleDelta } = getReticleEls();
+    if (!bigScore) return;
+
+    bigScore.classList.remove('pulse-add', 'pulse-sub');
+    void bigScore.offsetWidth;
+
+    let text = '';
+    let cls = '';
+    if (pts > 0) {
+      text = `+${pts}`;
+      cls = 'delta-add';
+      bigScore.classList.add('pulse-add');
+    } else if (pts < 0) {
+      text = `${pts}`;
+      cls = 'delta-sub';
+      bigScore.classList.add('pulse-sub');
+    } else if (kind === 'blocked') {
+      text = 'BLOCKED';
+      cls = 'delta-blocked';
+    }
+
+    if (scoreDelta && text) {
+      scoreDelta.textContent = text;
+      scoreDelta.className = cls;
+      scoreDelta.style.animation = 'none';
+      void scoreDelta.offsetWidth;
+      scoreDelta.style.animation = '';
+      scoreDelta.classList.remove('hidden');
+    }
+
+    if (reticleDelta && text) {
+      reticleDelta.textContent = text;
+      reticleDelta.className = cls;
+      reticleDelta.style.animation = 'none';
+      void reticleDelta.offsetWidth;
+      reticleDelta.style.animation = '';
+      reticleDelta.classList.remove('hidden');
+    }
+
+    world.deltaTimer = 0.85;
+  }
+
   function enterTurretMode() {
     if (world.isMounted || world.isFinished || world.disposed) return;
     world.isMounted = true;
     world.overrideLocomotion = true;
     world.countdownTimer = COUNTDOWN_DURATION;
-    world.lastCountdownBeat = 3;
+    world.lastCountdownBeat = Math.ceil(COUNTDOWN_DURATION / 0.8);
+    world.goFlashTimer = 0;
     controls.enabled = false;
 
     const raveObj = getRave();
     if (raveObj) raveObj.visible = false;
 
-    const { root } = getReticleEls();
+    const { root, scoreHud, bigScore } = getReticleEls();
     if (root) root.classList.remove('hidden');
+    if (scoreHud) scoreHud.classList.remove('hidden');
+    if (bigScore) {
+      bigScore.textContent = `${world.score}`;
+      bigScore.classList.toggle('won', world.score >= WIN_SCORE_THRESHOLD);
+    }
 
     playChime('switch');
-    world.uiRef?.showToast('Calibrating Emitter... 3', 1.0);
+    world.uiRef?.showCountdown?.(`${world.lastCountdownBeat}`, 'TARGET RANGE CALIBRATING', false);
 
     try {
       const p = renderer.domElement.requestPointerLock?.();
@@ -148,8 +209,9 @@ export function createDeadeyeWorld(context) {
 
   function triggerShot() {
     if (world.countdownTimer > 0) return;
-    const fired = fireEnergyPulse(world, camera, (kind) => {
+    const fired = fireEnergyPulse(world, camera, (kind, pts) => {
       flashHitmarker(kind);
+      showScoreDelta(pts, kind);
     });
     if (fired) {
       updateHud(world, true);
@@ -168,8 +230,12 @@ export function createDeadeyeWorld(context) {
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
-    const { root } = getReticleEls();
+    world.uiRef?.hideCountdown?.();
+    const { root, scoreHud, scoreDelta, reticleDelta } = getReticleEls();
     if (root) root.classList.add('hidden');
+    if (scoreHud) scoreHud.classList.add('hidden');
+    if (scoreDelta) scoreDelta.classList.add('hidden');
+    if (reticleDelta) reticleDelta.classList.add('hidden');
 
     const accuracy = world.shotsFired > 0 ? Math.round((world.hits / world.shotsFired) * 100) : 0;
     const won = world.score >= WIN_SCORE_THRESHOLD;
@@ -365,20 +431,42 @@ export function createDeadeyeWorld(context) {
 
       updateGallery(world, dt, elapsed);
 
+      if (world.deltaTimer > 0) {
+        world.deltaTimer = Math.max(0, world.deltaTimer - dt);
+        if (world.deltaTimer === 0) {
+          const { bigScore, scoreDelta, reticleDelta } = getReticleEls();
+          bigScore?.classList.remove('pulse-add', 'pulse-sub');
+          scoreDelta?.classList.add('hidden');
+          reticleDelta?.classList.add('hidden');
+        }
+      }
+
       if (world.isMounted && !world.isFinished) {
         if (world.countdownTimer > 0) {
+          const prevSec = Math.ceil(world.countdownTimer / 0.8);
           world.countdownTimer = Math.max(0, world.countdownTimer - dt);
-          const beat = Math.ceil(world.countdownTimer / 0.8);
-          if (beat > 0 && beat !== world.lastCountdownBeat) {
-            world.lastCountdownBeat = beat;
+          const currSec = Math.ceil(world.countdownTimer / 0.8);
+          if (currSec !== prevSec && currSec > 0) {
             playChime('switch');
-            world.uiRef?.showToast(`Starting in ${beat}...`, 0.9);
-          } else if (world.countdownTimer <= 0) {
-            world.lastCountdownBeat = 0;
+            const subtexts = {
+              3: 'TARGET RANGE CALIBRATING',
+              2: 'LOCKING EMITTER RETICLE',
+              1: 'PREPARE TO FIRE',
+            };
+            world.uiRef?.showCountdown?.(`${currSec}`, subtexts[currSec] || '', false);
+          }
+          if (world.countdownTimer === 0) {
             playChime('powerup');
-            world.uiRef?.showToast('GO! Aim & L-Click to fire!', 2.0);
+            world.goFlashTimer = 0.7;
+            world.uiRef?.showCountdown?.('GO!', 'TARGET RANGE ACTIVE!', true);
           }
         } else {
+          if (world.goFlashTimer > 0) {
+            world.goFlashTimer = Math.max(0, world.goFlashTimer - dt);
+            if (world.goFlashTimer === 0) {
+              world.uiRef?.hideCountdown?.();
+            }
+          }
           world.timeRemaining = Math.max(0, world.timeRemaining - dt);
           if (world.pendingFinishTimer >= 0) {
             world.pendingFinishTimer -= dt;
@@ -426,9 +514,14 @@ export function createDeadeyeWorld(context) {
       if (document.pointerLockElement) {
         document.exitPointerLock?.();
       }
-      const { root, hitmarker } = getReticleEls();
+      world.uiRef?.hideCountdown?.();
+      const { root, hitmarker, scoreHud, scoreDelta, reticleDelta, bigScore } = getReticleEls();
       root?.classList.add('hidden');
+      scoreHud?.classList.add('hidden');
+      scoreDelta?.classList.add('hidden');
+      reticleDelta?.classList.add('hidden');
       hitmarker?.classList.remove('hit', 'decoy', 'blocked');
+      bigScore?.classList.remove('pulse-add', 'pulse-sub', 'won');
 
       camera.rotation.order = 'XYZ';
       const raveObj = getRave();

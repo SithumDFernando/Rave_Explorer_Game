@@ -13,7 +13,7 @@
 | **Phase 0: Agent Mandates & Architecture** | Codebase-wide | **COMPLETED** | Guidelines in `AGENTS.md` and specialized docs created |
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
-| **Wave 2: Mini-games 04–06** | Alternate Modes | **PENDING** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) |
+| **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **PENDING** | Audio synthesis, touch controls, 60 FPS optimization |
 
 ---
@@ -118,12 +118,12 @@
 - [x] 45-second timer with accuracy rating and score thresholds.
 
 ### 06. Rampage (Destruction & Combo Arena)
-- [ ] Spec reference: `docs/rave-explorer-design/minigames/06-rampage.md`.
-- [ ] Enclosed warehouse arena packed with breakable props (crates, glass tanks, machines).
-- [ ] Mecha combat combo integration (3-hit punches, spin kick, aerial ground slam).
-- [ ] Prop destruction physics: particle debris and fracture impulses.
-- [ ] Combo meter with score multiplier and timer extension.
-- [ ] Destruction quota or time-attack score target.
+- [x] Spec reference: `docs/rave-explorer-design/minigames/06-rampage.md`.
+- [x] Enclosed warehouse arena packed with breakable props (crates, glass tanks, machines).
+- [x] Mecha combat combo integration (3-hit punches, spin kick, aerial ground slam).
+- [x] Prop destruction physics: particle debris and fracture impulses.
+- [x] Combo meter with score multiplier and timer extension.
+- [x] Destruction quota or time-attack score target.
 
 ---
 

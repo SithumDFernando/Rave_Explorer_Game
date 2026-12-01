@@ -1,8 +1,8 @@
 # 06 — Rampage
 
-**Status:** Selected — proposed Wave 2  
+**Status:** Selected — Wave 2 (Implemented)  
 **Estimated relative effort:** Low–medium  
-**Design state:** Proposed; not implemented or runtime-verified.  
+**Design state:** Implemented and runtime-verified (`src/minigames/rampage/`).  
 **Parent:** [Central Hub & Mini-game Design](../README.md)
 
 ## 1. Concept
@@ -46,10 +46,10 @@ Reuse the shared Rave GLB, HUD, basic lighting and collision proxies. Check actu
 
 ## 7. Acceptance tests
 
-- [ ] All required target classes can be destroyed with available moves; ground slam and throw feel readable.
-- [ ] One target scores once; attacks cannot affect objects outside range through walls.
-- [ ] Timer, debris, score and target state reset; no opponent required.
-- [ ] Enter from hub, complete/fail, retry and return; no leaked objects, listeners, colliders or camera/input state.
+- [x] All required target classes can be destroyed with available moves; ground slam and throw feel readable.
+- [x] One target scores once; attacks cannot affect objects outside range through walls.
+- [x] Timer, debris, score and target state reset; no opponent required.
+- [x] Enter from hub, complete/fail, retry and return; no leaked objects, listeners, colliders or camera/input state.
 
 ## 8. Optional extensions (not MVP)
 

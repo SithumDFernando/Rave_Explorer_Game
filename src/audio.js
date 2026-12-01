@@ -123,5 +123,12 @@ export function playChime(kind) {
   } else if (kind === 'ricochet') {
     playTone(520, 0.0, 0.06, 'square', 0.06);
     playTone(390, 0.03, 0.08, 'triangle', 0.07);
+  } else if (kind === 'shatter') {
+    playTone(620, 0.0, 0.07, 'triangle', 0.11);
+    playTone(940, 0.03, 0.09, 'sine', 0.10);
+    playTone(210, 0.02, 0.14, 'sawtooth', 0.09);
+  } else if (kind === 'armorHit') {
+    playTone(170, 0.0, 0.09, 'square', 0.10);
+    playTone(290, 0.02, 0.10, 'triangle', 0.10);
   }
 }

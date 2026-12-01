@@ -46,7 +46,7 @@ import { resolveHorizontalCollisions, getSupportHeight } from '../physics/collis
 import { MAX_STEP_HEIGHT, GRAVITY, PLAYER_HEIGHT } from '../physics/constants.js';
 import { boxColliders } from '../worlds/worldState.js';
 import { playChime } from '../audio.js';
-import { applyCombatImpulse } from './combat.js';
+import { applyCombatImpulse, emitCombatEvent } from './combat.js';
 
 export let cameraShakeTimer = 0;
 export let cameraShakeIntensity = 0;
@@ -253,6 +253,15 @@ export function updatePlayer(dt, elapsed, input, camera, worldInstance) {
         spawnShockwave(rave.position, 0x22d3ee, 3.6);
         spawnBurst(rave.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0xffc400, 26, 5.5);
         applyCombatImpulse(3.2, 11.5, true);
+        emitCombatEvent({
+          kind: 'groundSlam',
+          comboStep: 0,
+          range: 3.4,
+          damage: 3,
+          force: 11.5,
+          radial: true,
+          windowDuration: 0.01,
+        });
       } else if (!isDashing && !moving) {
         setAnimationState({ isLanding: true });
         fadeTo('Jump_Land', 0.08, 1.0);

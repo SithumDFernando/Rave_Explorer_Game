@@ -152,7 +152,7 @@ test('public player API preserves all expected exports and CSS imports resolve',
     'getRave', 'getAnimStateLabel', 'isHoldingObject', 'isAimingSlingshot',
     'getThrowPower', 'isPlayerGrounded', 'getCameraShakeOffset',
     'triggerWave', 'triggerVictory', 'triggerPunch', 'triggerSpinKick',
-    'triggerGroundSlam', 'setGuard', 'triggerJump', 'triggerDash', 'triggerDodgeRoll',
+    'triggerGroundSlam', 'setGuard', 'setCombatObserver', 'triggerJump', 'triggerDash', 'triggerDodgeRoll',
     'launchPlayer', 'setThrowObserver', 'clearHeldObject', 'detachHeldObject',
     'releaseSlingshotThrow', 'triggerInteractOrThrow', 'startSlingshotAim',
     'updateSlingshotDrag', 'adjustAimPitch', 'cancelSlingshotAim', 'updateTrajectoryArc',
@@ -239,5 +239,17 @@ test('Skybound and Catapult data configs are structurally valid', async () => {
   for (const slot of deConfig.TARGET_SLOTS) {
     assert.ok(slot.id && Number.isFinite(slot.x) && Number.isFinite(slot.y) && Number.isFinite(slot.z));
     assert.ok(slot.z < deConfig.CHAMBER.bayMinZ && slot.z > deConfig.CHAMBER.minZ);
+  }
+
+  const rpConfig = await import('../src/minigames/rampage/config.js');
+  assert.equal(rpConfig.TARGET_DEFS.length, 24, 'Rampage should define 24 authored destructible targets');
+  assert.ok(rpConfig.WALL_SEGMENTS.length >= 2, 'Rampage should define interior partition bulkheads');
+  assert.ok(rpConfig.THROWABLE_SPAWNS.length >= 4, 'Rampage should define throwable scrap spawns');
+  const seenRampageIds = new Set();
+  for (const t of rpConfig.TARGET_DEFS) {
+    assert.ok(t.id && !seenRampageIds.has(t.id), `Duplicate or missing Rampage target id: ${t.id}`);
+    seenRampageIds.add(t.id);
+    assert.ok(t.x > rpConfig.ARENA.minX && t.x < rpConfig.ARENA.maxX);
+    assert.ok(t.z > rpConfig.ARENA.minZ && t.z < rpConfig.ARENA.maxZ);
   }
 });

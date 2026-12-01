@@ -104,6 +104,7 @@ export {
 } from './player/controller.js';
 export {
   applyCombatImpulse,
+  setCombatObserver,
   triggerPunch,
   triggerSpinKick,
   triggerGroundSlam,

@@ -128,7 +128,7 @@ def main():
               const exportsCount = Object.keys(p).length;
               const clipsCount = Object.keys(p.actions).length;
               const uiKeysCount = Object.keys(ui).length;
-              if (exportsCount !== 108) throw new Error(`Expected 108 player exports, got ${exportsCount}`);
+              if (exportsCount !== 109) throw new Error(`Expected 109 player exports, got ${exportsCount}`);
               if (clipsCount !== 17) throw new Error(`Expected 17 animation clips, got ${clipsCount}`);
 
               const counts = () => [
@@ -441,8 +441,17 @@ def main():
               if (document.getElementById('deadeye-reticle').classList.contains('hidden')) {
                 throw new Error('Deadeye reticle did not appear on mount');
               }
-              // Wait out 2.4s countdown
-              for (let j = 0; j < 50; j++) tick(0.05);
+              if (document.getElementById('deadeye-score-hud').classList.contains('hidden')) {
+                throw new Error('Deadeye big score HUD did not appear on mount');
+              }
+              if (document.getElementById('countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Deadeye countdown overlay did not appear on mount');
+              }
+              // Wait out 2.4s countdown + 0.7s GO flash
+              for (let j = 0; j < 65; j++) tick(0.05);
+              if (!document.getElementById('countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Deadeye countdown overlay did not hide after countdown finished');
+              }
               w.activeWorld.instance.updateCamera(camera, null, p.getRave(), 0.05);
               camera.updateMatrixWorld(true);
 
@@ -451,8 +460,9 @@ def main():
                 for (let j = 0; j < 48; j++) tick(0.05);
               }
               const midScore = Number(document.querySelector('#carried-count').textContent);
-              if (midScore < 600) {
-                throw new Error(`Deadeye expected >= 600 score after 6 center hits, got ${midScore}`);
+              const bigScoreVal = Number(document.querySelector('#deadeye-big-score').textContent);
+              if (midScore < 600 || bigScoreVal !== midScore) {
+                throw new Error(`Deadeye expected >= 600 score matching big score HUD, got carried=${midScore}, bigScore=${bigScoreVal}`);
               }
               window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
               if (m.state !== 'PAUSED') throw new Error('Deadeye pause via Escape failed');
@@ -474,28 +484,144 @@ def main():
                 throw new Error('Deadeye retry did not cleanly reset unmounted bay state');
               }
               m.returnToHub();
-              if (document.querySelector('#stat-label-1').textContent !== 'Carried:' || !document.getElementById('deadeye-reticle').classList.contains('hidden')) {
-                throw new Error('Hub HUD or reticle not restored after Deadeye exit');
+              if (
+                document.querySelector('#stat-label-1').textContent !== 'Carried:' ||
+                !document.getElementById('deadeye-reticle').classList.contains('hidden') ||
+                !document.getElementById('deadeye-score-hud').classList.contains('hidden')
+              ) {
+                throw new Error('Hub HUD, reticle, or score HUD not restored after Deadeye exit');
+              }
+
+              // 5f. Rampage mini-game (countdown, wall occlusion, punch, spin kick, ground slam, throw, combo, finish, retry, hub return)
+              m.enterMinigame('rampage');
+              if (m.state !== 'PLAYING' || w.activeWorld.id !== 'rampage') {
+                throw new Error('Failed to enter Rampage');
+              }
+              if (document.querySelector('#countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Rampage countdown overlay should be visible on start');
+              }
+              if (document.querySelector('#stat-label-1').textContent !== 'Score:') {
+                throw new Error('Rampage HUD did not set Score label');
+              }
+              if (w.throwableCubes.length < 4 || w.physicsCrates.length < 2) {
+                throw new Error(`Rampage missing dynamic props: cubes=${w.throwableCubes.length}, crates=${w.physicsCrates.length}`);
+              }
+              // Wait out 2.4s countdown + 0.9s GO! flash
+              for (let j = 0; j < 66; j++) tick(0.05);
+              if (!document.querySelector('#countdown-overlay').classList.contains('hidden')) {
+                throw new Error('Rampage countdown overlay should be hidden after GO! flash');
+              }
+
+              // Wall occlusion test: Ground slam on west side of bulkhead must NOT break frag-3 on center side
+              p.getRave().position.set(-5.3, 1.8, -1.6);
+              p.getRave().quaternion.setFromAxisAngle(p.upVec, Math.PI * 0.5);
+              p.triggerJump();
+              p.triggerGroundSlam();
+              step(60);
+              tick(0.05);
+              if (Number(document.querySelector('#carried-count').textContent) !== 0) {
+                throw new Error(`Rampage attack leaked through bulkhead wall: score=${document.querySelector('#carried-count').textContent}`);
+              }
+
+              // Punch fragile crate (frag-1 at (-1.35, 0.46, 4.8)) — scores once
+              p.getRave().position.set(-1.35, 0, 5.95);
+              p.getRave().quaternion.setFromAxisAngle(p.upVec, Math.PI);
+              p.triggerPunch();
+              tick(0.05);
+              step(40);
+              tick(0.05);
+              const scoreAfterPunch = Number(document.querySelector('#carried-count').textContent);
+              if (scoreAfterPunch !== 100) {
+                throw new Error(`Rampage expected 100 after punching frag-1 once, got ${scoreAfterPunch}`);
+              }
+
+              // Spin kick west tank cluster (clus-w1/w2/w3 around (-8.2, 0.55, 2.7))
+              p.getRave().position.set(-8.2, 0, 2.7);
+              p.triggerSpinKick();
+              tick(0.05);
+              step(60);
+              tick(0.05);
+              const scoreAfterCluster = Number(document.querySelector('#carried-count').textContent);
+              if (scoreAfterCluster < 550) {
+                throw new Error(`Rampage spin kick cluster failed: score=${scoreAfterCluster}`);
+              }
+
+              // Ground slam reinforced target (reinf-c at (0, 0.62, -4.2))
+              p.getRave().position.set(0, 1.8, -3.0);
+              p.triggerJump();
+              p.triggerGroundSlam();
+              step(60);
+              tick(0.05);
+              const scoreAfterSlam = Number(document.querySelector('#carried-count').textContent);
+              if (scoreAfterSlam < 850) {
+                throw new Error(`Rampage ground slam on reinforced target failed: score=${scoreAfterSlam} (spin=${p.isSpinKicking}, slam=${p.isGroundSlamming}, impact=${p.isSlamImpacting})`);
+              }
+
+              // Throw scrap cube at distant elevated target (dist-sw at (-10.4, 2.62, 7.4))
+              const scrap = w.throwableCubes[0];
+              p.getRave().position.copy(scrap.position);
+              p.triggerInteractOrThrow();
+              if (p.heldObject !== scrap) throw new Error('Rampage failed to grab throwable scrap cube');
+              p.startSlingshotAim();
+              p.releaseSlingshotThrow();
+              scrap.position.set(-10.4, 2.62, 7.4);
+              tick(0.05);
+              const scoreAfterThrow = Number(document.querySelector('#carried-count').textContent);
+              if (scoreAfterThrow <= scoreAfterSlam) {
+                throw new Error(`Rampage throw failed to hit distant target: score=${scoreAfterThrow}`);
+              }
+
+              // Clear remaining clusters & targets to exceed 1,800+ and let timer finish cleanly
+              for (const [tx, ty, tz] of [[8.2, 0, 2.7], [0, 0, -8.5], [-8.5, 1.8, -5.0], [8.5, 1.8, -5.0]]) {
+                if (ty > 0) {
+                  p.getRave().position.set(tx, ty, tz);
+                  p.triggerJump();
+                  p.triggerGroundSlam();
+                  step(60);
+                } else {
+                  p.getRave().position.set(tx, 0, tz);
+                  p.triggerSpinKick();
+                  tick(0.05);
+                  step(60);
+                }
+                tick(0.05);
+              }
+              for (let j = 0; j < 1500 && m.state === 'PLAYING'; j++) tick(0.05);
+              if (m.state !== 'RESULT') {
+                throw new Error(`Rampage did not finish to RESULT: state=${m.state}`);
+              }
+              const rampageMetric = document.querySelector('#result-metric').textContent;
+              if (!document.querySelector('#result-outcome').textContent.includes('CLEARED')) {
+                throw new Error(`Rampage did not pass win threshold: ${rampageMetric}`);
+              }
+
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || document.querySelector('#carried-count').textContent !== '0' || w.physicsCrates.length !== 3) {
+                throw new Error('Rampage retry did not cleanly reset score and props');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-1').textContent !== 'Carried:') {
+                throw new Error('Hub HUD not restored after Rampage exit');
               }
 
               // 6. Kiosk & Progress verification
               const progress = JSON.parse(localStorage.getItem('rave_explorer_progress_v1'));
-              for (const g of ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye']) {
+              for (const g of ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye', 'rampage']) {
                 if (!progress?.games?.[g]?.completed) throw new Error(`Progress token missing for ${g}`);
               }
               m.openKioskModal();
               const kioskTokens = document.querySelector('#kiosk-token-count').textContent;
-              if (kioskTokens !== '5 / 6') throw new Error(`Expected 5 / 6 kiosk tokens, got ${kioskTokens}`);
+              if (kioskTokens !== '6 / 6') throw new Error(`Expected 6 / 6 kiosk tokens, got ${kioskTokens}`);
               document.querySelector('#btn-close-kiosk').click();
 
               // 7. 20 rapid hub returns & async load / WebGL memory hygiene
               // Warm one rendered cycle first so shared caches settle, then verify zero leaks across cycles
-              await new Promise(r => setTimeout(r, 400));
+              await new Promise(r => setTimeout(r, 1500));
               renderer.render(scene, camera);
               const geoBeforeCycles = renderer.info.memory.geometries;
               const texBeforeCycles = renderer.info.memory.textures;
               for (let cycle = 0; cycle < 20; cycle++) {
-                const gameId = ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye'][cycle % 5];
+                const gameId = ['skybound', 'catapult', 'vault', 'overdrive', 'deadeye', 'rampage'][cycle % 6];
                 m.enterMinigame(gameId);
                 renderer.render(scene, camera);
                 m.returnToHub();

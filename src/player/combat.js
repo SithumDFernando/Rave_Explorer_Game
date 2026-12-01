@@ -19,6 +19,16 @@ import { setAnimationState } from './animationState.js';
 import { startUpperAction, stopUpperAction, fadeTo } from './animation.js';
 import { SLAM_DIVE_SPEED } from './tuning.js';
 
+let combatObserver = null;
+
+export function setCombatObserver(fn) {
+  combatObserver = typeof fn === 'function' ? fn : null;
+}
+
+export function emitCombatEvent(event) {
+  if (combatObserver) combatObserver(event);
+}
+
 export function applyCombatImpulse(range, force, radial = false) {
   if (!rave) return 0;
   let hitCount = 0;
@@ -68,6 +78,16 @@ export function triggerPunch() {
   } else {
     applyCombatImpulse(1.55, 5.0, false);
   }
+
+  emitCombatEvent({
+    kind: `punch${comboStep}`,
+    comboStep,
+    range: comboStep === 3 ? 2.0 : 1.75,
+    damage: comboStep === 3 ? 2 : 1,
+    force: comboStep === 3 ? 7.8 : 5.0,
+    radial: false,
+    windowDuration: 0.16,
+  });
 }
 
 export function triggerSpinKick() {
@@ -83,6 +103,16 @@ export function triggerSpinKick() {
   playChime('kick');
   spawnShockwave(rave.position, 0xfbbf24, 2.1);
   applyCombatImpulse(2.2, 9.2, true);
+
+  emitCombatEvent({
+    kind: 'spinKick',
+    comboStep: 0,
+    range: 2.45,
+    damage: 1,
+    force: 9.2,
+    radial: true,
+    windowDuration: 0.28,
+  });
 }
 
 export function triggerGroundSlam() {

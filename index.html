@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rave Explorer — 3D Prototype</title>
-  <link rel="stylesheet" href="./src/style.css?v=40" />
+  <link rel="stylesheet" href="./src/style.css?v=42" />
   <script type="importmap">
     {
       "imports": {
@@ -47,11 +47,22 @@
     <div class="aim-charge-bar"><div id="aim-charge-fill"></div></div>
   </div>
   <div id="deadeye-reticle" class="hidden">
+    <div id="deadeye-reticle-delta" class="hidden"></div>
     <div class="deadeye-ring"></div>
     <div class="deadeye-dot"></div>
     <div class="deadeye-cross deadeye-cross-h"></div>
     <div class="deadeye-cross deadeye-cross-v"></div>
     <div id="deadeye-hitmarker"></div>
+  </div>
+  <div id="deadeye-score-hud" class="hidden">
+    <div class="deadeye-score-box">
+      <div class="deadeye-score-label">DEADEYE SCORE</div>
+      <div class="deadeye-score-row">
+        <span id="deadeye-big-score">0</span>
+        <span class="deadeye-score-target">/ 600</span>
+      </div>
+      <div id="deadeye-score-delta" class="hidden"></div>
+    </div>
   </div>
   <div id="countdown-overlay" class="hidden">
     <div id="countdown-number">3</div>
@@ -266,6 +277,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=44"></script>
+  <script type="module" src="./src/game.js?v=47"></script>
 </body>
 </html>
