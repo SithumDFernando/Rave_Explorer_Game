@@ -707,6 +707,52 @@ def main():
                 throw new Error('Hub HUD or 6/6 token count not preserved after Factory Frenzy exit');
               }
 
+              // 6c. Optional Bonus Arcade: The Labyrinth E2E verification
+              m.openKioskModal();
+              const labBtn = Array.from(document.querySelectorAll('#kiosk-game-list button'))
+                .find((btn) => btn.closest('.kiosk-card')?.textContent.includes('The Labyrinth'));
+              if (!labBtn) throw new Error('The Labyrinth launch button not found in Hub Kiosk');
+              labBtn.click();
+              if (w.activeWorld.id !== 'the-labyrinth' || m.state !== 'PLAYING') {
+                throw new Error(`The Labyrinth failed to launch: id=${w.activeWorld.id}, state=${m.state}`);
+              }
+
+              // Test Hint Beacon & Switch A toggle
+              const hintBeacon = w.interactables.find((i) => i.id === 'labyrinth-hint-beacon');
+              const switchA = w.interactables.find((i) => i.id === 'labyrinth-switch-A');
+              if (!hintBeacon || !switchA) throw new Error('Labyrinth interactables missing');
+              hintBeacon.onInteract();
+              switchA.onInteract();
+              if (!switchA.getLabel().includes('Close')) throw new Error('Labyrinth Switch A did not open Gate A');
+
+              // Collect both Access Tokens at (-9.6, 0, -9.6) and (9.6, 0, -9.6)
+              p.getRave().position.set(-9.6, 0, -9.6);
+              tick(0.05);
+              if (document.querySelector('#core-count').textContent !== '1 / 2') {
+                throw new Error(`Expected 1 / 2 tokens, got ${document.querySelector('#core-count').textContent}`);
+              }
+              p.getRave().position.set(9.6, 0, -9.6);
+              tick(0.05);
+              if (document.querySelector('#core-count').textContent !== '2 / 2') {
+                throw new Error(`Expected 2 / 2 tokens, got ${document.querySelector('#core-count').textContent}`);
+              }
+
+              // Step into North Exit Gate at (0, 0, -9.6)
+              p.getRave().position.set(0, 0, -9.6);
+              tick(0.05);
+              if (m.state !== 'RESULT' || !document.querySelector('#result-outcome').textContent.includes('CLEARED')) {
+                throw new Error(`The Labyrinth did not clear at Exit Gate: state=${m.state}`);
+              }
+
+              m.retryMinigame();
+              if (m.state !== 'PLAYING' || document.querySelector('#core-count').textContent !== '0 / 2') {
+                throw new Error('The Labyrinth retry did not cleanly reset tokens');
+              }
+              m.returnToHub();
+              if (document.querySelector('#stat-label-2').textContent !== 'Tokens:' || document.querySelector('#core-count').textContent !== '6 / 6') {
+                throw new Error('Hub HUD or 6/6 token count not preserved after The Labyrinth exit');
+              }
+
               // Verify portal spawn restoration and recovery from losing focus or failing to load.
               const { getMinigameById } = await import('/src/minigames/registry.js');
               const returnSpawn = p.getRave().position.clone().set(0, 0.14, 1);
@@ -1071,8 +1117,9 @@ def main():
               m.openKioskModal();
               return [...document.querySelectorAll('.kiosk-card-meta')].map(el => el.textContent);
             })()""")
-            assert len(best_results) == 9 and all('Best: --' not in best for best in best_results[:6]), best_results
+            assert len(best_results) == 10 and all('Best: --' not in best for best in best_results[:6]), best_results
             assert any('Conveyor Sorting' in best and 'Best: --' not in best for best in best_results[6:]), best_results
+            assert any('Maze Navigation' in best and 'Best: --' not in best for best in best_results[6:]), best_results
 
             assert not errors, f'Uncaught browser runtime exceptions: {errors}'
             assert not shader_errors, f'Shader validation errors: {shader_errors}'

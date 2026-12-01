@@ -16,7 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
-| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball & Factory Frenzy implemented; launched via Hub Directory Kiosk |
+| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball, Factory Frenzy & The Labyrinth implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
@@ -167,3 +167,7 @@
   - [x] Spec reference: `docs/rave-explorer-design/minigames/09-factory-frenzy.md`.
   - [x] Industrial logistics hall using `ASSET_KITS.INDUSTRIAL` (`conveyor_long_sides.glb`, `lever_single.glb`, `robot_arm_a.glb`, `piston_round.glb`, `crane.glb`, `bollard_steel.glb`) with solid colliders.
   - [x] Shape- & color-coded packages (`Alpha Cube`, `Beta Cylinder`, `Gamma Prism`) on an escalating conveyor belt; grab (`G`), place (`T`) into matching bins via `detachHeldObject()`, pause/resume lever, 60s shift timer, and `600+` pt win threshold.
+- [x] **10. The Labyrinth (`src/minigames/theLabyrinth/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/10-the-labyrinth.md`.
+  - [x] 7×7 teal modular maze with solid `boxColliders` + `cameraColliders` indoor wall clamping.
+  - [x] 2 glowing Access Tokens, 2 lever switches (`lever_single.glb`) toggling non-blocking shortcut gates, South Hint Beacon (`prop_computer.gltf`) pulsing skyward token beams, and North Exit Gate unlock on `2/2` tokens.

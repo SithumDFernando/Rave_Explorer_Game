@@ -8,6 +8,7 @@ import { createRampageWorld } from './rampage/world.js';
 import { createFloorIsLavaWorld } from './floorIsLava/world.js';
 import { createGravityBallWorld } from './gravityBall/world.js';
 import { createFactoryFrenzyWorld } from './factoryFrenzy/world.js';
+import { createTheLabyrinthWorld } from './theLabyrinth/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -135,6 +136,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Grab a package on the belt • Tap Use at the matching color/shape bin',
     implemented: true,
     worldFactory: (context) => createFactoryFrenzyWorld(context),
+  },
+  {
+    id: 'the-labyrinth',
+    name: 'The Labyrinth',
+    subtitle: 'Maze Navigation',
+    optional: true,
+    colorHex: '#14b8a6',
+    colorInt: 0x14b8a6,
+    scoreType: 'time',
+    objective: 'Find 2 Access Tokens and reach the North Exit Gate! Pull switches [T] for shortcuts.',
+    controlsHint: 'WASD Move • Space Jump • T Pull Switch / Pulse Hint Beacon',
+    touchHint: 'Joystick Move • Tap Use at switches or the South Hint Beacon',
+    implemented: true,
+    worldFactory: (context) => createTheLabyrinthWorld(context),
   },
 ];
 
