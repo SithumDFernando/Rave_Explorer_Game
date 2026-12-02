@@ -12,6 +12,7 @@ import { createTheLabyrinthWorld } from './theLabyrinth/world.js';
 import { createBotBashWorld } from './botBash/world.js';
 import { createGhostProtocolWorld } from './ghostProtocol/world.js';
 import { createBeatCircuitWorld } from './beatCircuit/world.js';
+import { createGravityGolfWorld } from './gravityGolf/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -195,6 +196,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Joystick Move • Step onto the glowing pad as the white ring closes',
     implemented: true,
     worldFactory: (context) => createBeatCircuitWorld(context),
+  },
+  {
+    id: 'gravity-golf',
+    name: 'Gravity Golf',
+    subtitle: 'Physics Mini-Golf',
+    optional: true,
+    colorHex: '#84cc16',
+    colorInt: 0x84cc16,
+    scoreType: 'score',
+    objective: 'Grab the ball [G] inside the Lie Ring & Slingshot [R-Click] into the cup across 3 holes!',
+    controlsHint: 'G Grab • Hold R-Click + Drag Aim • Scroll Pitch • Release Throw',
+    touchHint: 'Grab the ball • Set Arc − / + • Drag Pull to aim, then release to throw',
+    implemented: true,
+    worldFactory: (context) => createGravityGolfWorld(context),
   },
 ];
 

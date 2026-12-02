@@ -16,7 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
-| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, Ghost Protocol, Beat Circuit & Bot Bash implemented; launched via Hub Directory Kiosk |
+| **Optional Bonus Arcade** | Hub Kiosk Extras | **COMPLETED** | All 8 optional mini-games (07–14) implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
@@ -184,3 +184,7 @@
   - [x] Spec reference: `docs/rave-explorer-design/minigames/13-bot-bash.md`.
   - [x] Compact 3×3 target socket arena (`15m × 15m`) with perimeter colliders and clear space for spin kicks and ground slams.
   - [x] Timed target state machine (`hidden`, `warning`, `active`, `hit`, `retract`), `setCombatObserver` hit detection, Heavy Gold bots (instant shatter on Ground Slam), 45s round timer, and `700+` pt win threshold.
+- [x] **14. Gravity Golf (`src/minigames/gravityGolf/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/14-gravity-golf.md`.
+  - [x] 3-hole sci-fi mini-golf course (Straight Drive, Bank & Elevated Green, Chicane Gauntlet) with bank wall colliders, obstacles, and glowing cup targets.
+  - [x] `throwableCubes` + `setThrowObserver` stroke counting, `2.0m` Lie Ring carry restriction, out-of-bounds `+1` penalty stroke recovery, and settle detection.
