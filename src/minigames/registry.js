@@ -10,6 +10,7 @@ import { createGravityBallWorld } from './gravityBall/world.js';
 import { createFactoryFrenzyWorld } from './factoryFrenzy/world.js';
 import { createTheLabyrinthWorld } from './theLabyrinth/world.js';
 import { createBotBashWorld } from './botBash/world.js';
+import { createGhostProtocolWorld } from './ghostProtocol/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -165,6 +166,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Move near glowing sockets • Tap Strike or Kick to bash active bots!',
     implemented: true,
     worldFactory: (context) => createBotBashWorld(context),
+  },
+  {
+    id: 'ghost-protocol',
+    name: 'Ghost Protocol',
+    subtitle: 'Stealth Retrieval',
+    optional: true,
+    colorHex: '#6366f1',
+    colorInt: 0x6366f1,
+    scoreType: 'time',
+    objective: 'Retrieve 2 Energy Cells [G] & extract without tripping scanner alarms!',
+    controlsHint: 'WASD Move • Q Dash • G Grab Cell • T Deposit / Override Cameras',
+    touchHint: 'Joystick Move • Use cover to hide • Grab cells & return to Extraction',
+    implemented: true,
+    worldFactory: (context) => createGhostProtocolWorld(context),
   },
 ];
 
