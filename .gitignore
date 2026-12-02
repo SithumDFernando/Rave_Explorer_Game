@@ -42,3 +42,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+
+# Local editable Blender rebuild checkpoints and verification renders
+/assets/blender/checkpoints/
