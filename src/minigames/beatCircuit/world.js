@@ -123,6 +123,7 @@ export function createBeatCircuitWorld(context) {
       world.pillarPulse = 0;
       world.finished = false;
       world.lastHudSignature = '';
+      world.uiRef?.hideCountdown?.();
 
       for (const pad of world.pads.values()) {
         pad.flashTimer = 0;
@@ -170,13 +171,16 @@ export function createBeatCircuitWorld(context) {
         if (beatIndex < COUNTDOWN_BEATS) {
           world.countdownStep = COUNTDOWN_BEATS - beatIndex;
           playChime('ui');
-          world.uiRef?.showToast?.(`${world.countdownStep}...`, 0.65);
+          world.uiRef?.showCountdown?.(`${world.countdownStep}`, 'Step onto glowing pads on the beat!');
         } else if (beatIndex === COUNTDOWN_BEATS) {
           world.countdownStep = 0;
           playChime('pickup');
-          world.uiRef?.showToast?.('GO!', 0.8);
+          world.uiRef?.showCountdown?.('GO!', 'Follow the closing rings!', true);
         } else {
           world.countdownStep = 0;
+          if (beatIndex === COUNTDOWN_BEATS + 1) {
+            world.uiRef?.hideCountdown?.();
+          }
           playChime(beatIndex % 2 === 0 ? 'jump' : 'ui');
         }
       }
@@ -320,6 +324,7 @@ export function createBeatCircuitWorld(context) {
 
       controls.maxPolarAngle = Math.PI * 0.48;
       resetAtmosphere();
+      world.uiRef?.hideCountdown?.();
       world.uiRef?.setStats({ carriedLabel: 'Carried:', coresLabel: 'Deposited:' });
     },
   };

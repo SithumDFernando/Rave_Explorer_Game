@@ -10,6 +10,7 @@ import {
 } from './config.js';
 import * as THREE from 'three';
 import { setAtmosphere, scene, controls, camera, resetAtmosphere } from '../../scene.js';
+import { playChime } from '../../audio.js';
 import { initSharedProjectileAssets, replenishBayAmmo, clearAllProjectiles } from './projectiles.js';
 import { buildYardEnvironment } from './environment.js';
 import { setThrowObserver, resetPlayer } from '../../player.js';
@@ -141,6 +142,7 @@ export function createCatapultWorld(context) {
       world.stageClearTimer = 0;
       world.outOfAmmoTimer = 0;
       world.dispenserReplenishTimer = 0;
+      world.uiRef?.hideCountdown?.();
       world.hitEvents.length = 0;
       world.lastHudSignature = '';
       buildStage(world, 0);
@@ -265,13 +267,20 @@ export function createCatapultWorld(context) {
       const remainingTargets = world.activeTargets.filter((t) => !t.hit).length;
       if (remainingTargets === 0 && world.stageClearTimer === 0) {
         const spareBonus = world.shotsRemaining * 150;
+        const hasNext = world.layoutIndex + 1 < TOTAL_LAYOUTS;
+        playChime('powerup');
         if (spareBonus > 0) {
           world.score += spareBonus;
-          world.uiRef?.showToast?.(`Layout ${world.layoutIndex + 1} Cleared! +${spareBonus} Spare Shot Bonus!`, 2.2);
-        } else {
-          world.uiRef?.showToast?.(`Layout ${world.layoutIndex + 1} Cleared!`, 2.0);
         }
-        world.stageClearTimer = 1.4;
+        const subtext = spareBonus > 0
+          ? `+${spareBonus} Spare Shot Bonus!${hasNext ? ` • Next: Layout ${world.layoutIndex + 2}/${TOTAL_LAYOUTS}` : ''}`
+          : (hasNext ? `Advancing to Layout ${world.layoutIndex + 2}/${TOTAL_LAYOUTS}...` : 'Final Layout Complete!');
+        world.uiRef?.showCountdown?.(
+          `LAYOUT ${world.layoutIndex + 1} CLEARED!`,
+          subtext,
+          true
+        );
+        world.stageClearTimer = 1.8;
         updateHud(world, true);
       }
 
@@ -279,8 +288,10 @@ export function createCatapultWorld(context) {
         world.stageClearTimer -= dt;
         if (world.stageClearTimer <= 0) {
           world.stageClearTimer = 0;
+          world.uiRef?.hideCountdown?.();
           if (world.layoutIndex + 1 < TOTAL_LAYOUTS) {
             world.layoutIndex += 1;
+            playChime('checkpoint');
             resetPlayer(world.spawnPos, Math.PI);
             controls.target.set(world.spawnPos.x, world.spawnPos.y + 0.8, world.spawnPos.z);
             camera.position.set(world.spawnPos.x, world.spawnPos.y + 3.0, world.spawnPos.z + 4.4);
@@ -347,6 +358,7 @@ export function createCatapultWorld(context) {
       }
 
       resetAtmosphere();
+      world.uiRef?.hideCountdown?.();
       world.uiRef?.setStats({ carriedLabel: 'Carried:', coresLabel: 'Deposited:' });
     },
   };

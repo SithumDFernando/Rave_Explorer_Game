@@ -112,6 +112,7 @@ export function createGravityGolfWorld(context) {
     holeIndex: 0,
     holeStrokes: 0,
     totalStrokes: 0,
+    holeAdvanceTimer: 0,
     finished: false,
     lastHudSignature: '',
     disposableGeos: [],
@@ -159,8 +160,10 @@ export function createGravityGolfWorld(context) {
 
     start() {
       world.totalStrokes = 0;
+      world.holeAdvanceTimer = 0;
       world.finished = false;
       world.lastHudSignature = '';
+      world.uiRef?.hideCountdown?.();
       setupHole(world, 0, true);
       world.uiRef?.showToast?.('Grab the ball [G] inside the blue Lie Ring & Slingshot [R-Click]!', 3.2);
     },
@@ -175,6 +178,18 @@ export function createGravityGolfWorld(context) {
       world.uiRef = ui || world.uiRef;
       if (world.finished) {
         updateHud(world);
+        return;
+      }
+
+      if (world.holeAdvanceTimer > 0) {
+        world.holeAdvanceTimer -= dt;
+        if (world.holeAdvanceTimer <= 0) {
+          world.holeAdvanceTimer = 0;
+          world.uiRef?.hideCountdown?.();
+          setupHole(world, world.holeIndex + 1, true);
+          playChime('checkpoint');
+          world.uiRef?.showToast?.(`${HOLES[world.holeIndex].name} (Par ${HOLES[world.holeIndex].par})`, 2.4);
+        }
         return;
       }
 
@@ -226,13 +241,24 @@ export function createGravityGolfWorld(context) {
 
           if (world.holeIndex + 1 < HOLES.length) {
             playChime('deposit');
+            playChime('powerup');
             const finishedHole = hole.id;
             const holeStrokes = world.holeStrokes;
-            setupHole(world, world.holeIndex + 1, true);
-            world.uiRef?.showToast?.(
-              `Hole ${finishedHole} sunk in ${holeStrokes} strokes! Next: ${HOLES[world.holeIndex].name}`,
-              2.8
+            const diff = holeStrokes - hole.par;
+            const scoreCall =
+              holeStrokes === 1 ? 'HOLE IN ONE!'
+                : diff <= -2 ? 'EAGLE!'
+                : diff === -1 ? 'BIRDIE!'
+                : diff === 0 ? 'PAR!'
+                : `+${diff} BOGEY`;
+            const nextHole = HOLES[world.holeIndex + 1];
+            world.holeAdvanceTimer = 2.0;
+            world.uiRef?.showCountdown?.(
+              `HOLE ${finishedHole} SUNK!`,
+              `${scoreCall} (${holeStrokes} strokes) • Next: ${nextHole.name}`,
+              true
             );
+            updateHud(world, true);
           } else {
             world.finished = true;
             const golfScore = Math.max(100, 1000 + (TOTAL_PAR - world.totalStrokes) * 150);
@@ -315,6 +341,7 @@ export function createGravityGolfWorld(context) {
 
       controls.maxPolarAngle = Math.PI * 0.48;
       resetAtmosphere();
+      world.uiRef?.hideCountdown?.();
       world.uiRef?.setStats({ carriedLabel: 'Carried:', coresLabel: 'Deposited:' });
     },
   };
