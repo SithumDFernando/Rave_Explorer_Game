@@ -470,6 +470,8 @@ export function createGhostProtocolWorld(context) {
       world.activeInteractables.length = 0;
 
       for (const crate of world.activeDynamicCrates) {
+        if (crate.parent) crate.parent.remove(crate);
+        disposeObjectTree(crate);
         const idx = physicsCrates.indexOf(crate);
         if (idx !== -1) physicsCrates.splice(idx, 1);
       }

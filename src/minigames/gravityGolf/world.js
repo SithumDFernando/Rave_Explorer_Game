@@ -292,6 +292,8 @@ export function createGravityGolfWorld(context) {
       world.activeCameraColliders.length = 0;
 
       if (world.ball) {
+        if (world.ball.parent) world.ball.parent.remove(world.ball);
+        disposeObjectTree(world.ball);
         const bIdx = throwableCubes.indexOf(world.ball);
         if (bIdx !== -1) throwableCubes.splice(bIdx, 1);
         world.ball = null;

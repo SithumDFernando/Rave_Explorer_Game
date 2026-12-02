@@ -240,7 +240,24 @@ export function resolveDynamicObjectCollisions(obj) {
           vel.z -= 1.4 * vn * nz;
         }
       } else {
-        pos.z = box.maxZ + r;
+        const penL = pos.x - box.minX;
+        const penR = box.maxX - pos.x;
+        const penF = pos.z - box.minZ;
+        const penB = box.maxZ - pos.z;
+        const minPen = Math.min(penL, penR, penF, penB);
+        if (minPen === penL) {
+          pos.x = box.minX - r;
+          if (vel.x > 0) vel.x *= -0.4;
+        } else if (minPen === penR) {
+          pos.x = box.maxX + r;
+          if (vel.x < 0) vel.x *= -0.4;
+        } else if (minPen === penF) {
+          pos.z = box.minZ - r;
+          if (vel.z > 0) vel.z *= -0.4;
+        } else {
+          pos.z = box.maxZ + r;
+          if (vel.z < 0) vel.z *= -0.4;
+        }
       }
     }
   }

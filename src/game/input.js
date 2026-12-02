@@ -195,12 +195,14 @@ export function bindInput() {
       triggerDodgeRoll();
     } else if (e.code === 'KeyG') {
       e.preventDefault();
+      if (e.repeat) return;
       triggerInteractOrThrow();
     } else if (e.code === 'KeyB') {
       e.preventDefault();
       setGuard(true);
     } else if (e.code === 'KeyT') {
       e.preventDefault();
+      if (e.repeat) return;
       triggerNearestInteractable();
     }
   });

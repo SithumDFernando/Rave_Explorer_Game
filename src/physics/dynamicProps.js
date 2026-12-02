@@ -19,9 +19,15 @@ export function updateDynamicObjects(dt, worldInstance) {
     }
 
     if (obj.userData.vel.lengthSq() > 1e-4 || airborne) {
-      obj.position.addScaledVector(obj.userData.vel, dt);
+      const r = obj.userData.radius || 0.36;
+      const moveDist = obj.userData.vel.length() * dt;
+      const steps = Math.min(8, Math.max(1, Math.ceil(moveDist / (r * 0.55))));
+      const subDt = dt / steps;
+      for (let s = 0; s < steps; s++) {
+        obj.position.addScaledVector(obj.userData.vel, subDt);
+        resolveDynamicObjectCollisions(obj);
+      }
       obj.rotation.y += obj.userData.angVel * dt;
-      resolveDynamicObjectCollisions(obj);
 
       if (obj.position.y <= support) {
         obj.position.y = support;

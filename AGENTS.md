@@ -75,6 +75,7 @@ These rules are non-negotiable. Every agent must adhere to them on every task.
 - **Lifecycle Cleanup**: When switching worlds or exiting a mini-game, every component must cleanly dispose of its assets (`geometry.dispose()`, `material.dispose()`).
 - **Listener Hygiene**: Remove all window/document event listeners, cancel active `requestAnimationFrame` IDs, and clear intervals or timers on world unmount.
 - **Collider Purging**: Unregister transient colliders and clear dynamic prop arrays (`clearWorldArrays()`) to prevent ghost collisions in subsequent worlds.
+- **World Asset Isolation**: Assets spawned or reparented by a mini-game (including thrown props, balls, crates, projectiles, and async-loaded models) must never leak into the Hub or another mini-game on exit. Every mini-game `dispose()` must detach and dispose all owned/reparented objects from `scene`, guard async loads with `mountEpoch`, and `manager.js` must purge shared world arrays (`clearWorldArrays()`) and transient VFX (`clearEffects()`) on exit.
 
 ### Rule 9: Multi-Sensory Game Feel & Polish
 - **Juice Everything**: Every physical action, impact, jump, combat combo strike, and collectible pickup must trigger synchronized multi-sensory feedback:
