@@ -56,8 +56,8 @@ export function startUpperAction(name, timeScale = 1.0) {
   setAnimationState({ animStateLabel: name });
 }
 
-export function stopUpperAction() {
-  if (activeUpperAction) {
+export function stopUpperAction({ fade = false } = {}) {
+  if (activeUpperAction && !fade) {
     activeUpperAction.stop();
     activeUpperAction = null;
   }

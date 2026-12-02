@@ -9,13 +9,13 @@ const desiredTarget = new THREE.Vector3();
 const deltaTarget   = new THREE.Vector3();
 const shakeOffset   = new THREE.Vector3();
 
-export function updateFollowCamera(raveObj, dt) {
+export function updateFollowCamera(raveObj, dt, targetHeight = 0.8) {
   if (raveObj) {
     // Smooth camera follow + Ground Slam shake
     getCameraShakeOffset(shakeOffset);
     desiredTarget.set(
       raveObj.position.x + shakeOffset.x,
-      raveObj.position.y + 0.8 + shakeOffset.y,
+      raveObj.position.y + targetHeight + shakeOffset.y,
       raveObj.position.z + shakeOffset.z
     );
     deltaTarget.subVectors(desiredTarget, controls.target);

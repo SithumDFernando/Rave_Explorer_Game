@@ -21,6 +21,10 @@ import { activeWorld } from './worlds/worldState.js';
 import { updateEffects } from './effects.js';
 import { updateInteractPrompt } from './game/interactions.js';
 import { updateFollowCamera } from './game/cameraFollow.js';
+import { mountVisorTester } from './player/visorTester.js';
+
+let visorTester = null;
+let visorCameraHeight;
 
 minigameManager.init({
   ui,
@@ -32,7 +36,10 @@ minigameManager.init({
 bindInput();
 ui.bindControls({
   onWave: triggerWave,
-  onReset: resetGame,
+  onReset: () => {
+    visorTester?.stopGesture();
+    resetGame();
+  },
   onMenu: () => {
     if (minigameManager.isInMinigame()) {
       minigameManager.pauseMinigame();
@@ -88,6 +95,8 @@ function updateMenuShowcaseCamera(raveObj, elapsed) {
 
 function animate() {
   requestAnimationFrame(animate);
+  // Undo the render-only gesture before locomotion and combat evaluate their poses.
+  visorTester?.restoreGesturePose();
   const dt      = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
   const suppressed = minigameManager.isInputSuppressed();
@@ -95,8 +104,10 @@ function animate() {
   inputWasSuppressed = suppressed;
   const pausedOrResult = minigameManager.isInMinigame() && !minigameManager.isPlaying();
 
+  const moveInput = suppressed || pausedOrResult
+    ? { forward: 0, strafe: 0, sprinting: false }
+    : readMovementInput();
   if (!pausedOrResult) {
-    const moveInput = suppressed ? { forward: 0, strafe: 0, sprinting: false } : readMovementInput();
     updatePlayer(dt, elapsed, moveInput, camera, activeWorld.instance);
     minigameManager.update(dt);
   }
@@ -149,21 +160,50 @@ function animate() {
   if (menuOpen) {
     updateMenuShowcaseCamera(raveObj, elapsed);
   } else if (!activeWorld.instance?.updateCamera?.(camera, controls, raveObj, dt)) {
-    updateFollowCamera(raveObj, dt);
+    updateFollowCamera(raveObj, dt, visorCameraHeight);
   }
 
+  visorTester?.updateGesture(dt, {
+    moving: Boolean(moveInput.forward || moveInput.strafe),
+    blocked: pausedOrResult || suppressed || customCam,
+  });
+  if (!pausedOrResult) visorTester?.update(dt);
   renderer.render(scene, camera);
 }
 
 // --- Boot ---
-const urlWorld = new URLSearchParams(window.location.search).get('world');
-const initialWorld = worlds[urlWorld] ? urlWorld : 'hub';
+const params = new URLSearchParams(window.location.search);
+const urlWorld = params.get('world');
+const model = params.get('model');
+const playtest = model === 'low-poly' || model === 'rebuilt';
+const defaultWorld = playtest ? 'arena' : 'hub';
+const initialWorld = Object.hasOwn(worlds, urlWorld) ? urlWorld : defaultWorld;
+if (playtest) document.title = `Rave Explorer — ${model === 'rebuilt' ? 'Rebuilt' : 'Low-poly'} Playtest`;
 switchWorld(initialWorld);
 loadRave({
+  model,
   onLoaded: () => {
     ui.hideLoading();
     if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
-    if (!urlWorld) {
+    if (model === 'rebuilt') {
+      const rave = getRave();
+      const normalMinDistance = controls.minDistance;
+      const orbitOffset = new THREE.Vector3();
+      visorTester = mountVisorTester(rave, (enabled, wide, wasInspecting) => {
+        visorCameraHeight = enabled ? (wide ? .85 : 1.04) : undefined;
+        controls.minDistance = enabled ? 1 : normalMinDistance;
+        if (!enabled) {
+          camera.position.copy(controls.target).add(orbitOffset);
+          controls.update();
+          return;
+        }
+        if (!wasInspecting) orbitOffset.subVectors(camera.position, controls.target);
+        controls.target.copy(rave.position).y += visorCameraHeight;
+        camera.position.set(0, .10, wide ? 1.85 : 1.18).applyQuaternion(rave.quaternion).add(controls.target);
+        controls.update();
+      });
+    }
+    if (!urlWorld && !playtest) {
       ui.openMainMenu({ canResume: false, activeWorldId: initialWorld });
     }
   },

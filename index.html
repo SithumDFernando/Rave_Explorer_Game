@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rave Explorer — 3D Adventure</title>
-  <link rel="stylesheet" href="./src/style.css?v=45" />
+  <link rel="stylesheet" href="./src/style.css?v=48" />
   <script type="importmap">
     {
       "imports": {
@@ -49,6 +49,27 @@
     <span>Controls</span>
     <span class="key-hint">H</span>
   </button>
+
+  <details id="visor-tester" hidden>
+    <summary>Visor tester <output aria-live="polite"></output></summary>
+    <div class="visor-tester-controls">
+      <select aria-label="Visor expression"></select>
+      <div class="visor-tester-buttons">
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next</button>
+        <button type="button" data-cycle aria-pressed="false">Play demo</button>
+        <button type="button" data-reset>Neutral</button>
+      </div>
+      <button type="button" data-inspect aria-pressed="false">View face</button>
+      <div class="visor-gesture-controls" hidden>
+        <select aria-label="Gesture preview"></select>
+        <div class="visor-tester-buttons">
+          <button type="button" data-gesture-play>Play gesture</button>
+          <button type="button" data-gesture-stop>Stop gesture</button>
+        </div>
+      </div>
+    </div>
+  </details>
 
   <div id="actions">
     <button id="btn-menu" type="button" title="Main Menu &amp; Worlds (Esc)">
@@ -422,6 +443,6 @@
     });
   </script>
 
-  <script type="module" src="./src/game.js?v=54"></script>
+  <script type="module" src="./src/game.js?v=64"></script>
 </body>
 </html>

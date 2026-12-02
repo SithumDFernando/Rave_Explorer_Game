@@ -10,8 +10,11 @@ export function loadRave(callbacks = {}) {
   const opts = typeof callbacks === 'function' ? { onLoaded: callbacks } : (callbacks || {});
   const { onLoaded, onProgress, onError } = opts;
   const loader = new GLTFLoader();
+  let modelUrl = './assets/models/Rave_Rigged.glb?v=10';
+  if (opts.model === 'rebuilt') modelUrl = './assets/models/Rave_Rebuilt.glb?v=5';
+  else if (opts.model === 'low-poly' || opts.lowPoly) modelUrl = './assets/models/Rave_LowPoly.glb?v=2';
   loader.load(
-    './assets/models/Rave_Rigged.glb?v=10',
+    modelUrl,
     (gltf) => {
       initializeRig(gltf);
       mixer.addEventListener('finished', (e) => {
@@ -51,7 +54,7 @@ export function loadRave(callbacks = {}) {
           } else if (isGuarding) {
             startUpperAction('Guard', 1.0);
           } else {
-            stopUpperAction();
+            stopUpperAction({ fade: opts.model === 'rebuilt' && e.action === upperActions['Punch_1'] });
           }
         }
       });
@@ -61,6 +64,9 @@ export function loadRave(callbacks = {}) {
         activeAction.play();
         setAnimationState({ animStateLabel: 'Idle' });
       }
+
+      // The blink clip only targets the eyes, so it can loop alongside any body action.
+      actions['Blink']?.play();
 
       if (onLoaded) onLoaded();
     },

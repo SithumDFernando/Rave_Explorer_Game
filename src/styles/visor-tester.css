@@ -1,0 +1,80 @@
+#visor-tester {
+  position: fixed;
+  top: max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem));
+  right: max(.75rem, env(safe-area-inset-right));
+  z-index: 12;
+  width: min(15rem, 54vw);
+  color: #e2e8f0;
+  background: #0b1422ed;
+  border: 1px solid #8e733b;
+  border-radius: .8rem;
+  box-shadow: 0 .4rem 1.25rem #0007;
+  font-size: .875rem;
+}
+
+#visor-tester summary {
+  padding: .56rem .68rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: #ffda88;
+}
+
+#visor-tester output {
+  float: right;
+  color: #d2d9e2;
+  font-variant-numeric: tabular-nums;
+}
+
+.visor-tester-controls {
+  display: grid;
+  gap: .35rem;
+  padding: 0 .52rem .52rem;
+}
+
+.visor-tester-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+}
+
+.visor-gesture-controls:not([hidden]) {
+  display: grid;
+  gap: .35rem;
+  padding-top: .45rem;
+  border-top: 1px solid #647087;
+}
+
+#visor-tester :is(button, select) {
+  min-height: 2.25rem;
+  min-width: 0;
+  padding: .2rem .32rem;
+  color: inherit;
+  background: #172337;
+  border: 1px solid #647087;
+  border-radius: .4rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+#visor-tester button:hover,
+#visor-tester button[aria-pressed="true"] {
+  background: #54401c;
+  border-color: #ffcf6d;
+}
+
+#visor-tester :focus-visible {
+  outline: 2px solid #ffda88;
+  outline-offset: 2px;
+}
+
+.visor-closeup #hud {
+  visibility: hidden;
+}
+
+@media (max-height: 26rem) and (orientation: landscape) {
+  #visor-tester {
+    width: min(13rem, 33vw);
+    max-height: calc(100dvh - 4rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+}
