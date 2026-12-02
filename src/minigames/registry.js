@@ -11,6 +11,7 @@ import { createFactoryFrenzyWorld } from './factoryFrenzy/world.js';
 import { createTheLabyrinthWorld } from './theLabyrinth/world.js';
 import { createBotBashWorld } from './botBash/world.js';
 import { createGhostProtocolWorld } from './ghostProtocol/world.js';
+import { createBeatCircuitWorld } from './beatCircuit/world.js';
 
 export const MINIGAME_LIST = [
   {
@@ -180,6 +181,20 @@ export const MINIGAME_LIST = [
     touchHint: 'Joystick Move • Use cover to hide • Grab cells & return to Extraction',
     implemented: true,
     worldFactory: (context) => createGhostProtocolWorld(context),
+  },
+  {
+    id: 'beat-circuit',
+    name: 'Beat Circuit',
+    subtitle: 'Rhythm Grid',
+    optional: true,
+    colorHex: '#c026d3',
+    colorInt: 0xc026d3,
+    scoreType: 'score',
+    objective: 'Step onto glowing directional pads on the beat! Score 900+ pts to pass.',
+    controlsHint: 'WASD Move • Q Dash • Step onto glowing pad as the ring closes',
+    touchHint: 'Joystick Move • Step onto the glowing pad as the white ring closes',
+    implemented: true,
+    worldFactory: (context) => createBeatCircuitWorld(context),
   },
 ];
 

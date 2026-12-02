@@ -16,7 +16,7 @@
 | **Phase 1: Central Hub & Framework** | Hub + Lifecycle | **COMPLETED** | Atrium, portals, `manager.js`, `registry.js`, `progress.js`, step collision tuning |
 | **Wave 1: Mini-games 01–03** | Core Mechanics | **COMPLETED** | Skybound, Catapult & The Vault completed |
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
-| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, Ghost Protocol & Bot Bash implemented; launched via Hub Directory Kiosk |
+| **Optional Bonus Arcade** | Hub Kiosk Extras | **IN PROGRESS** | Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, Ghost Protocol, Beat Circuit & Bot Bash implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
 
 ---
@@ -176,6 +176,10 @@
   - [x] Dark blue stealth warehouse with tall cover blocks (`boxColliders` + `cameraColliders` + raycast occluders), Extraction Pad (`prop_item_holder.gltf`), and Security Override Terminal (`prop_computer.gltf`).
   - [x] 2 patrolling EyeDrones (`enemy_eyedrone.gltf`) and 2 sweeping fixed cameras with matched 3D additive scanner cones, line-of-sight occlusion raycasting, and hysteresis warning meter.
   - [x] 2 grabbable Energy Cells (`alpha`, `beta`) with extraction completion and full alarm reset (clears held cell, restores unextracted cells, returns Rave to spawn).
+- [x] **12. Beat Circuit (`src/minigames/beatCircuit/`)**
+  - [x] Spec reference: `docs/rave-explorer-design/minigames/12-beat-circuit.md`.
+  - [x] Purple arcade dance grid (`16m × 16m`) with perimeter colliders, pulsing beat pillars (`prop_light_wide.gltf`), and 4 directional floor pads (`N`, `E`, `S`, `W`).
+  - [x] Synchronized 90 BPM rhythm scheduler with 3-beat countdown, shrinking approach rings, ±140ms Perfect / ±280ms Good timing windows, single-event-per-beat scoring, and `900+` pt win threshold.
 - [x] **13. Bot Bash (`src/minigames/botBash/`)**
   - [x] Spec reference: `docs/rave-explorer-design/minigames/13-bot-bash.md`.
   - [x] Compact 3×3 target socket arena (`15m × 15m`) with perimeter colliders and clear space for spin kicks and ground slams.
