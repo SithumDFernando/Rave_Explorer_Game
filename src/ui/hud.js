@@ -1,9 +1,13 @@
+const hudWorldNameEl   = document.getElementById('hud-world-name');
 const animStateEl      = document.getElementById('anim-state');
 const statLabel1El     = document.getElementById('stat-label-1');
 const statLabel2El     = document.getElementById('stat-label-2');
 const carriedCountEl   = document.getElementById('carried-count');
 const coreCountEl      = document.getElementById('core-count');
 const objectiveEl      = document.getElementById('objective');
+const tutorialPanelEl  = document.getElementById('tutorial-panel');
+const tutorialProgressEl = document.getElementById('tutorial-progress');
+const tutorialListEl   = document.getElementById('tutorial-list');
 const victoryBannerEl  = document.getElementById('victory-banner');
 const aimReticleEl     = document.getElementById('aim-reticle');
 const aimChargeFillEl  = document.getElementById('aim-charge-fill');
@@ -17,10 +21,13 @@ const doorStatusBadge  = document.getElementById('terminal-door-status');
 const btnCloseTerminal = document.getElementById('btn-close-terminal');
 const btnTerminalClose = document.getElementById('btn-terminal-close');
 const btnTerminalDoor  = document.getElementById('btn-terminal-door');
-const worldSelectEl    = document.getElementById('world-select');
+const btnMenu          = document.getElementById('btn-menu');
 const btnWave          = document.getElementById('btn-wave');
 const btnReset         = document.getElementById('btn-reset');
+const btnResetLabel    = document.getElementById('btn-reset-label');
 const loadingEl        = document.getElementById('loading');
+const loadingTextEl    = document.getElementById('loading-text');
+const loadingBarFillEl = document.getElementById('loading-bar-fill');
 let toastTimer = 0;
 let onTerminalDoorToggle = null;
 
@@ -138,26 +145,59 @@ export const hud = {
   },
 
   setWorldSelection(worldId, resetButtonLabel, worldName) {
-    if (btnReset && resetButtonLabel) btnReset.textContent = resetButtonLabel;
-    if (worldSelectEl) {
-      worldSelectEl.querySelector('[data-active-minigame]')?.remove();
-      if (!Array.from(worldSelectEl.options).some((option) => option.value === worldId)) {
-        const active = new Option(worldName, worldId);
-        active.dataset.activeMinigame = '';
-        active.disabled = true;
-        worldSelectEl.prepend(active);
-      }
-      worldSelectEl.value = worldId;
+    if (hudWorldNameEl && (worldName || worldId)) {
+      hudWorldNameEl.textContent = worldName || worldId;
+    }
+    if (resetButtonLabel) {
+      if (btnResetLabel) btnResetLabel.textContent = resetButtonLabel;
+      else if (btnReset) btnReset.textContent = resetButtonLabel;
     }
   },
 
-  bindControls({ onWave, onReset, onWorldChange }) {
-    if (btnWave && onWave) btnWave.addEventListener('click', onWave);
-    if (btnReset && onReset) btnReset.addEventListener('click', onReset);
-    if (worldSelectEl && onWorldChange) {
-      worldSelectEl.addEventListener('change', (e) => {
-        onWorldChange(e.target.value);
-        worldSelectEl.blur();
+  setTutorialChecklist(steps = []) {
+    if (!tutorialPanelEl || !tutorialListEl) return;
+    tutorialPanelEl.classList.remove('hidden');
+    const doneCount = steps.filter((s) => s.done).length;
+    if (tutorialProgressEl) {
+      tutorialProgressEl.textContent = `${doneCount} / ${steps.length}`;
+    }
+    tutorialListEl.replaceChildren(
+      ...steps.map((step) => {
+        const li = document.createElement('li');
+        li.className = step.done ? 'tutorial-step done' : 'tutorial-step';
+        const check = document.createElement('span');
+        check.className = 'tutorial-check';
+        check.textContent = step.done ? '✓' : '';
+        const text = document.createElement('span');
+        text.textContent = step.label;
+        li.append(check, text);
+        return li;
+      })
+    );
+  },
+
+  hideTutorialChecklist() {
+    if (tutorialPanelEl) tutorialPanelEl.classList.add('hidden');
+    if (tutorialListEl) tutorialListEl.replaceChildren();
+  },
+
+  bindControls({ onWave, onReset, onMenu }) {
+    if (btnMenu && onMenu) {
+      btnMenu.addEventListener('click', () => {
+        btnMenu.blur();
+        onMenu();
+      });
+    }
+    if (btnWave && onWave) {
+      btnWave.addEventListener('click', () => {
+        btnWave.blur();
+        onWave();
+      });
+    }
+    if (btnReset && onReset) {
+      btnReset.addEventListener('click', () => {
+        btnReset.blur();
+        onReset();
       });
     }
     if (btnCloseTerminal) btnCloseTerminal.addEventListener('click', () => hud.closeTerminalModal());
@@ -173,10 +213,11 @@ export const hud = {
     if (!loadingEl) return;
     if (xhr.lengthComputable && xhr.total > 0) {
       const pct = Math.round((xhr.loaded / xhr.total) * 100);
-      loadingEl.textContent = `Loading Rave_Rigged.glb (${pct}%)...`;
+      if (loadingBarFillEl) loadingBarFillEl.style.width = `${Math.max(12, pct)}%`;
+      if (loadingTextEl) loadingTextEl.textContent = `Loading Rave Rig (${pct}%)...`;
     } else if (xhr.loaded > 0) {
       const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
-      loadingEl.textContent = `Loading Rave_Rigged.glb (${mb} MB)...`;
+      if (loadingTextEl) loadingTextEl.textContent = `Loading Rave Rig (${mb} MB)...`;
     }
   },
 

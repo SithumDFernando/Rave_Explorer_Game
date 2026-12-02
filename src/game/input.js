@@ -118,16 +118,29 @@ export function bindInput() {
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
-      const hadOpenModal = minigameManager.modalOpen;
+      const hadSubModal = minigameManager.modalOpen ||
+        ui.isTerminalModalOpen?.() ||
+        ui.isControlsModalOpen?.();
       ui.closeTerminalModal();
       minigameManager.closeModals();
       clearInputKeys();
-      if (!hadOpenModal && minigameManager.isInMinigame()) {
+      if (hadSubModal) {
+        return;
+      }
+      if (ui.isMainMenuOpen?.()) {
+        if (ui.canResumeFromMenu?.()) {
+          ui.closeMainMenu();
+        }
+        return;
+      }
+      if (minigameManager.isInMinigame()) {
         if (minigameManager.isPaused()) {
           minigameManager.resumeMinigame();
         } else if (minigameManager.isPlaying()) {
           minigameManager.pauseMinigame();
         }
+      } else {
+        ui.openMainMenu?.({ canResume: true, activeWorldId: activeWorld.id });
       }
       return;
     }
@@ -139,12 +152,18 @@ export function bindInput() {
         clearInputKeys();
         return;
       }
-      if (!minigameManager.isInputSuppressed()) {
+      if (!minigameManager.isInputSuppressed() || (ui.isMainMenuOpen?.() && !minigameManager.modalOpen)) {
         e.preventDefault();
         clearInputKeys();
         minigameManager.openControlsModal();
         return;
       }
+    }
+
+    if (ui.isMainMenuOpen?.() && !minigameManager.modalOpen && e.code === 'KeyE') {
+      e.preventDefault();
+      triggerWave();
+      return;
     }
 
     if (minigameManager.isInputSuppressed()) {

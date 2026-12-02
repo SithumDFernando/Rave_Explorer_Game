@@ -33,15 +33,58 @@ bindInput();
 ui.bindControls({
   onWave: triggerWave,
   onReset: resetGame,
-  onWorldChange: (worldId) => {
+  onMenu: () => {
+    if (minigameManager.isInMinigame()) {
+      minigameManager.pauseMinigame();
+      return;
+    }
+    clearInputKeys();
+    ui.openMainMenu({ canResume: true, activeWorldId: activeWorld.id });
+  },
+});
+
+function closeMenuAndSnapCamera() {
+  ui.closeMainMenu();
+}
+
+ui.bindMainMenu({
+  onSelectWorld: (worldId) => {
+    ui.closeMainMenu();
     minigameManager.onSandboxWorldSwitch();
     switchWorld(worldId);
+  },
+  onResume: () => {
+    closeMenuAndSnapCamera();
+  },
+  onWave: () => {
+    triggerWave();
+  },
+  onControls: () => {
+    minigameManager.openControlsModal();
+  },
+  onDirectory: () => {
+    minigameManager.openKioskModal();
   },
 });
 
 // --- Main Loop ---
 const clock        = new THREE.Clock();
 let inputWasSuppressed = false;
+let wasMainMenuOpen = false;
+
+function updateMenuShowcaseCamera(raveObj, elapsed) {
+  if (!raveObj) return;
+  const frontAngle = raveObj.rotation.y + 0.32 + Math.sin(elapsed * 0.35) * 0.25;
+  const dist = 3.5;
+  controls.enabled = false;
+  controls.target.set(raveObj.position.x, raveObj.position.y + 0.85, raveObj.position.z);
+  camera.position.set(
+    raveObj.position.x + Math.sin(frontAngle) * dist,
+    raveObj.position.y + 1.55,
+    raveObj.position.z + Math.cos(frontAngle) * dist
+  );
+  camera.lookAt(controls.target);
+}
 
 function animate() {
   requestAnimationFrame(animate);
@@ -86,11 +129,26 @@ function animate() {
   }
 
   if (raveObj) {
-    ui.setAnimState(getAnimStateLabel());
-    updateInteractPrompt(raveObj);
+    const animLabel = getAnimStateLabel();
+    ui.setAnimState(animLabel);
+    if (ui.isMainMenuOpen()) {
+      ui.setMenuRaveState(animLabel);
+    } else {
+      updateInteractPrompt(raveObj);
+    }
   }
 
-  if (!activeWorld.instance?.updateCamera?.(camera, controls, raveObj, dt)) {
+  const menuOpen = ui.isMainMenuOpen();
+  if (wasMainMenuOpen && !menuOpen && raveObj && !minigameManager.isInMinigame()) {
+    controls.target.set(raveObj.position.x, raveObj.position.y + 0.8, raveObj.position.z);
+    camera.position.set(raveObj.position.x, raveObj.position.y + 3.0, raveObj.position.z + 4.4);
+    controls.enabled = true;
+  }
+  wasMainMenuOpen = menuOpen;
+
+  if (menuOpen) {
+    updateMenuShowcaseCamera(raveObj, elapsed);
+  } else if (!activeWorld.instance?.updateCamera?.(camera, controls, raveObj, dt)) {
     updateFollowCamera(raveObj, dt);
   }
 
@@ -105,6 +163,9 @@ loadRave({
   onLoaded: () => {
     ui.hideLoading();
     if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
+    if (!urlWorld) {
+      ui.openMainMenu({ canResume: false, activeWorldId: initialWorld });
+    }
   },
   onProgress: ui.setLoadingProgress,
   onError: ui.showLoadingError,

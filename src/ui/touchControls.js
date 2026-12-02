@@ -51,7 +51,13 @@ export function clearTouchControls() {
   touchMovement.sprinting = false;
 }
 
+function setTouchActive(active) {
+  touchActive = active;
+  document.body.classList.toggle('touch-ui', active);
+}
+
 export function updateTouchControls(world, { suppressed, playing, holding, ready }) {
+  if (coarsePointer.matches && !touchActive) setTouchActive(true);
   const mode = world?.id === 'deadeye' && world.overrideLocomotion ? 'turret' :
     Object.hasOwn(layouts, world?.id) ? world.id : 'sandbox';
   const nextMode = touchActive && !suppressed && ready ? mode : '';
@@ -75,11 +81,6 @@ export function updateTouchControls(world, { suppressed, playing, holding, ready
 }
 
 export function bindTouchControls({ onAction, onAimMove, onCancelInput }) {
-  function setTouchActive(active) {
-    touchActive = active;
-    document.body.classList.toggle('touch-ui', active);
-  }
-
   setTouchActive(coarsePointer.matches);
   coarsePointer.addEventListener('change', () => setTouchActive(coarsePointer.matches));
   window.addEventListener('pointerdown', (event) => {

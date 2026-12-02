@@ -14,6 +14,7 @@ import { scene } from '../../scene.js';
 import { initPhysicsCrates, initThrowableCubes } from './props.js';
 import { playChime } from '../../audio.js';
 import { spawnBurst } from '../../effects.js';
+import { jumpsUsed, isDashing, setThrowObserver, setCombatObserver } from '../../player.js';
 
 const CORE_POSITIONS = [
   [3.2, 1.65, -2.5],   // Top of Deck A1
@@ -37,14 +38,49 @@ export function createArenaWorld() {
   let carriedCount = 0;
   let depositedCount = 0;
   let victoryTriggered = false;
+  let tutorialCompleteAnnounced = false;
+  let uiRef = null;
+
+  const tutorialState = {
+    doubleJump: false,
+    dash: false,
+    throwProp: false,
+    combat: false,
+    deposit: false,
+  };
+
+  function syncTutorialChecklist(ui) {
+    const targetUi = ui || uiRef;
+    if (!targetUi?.setTutorialChecklist) return;
+    const steps = [
+      { id: 'doubleJump', label: 'Double Jump (Space × 2)', done: tutorialState.doubleJump },
+      { id: 'dash', label: 'Dash Boost (Q)', done: tutorialState.dash },
+      { id: 'throwProp', label: 'Grab & Throw Cube (G / R-Click)', done: tutorialState.throwProp },
+      { id: 'combat', label: 'Combat Move (F / V / C)', done: tutorialState.combat },
+      { id: 'deposit', label: 'Deposit Core at Beacon', done: tutorialState.deposit },
+    ];
+    targetUi.setTutorialChecklist(steps);
+    if (!tutorialCompleteAnnounced && steps.every((s) => s.done)) {
+      tutorialCompleteAnnounced = true;
+      playChime('victory');
+      targetUi.showToast('Training Complete! Open Menu to enter the Central Hub.', 4.5);
+    }
+  }
+
+  function markTutorialStep(key, ui) {
+    if (tutorialState[key]) return;
+    tutorialState[key] = true;
+    playChime('pickup');
+    syncTutorialChecklist(ui);
+  }
 
   function updateHudState(ui) {
     const victory = depositedCount === CORE_POSITIONS.length;
-    let objective = 'Collect Energy Cores & deposit at the Beacon';
+    let objective = 'Complete the Training Checklist & deposit Energy Cores';
     if (victory) {
-      objective = 'Objective Complete! All Cores Deposited!';
+      objective = 'Training Complete! Open Menu to explore other worlds.';
     } else if (carriedCount > 0) {
-      objective = `Return to Central Beacon to deposit (${carriedCount} carried)`;
+      objective = `Deposit Energy Core at the Central Beacon (${carriedCount} carried)`;
     }
     ui.setStats({
       carried: carriedCount,
@@ -75,25 +111,33 @@ export function createArenaWorld() {
 
   return {
     id: 'arena',
-    name: 'Arena Prototype',
+    name: 'Practice Arena',
     spawnPosition: new THREE.Vector3(0, 0, 3.0),
     spawnYaw: Math.PI,
-    resetButtonLabel: 'Reset Cores',
+    resetButtonLabel: 'Reset Practice',
 
     mount(ui) {
+      uiRef = ui;
       scene.background = new THREE.Color(0x141a24);
       scene.fog = new THREE.Fog(0x141a24, 16, 42);
       buildGeometry();
+      setThrowObserver(() => markTutorialStep('throwProp'));
+      setCombatObserver(() => markTutorialStep('combat'));
       this.reset(ui);
     },
 
     unmount() {
+      setThrowObserver(null);
+      setCombatObserver(null);
+      uiRef?.hideTutorialChecklist?.();
+      uiRef = null;
       unmountGeometry();
       cores.length = 0;
       floatingPads.length = 0;
     },
 
     reset(ui) {
+      uiRef = ui || uiRef;
       for (const c of cores) {
         if (c.parent) c.parent.remove(c);
       }
@@ -101,6 +145,10 @@ export function createArenaWorld() {
       carriedCount = 0;
       depositedCount = 0;
       victoryTriggered = false;
+      tutorialCompleteAnnounced = false;
+      for (const key of Object.keys(tutorialState)) {
+        tutorialState[key] = false;
+      }
 
       for (const [x, y, z] of CORE_POSITIONS) {
         const mesh = new THREE.Mesh(coreGeo, coreMat);
@@ -114,7 +162,8 @@ export function createArenaWorld() {
 
       initPhysicsCrates(worldGroup);
       initThrowableCubes(worldGroup);
-      updateHudState(ui);
+      updateHudState(uiRef);
+      syncTutorialChecklist(uiRef);
     },
 
     clampPosition(pos) {
@@ -152,6 +201,9 @@ export function createArenaWorld() {
 
       if (!raveObj) return;
 
+      if (jumpsUsed >= 2) markTutorialStep('doubleJump', ui);
+      if (isDashing) markTutorialStep('dash', ui);
+
       for (const c of cores) {
         if (!c.userData.collected) {
           const dx = raveObj.position.x - c.position.x;
@@ -175,6 +227,7 @@ export function createArenaWorld() {
           carriedCount = 0;
           spawnBurst(new THREE.Vector3(0, 0.9, 0), 0x22d3ee, 22, 4.2);
           updateHudState(ui);
+          markTutorialStep('deposit', ui);
 
           if (depositedCount === CORE_POSITIONS.length && !victoryTriggered) {
             victoryTriggered = true;

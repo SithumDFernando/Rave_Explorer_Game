@@ -1,8 +1,8 @@
 # Rave Explorer — Implementation Tasklist & Project TODO
 
-**Last Updated:** 1 December 2026
+**Last Updated:** 2 December 2026
 
-**Status:** Ready for creator playtest
+**Status:** Main Menu, HUD & Practice Arena Tutorial Complete
 
 **Design Reference:** [Central Hub & Mini-game Design](README.md) | [Phased Implementation Plan](implementation-plan.md)
 
@@ -18,6 +18,7 @@
 | **Wave 2: Mini-games 04–06** | Alternate Modes | **COMPLETED** | Overdrive (Runner), Deadeye (1st-person), Rampage (Combat) completed |
 | **Optional Bonus Arcade** | Hub Kiosk Extras | **COMPLETED** | All 8 optional mini-games (07–14) implemented; launched via Hub Directory Kiosk |
 | **Phase 3: Polish & Cross-Device Parity** | Polish / Release | **READY FOR PLAYTEST** | Audio, touch controls, and browser checks complete. Creator playtest pending. |
+| **Phase 4: Presentation & Main Menu** | 4-Stage UX Overhaul | **COMPLETED** | Start Menu, HUD/control symbols overhaul, Practice Arena tutorial & `Esc` flow |
 
 ---
 
@@ -188,3 +189,24 @@
   - [x] Spec reference: `docs/rave-explorer-design/minigames/14-gravity-golf.md`.
   - [x] 3-hole sci-fi mini-golf course (Straight Drive, Bank & Elevated Green, Chicane Gauntlet) with bank wall colliders, obstacles, and glowing cup targets.
   - [x] `throwableCubes` + `setThrowObserver` stroke counting, `2.0m` Lie Ring carry restriction, out-of-bounds `+1` penalty stroke recovery, and settle detection.
+
+---
+
+## Phase 4: Presentation, Main Menu & Practice Arena (4-Stage Transformation)
+
+- [x] **Stage 1: Title & Main Menu (`src/ui/mainMenu.js`, `src/styles/menu.css`, `index.html`)**
+  - [x] Layered `#main-menu` over a live 3D showcase camera (`updateMenuShowcaseCamera` in `src/game.js`) framing Rave on initial load (skipped only when `?world=` deep-link is used).
+  - [x] Replaced `#world-select` dropdown with instant-launch Environment Cards for **Central Hub** (`hub`), **Practice Arena** (`arena`), and **Scrapyard Oasis** (`outpost`), hiding the retired `scifi` playground from the player-facing menu.
+  - [x] Added live **Rave Status** pill and 6 district-colored **Core Tokens** pips synced with `src/minigames/progress.js`.
+  - [x] Added direct Main Menu actions for **Enter Central Hub / Resume Session**, **Wave (`E`)**, **Controls (`H`)**, and **Tokens & Trials** (Hub Directory).
+- [x] **Stage 2: HUD Declutter & Visual Control Symbols (`src/ui/hud.js`, `src/styles/hud.css`, `src/styles/controls.css`)**
+  - [x] Replaced raw `State:` telemetry with a world-name badge, live status dot pill, compact metric chips (`.stat-chip[hidden]` cleanly collapsed), and bottom-right **Menu / Wave / Reset** icon pills.
+  - [x] Upgraded `#controls-modal` into 4 categorized visual cards (**Movement & Traversal**, **Combat & Defense**, **Carry & Slingshot**, **World & Camera**) with sculpted keycaps and mouse-action badges.
+  - [x] Preserved context-specific mini-game control hints (`controlsHint` / `touchHint` from `src/minigames/registry.js`) and lightweight `[T]` interaction prompts.
+- [x] **Stage 3: Practice Arena Guided Tutorial (`src/worlds/arena/world.js`)**
+  - [x] Repurposed `Arena Prototype` into **Practice Arena** (`Reset Practice`) with a live 5-step **Training Checklist** (`#tutorial-panel`).
+  - [x] Tracked Double Jump (`Space × 2`), Dash Boost (`Q`), Grab & Throw (`G` / `R-Click` via `setThrowObserver`), Combat Move (`F` / `V` / `C` via `setCombatObserver`), and Beacon Core Deposit, with full cleanup on `unmount()`.
+- [x] **Stage 4: Unified Splash, `Esc` Flow & Theme Polish (`src/game/input.js`, `src/minigames/manager.js`)**
+  - [x] Upgraded `#loading` into a branded splash card with live load-progress bar transitioning smoothly into `#main-menu`.
+  - [x] Wired `Esc` and **Menu** button to open/close `#main-menu` outside mini-games while preserving sub-modal isolation and mini-game pause/resume.
+  - [x] Unified glass panels, typography, tabular numerals, and district accent colors across Main Menu, HUD, Kiosk, Portal, and Controls overlays.

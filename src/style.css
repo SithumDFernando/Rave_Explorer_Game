@@ -1,7 +1,8 @@
 @import './styles/base.css?v=37';
-@import './styles/hud.css?v=38';
+@import './styles/menu.css?v=1';
+@import './styles/hud.css?v=39';
 @import './styles/aim.css?v=37';
-@import './styles/controls.css?v=38';
+@import './styles/controls.css?v=39';
 @import './styles/dialogs.css?v=38';
 @import './styles/vault.css?v=37';
-@import './styles/touch.css?v=1';
+@import './styles/touch.css?v=2';

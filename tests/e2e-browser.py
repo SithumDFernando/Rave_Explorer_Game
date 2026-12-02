@@ -131,12 +131,38 @@ def main():
                 if ev("Boolean(document.querySelector('canvas'))"):
                     break
 
+            if os.environ.get('RAVE_QA_SCREENSHOTS'):
+                call('Emulation.setDeviceMetricsOverride', {
+                    'width': 1280, 'height': 720, 'deviceScaleFactor': 1, 'mobile': False,
+                })
+                for _ in range(40):
+                    if ev("!document.querySelector('#main-menu')?.classList.contains('hidden')"):
+                        break
+                    time.sleep(0.15)
+                time.sleep(0.3)
+                qa_dir = pathlib.Path(os.environ['RAVE_QA_SCREENSHOTS'])
+                (qa_dir / 'main-menu-desktop.png').write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+                ev("document.querySelector('#btn-menu-controls')?.click()")
+                time.sleep(0.15)
+                (qa_dir / 'controls-modal-desktop.png').write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+                ev("document.querySelector('#btn-controls-close')?.click()")
+                ev("document.querySelector('.world-card[data-world=\"arena\"]')?.click()")
+                time.sleep(0.3)
+                (qa_dir / 'practice-arena-desktop.png').write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+                ev("import('/src/game/worldSwitch.js').then(({switchWorld}) => switchWorld('hub'))")
+                ev("import('/src/ui.js').then(({ui}) => ui.openMainMenu({ canResume: false, activeWorldId: 'hub' }))")
+                call('Emulation.setDeviceMetricsOverride', {
+                    'width': 640, 'height': 480, 'deviceScaleFactor': 1, 'mobile': False,
+                })
+
             report = ev("""(async () => {
               const p = await import('/src/player.js');
               const w = await import('/src/worlds/worldState.js');
               const { ui } = await import('/src/ui.js');
               const { minigameManager: m } = await import('/src/minigames/manager.js');
               const { camera, renderer, scene } = await import('/src/scene.js');
+
+              const { switchWorld } = await import('/src/game/worldSwitch.js');
 
               for (let i = 0; i < 120 && !p.getRave(); i++) {
                 await new Promise(r => setTimeout(r, 100));
@@ -150,6 +176,21 @@ def main():
               if (exportsCount !== 109) throw new Error(`Expected 109 player exports, got ${exportsCount}`);
               if (clipsCount !== 17) throw new Error(`Expected 17 animation clips, got ${clipsCount}`);
 
+              // 0. Main Menu boot, Wave preview, and World Card switching
+              const mainMenu = document.querySelector('#main-menu');
+              if (!mainMenu || mainMenu.classList.contains('hidden')) {
+                throw new Error('Main Menu should be open on initial boot');
+              }
+              if (document.querySelector('#menu-token-count')?.textContent !== '0 / 6') {
+                throw new Error('Main Menu token counter should initialize at 0 / 6');
+              }
+              document.querySelector('#btn-menu-wave').click();
+              for (let i = 0; i < 10; i++) p.updatePlayer(1/60, i/60, {}, camera, w.activeWorld.instance);
+              ui.setMenuRaveState(p.getAnimStateLabel());
+              if (document.querySelector('#menu-rave-state')?.textContent !== 'Wave') {
+                throw new Error('Main Menu Wave button did not trigger Rave Wave state');
+              }
+
               const counts = () => [
                 w.activeWorld.id,
                 w.boxColliders.length,
@@ -161,9 +202,14 @@ def main():
               ];
 
               const selectWorld = (id) => {
-                const e = document.querySelector('#world-select');
-                e.value = id;
-                e.dispatchEvent(new Event('change'));
+                if (['hub', 'arena', 'outpost'].includes(id)) {
+                  document.querySelector('#btn-menu').click();
+                  document.querySelector(`#menu-world-cards .world-card[data-world="${id}"]`).click();
+                } else {
+                  ui.closeMainMenu();
+                  m.onSandboxWorldSwitch();
+                  switchWorld(id);
+                }
               };
 
               // 1. Sandbox worlds & interactions
@@ -171,6 +217,9 @@ def main():
               for (const id of ['arena', 'scifi', 'outpost', 'hub']) {
                 selectWorld(id);
                 worldCounts[id] = counts();
+              }
+              if (!document.querySelector('#tutorial-panel')?.classList.contains('hidden')) {
+                throw new Error('Tutorial checklist should be hidden outside Practice Arena');
               }
 
               selectWorld('scifi');
@@ -197,6 +246,7 @@ def main():
               reset(); p.triggerVictory(); step(10);
               if (p.getAnimStateLabel() !== 'Victory') throw new Error('Victory animation did not activate');
               reset(); p.triggerDash(); step(6);
+              w.activeWorld.instance.update(1/60, 0, p.getRave(), ui, p.triggerVictory);
               if (!p.isDashing) throw new Error('Dash did not activate');
               reset(); p.triggerDodgeRoll(); step(6);
               if (!p.isDodging) throw new Error('DodgeRoll did not activate');
@@ -212,6 +262,7 @@ def main():
               step(15, { forward: 1, strafe: 0, sprinting: true });
               p.triggerJump(); step(6);
               p.triggerJump(); step(4);
+              w.activeWorld.instance.update(1/60, 0, p.getRave(), ui, p.triggerVictory);
               if (p.jumpsUsed !== 2) throw new Error('Double jump did not trigger');
               p.triggerGroundSlam(); step(35);
               if (!p.isGrounded) throw new Error('Ground slam did not land');
@@ -230,6 +281,12 @@ def main():
               p.updateDynamicObjects(1/60, w.activeWorld.instance);
               if (p.heldObject !== null || obj.userData.vel.lengthSq() < 1) {
                 throw new Error('Slingshot throw failed to impart velocity');
+              }
+              // Verify Practice Arena Tutorial checklist progresses as skills are performed
+              w.activeWorld.instance.update(1/60, 0, p.getRave(), ui, p.triggerVictory);
+              const tutDone = document.querySelectorAll('#tutorial-list .tutorial-step.done').length;
+              if (document.querySelector('#tutorial-panel')?.classList.contains('hidden') || tutDone < 4) {
+                throw new Error(`Practice Arena tutorial checklist did not track skills: done=${tutDone}`);
               }
 
               // 3. Skybound E2E completion & Controls modal pause/resume
@@ -825,7 +882,7 @@ def main():
               // 7. 20 rapid hub returns & async load / WebGL memory hygiene
               // Warm one rendered cycle first so shared caches settle, then verify zero leaks across cycles
               const waitForHubAssets = async () => {
-                for (let i = 0; i < 50 && w.cylinderColliders.length < 78; i++) {
+                for (let i = 0; i < 50 && (w.boxColliders.length < 5 || w.cylinderColliders.length < 78); i++) {
                   await new Promise(r => setTimeout(r, 100));
                 }
               };
@@ -884,6 +941,7 @@ def main():
               const { renderer, scene, camera, controls } = await import('/src/scene.js');
               const { activeWorld } = await import('/src/worlds/worldState.js');
               const { minigameManager: m } = await import('/src/minigames/manager.js');
+              const { ui } = await import('/src/ui.js');
               const gl = renderer.getContext();
               const debug = gl.getExtension('WEBGL_debug_renderer_info');
               window.auditRenderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
@@ -909,9 +967,10 @@ def main():
               });
               window.measureDrawCalls = async (id) => {
                 if (['hub', 'arena', 'scifi', 'outpost'].includes(id)) {
-                  const select = document.querySelector('#world-select');
-                  select.value = id;
-                  select.dispatchEvent(new Event('change'));
+                  const { switchWorld } = await import('/src/game/worldSwitch.js');
+                  ui.closeMainMenu();
+                  m.onSandboxWorldSwitch();
+                  switchWorld(id);
                 } else {
                   m.enterMinigame(id);
                 }
@@ -984,6 +1043,7 @@ def main():
                 viewports[f'{w_px}x{h_px}'] = ev("""(async () => {
                   const { camera, renderer } = await import('/src/scene.js');
                   window.dispatchEvent(new Event('resize'));
+                  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                   const hud = document.querySelector('#hud').getBoundingClientRect();
                   const actions = document.querySelector('#actions').getBoundingClientRect();
                   const canvas = document.querySelector('canvas').getBoundingClientRect();
@@ -1016,6 +1076,7 @@ def main():
               const player = await import('/src/player.js');
               const world = await import('/src/worlds/worldState.js');
               const { ui } = await import('/src/ui.js');
+              ui.closeMainMenu();
               window.touchAudit = { manager, player, world, ui };
               window.touchAudioVoices = 0;
               window.audioResumes = [];
@@ -1083,7 +1144,7 @@ def main():
                 'rampage': ['attack', 'kick', 'guard'],
             }.items():
                 ev(f'touchAudit.manager.enterMinigame({json.dumps(game)})')
-                time.sleep(0.2)
+                ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
                 for button in [*controls, 'pause']:
                     point(action(button))
                 if game == 'rampage':
@@ -1155,12 +1216,15 @@ def main():
                     break
                 time.sleep(0.15)
             assert ev("document.querySelector('#core-count')?.textContent === '6 / 6'"), 'Hub progress was lost on reload'
+            assert ev("document.querySelector('#menu-token-count')?.textContent === '6 / 6'") or ev("import('/src/ui.js').then(({ui}) => { ui.openMainMenu({ canResume: false }); return document.querySelector('#menu-token-count')?.textContent === '6 / 6'; })"), 'Main Menu token count did not persist on reload'
             best_results = ev("""(async () => {
               const { minigameManager: m } = await import('/src/minigames/manager.js');
+              const { ui } = await import('/src/ui.js');
+              ui.closeMainMenu();
               m.openKioskModal();
               return [...document.querySelectorAll('.kiosk-card-meta')].map(el => el.textContent);
             })()""")
-            assert len(best_results) == 11 and all('Best: --' not in best for best in best_results[:6]), best_results
+            assert len(best_results) == 14 and all('Best: --' not in best for best in best_results[:6]), best_results
             assert any('Conveyor Sorting' in best and 'Best: --' not in best for best in best_results[6:]), best_results
             assert any('Maze Navigation' in best and 'Best: --' not in best for best in best_results[6:]), best_results
             assert any('Whack-a-Bot Arena' in best and 'Best: --' not in best for best in best_results[6:]), best_results

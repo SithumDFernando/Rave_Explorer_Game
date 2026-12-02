@@ -5,6 +5,20 @@
 
 ---
 
+## Main Menu, HUD Overhaul & Practice Arena Tutorial (2 December 2026)
+
+- Added a **Main Menu & Branded Loading Splash** (`src/ui/mainMenu.js`, `src/styles/menu.css`, `index.html`) layered over a live 3D showcase camera (`src/game.js`), featuring:
+  - Live Rave status pill and 6 district-colored Core Token progress pips synced with `src/minigames/progress.js`.
+  - Direct **Wave (E)** emote trigger, **Controls (H)** modal, and **Tokens & Trials** directory access right from the menu.
+  - Instant environment selection cards for **Central Hub** (`hub`), **Practice Arena** (`arena`), and **Scrapyard Oasis** (`outpost`), while hiding the retired `scifi` playground from the player-facing menu.
+- Decluttered the gameplay HUD (`src/ui/hud.js`, `src/styles/hud.css`, `src/styles/controls.css`):
+  - Replaced the debug `State:` telemetry and `<select id="world-select">` dropdown with a world-name badge, compact live status pill, metric chips, and bottom-right **Menu / Wave / Reset** icon pills.
+  - Redesigned `#controls-modal` into 4 categorized visual cards (**Movement & Traversal**, **Combat & Defense**, **Carry & Slingshot**, **World & Camera**) with sculpted keycaps and mouse-action badges.
+  - Wired `Esc` (`src/game/input.js`, `src/minigames/manager.js`) to open/close the Main Menu outside mini-games while preserving sub-modal and mini-game pause isolation.
+- Repurposed **Arena Prototype** (`src/worlds/arena/world.js`) into **Practice Arena**, adding a 5-step **Training Checklist** (`#tutorial-panel`) tracking Double Jump, Dash Boost, Grab & Throw (`setThrowObserver`), Combat Move (`setCombatObserver`), and Beacon Core Deposit.
+
+---
+
 ## Optional Mini-Games: Bonus Arcade (1 December 2026)
 
 - Added **Bonus Arcade (Optional)** support in `src/minigames/registry.js`, `src/ui/minigameDialogs.js`, and `src/styles/dialogs.css` so optional mini-games launch directly from the Hub Directory Kiosk without modifying the 6-portal Central Hub layout or `Tokens: X / 6` counter.

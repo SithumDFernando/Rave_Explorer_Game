@@ -87,7 +87,7 @@ class MinigameManager {
   }
 
   isInputSuppressed() {
-    if (this.modalOpen || this.ui?.isTerminalModalOpen?.()) return true;
+    if (this.modalOpen || this.ui?.isTerminalModalOpen?.() || this.ui?.isMainMenuOpen?.()) return true;
     return (
       this.state === LIFECYCLE.READY ||
       this.state === LIFECYCLE.PAUSED ||
@@ -195,6 +195,7 @@ class MinigameManager {
     const game = getMinigameById(gameId);
     if (!game) return;
     this.closeModals();
+    this.ui?.closeMainMenu?.();
 
     if (!game.implemented || typeof game.worldFactory !== 'function') {
       this.ui?.showToast(`${game.name} (${game.subtitle}) is scheduled in a later step!`, 3.2);
