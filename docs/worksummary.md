@@ -1,6 +1,7 @@
 # Rave Explorer — Work Summary
 
 ## Project Overview
+
 **Rave Explorer** is a 3D character & browser-game prototype featuring **Rave**, a chibi humanoid mecha robot, built in **Blender 5.0** and rendered in the browser with **Three.js**.
 
 ---
@@ -95,6 +96,7 @@ Rave_explorer/
 ---
 
 ## 1. Character Mesh & Rigging (`assets/blender/rave_v0.blend`)
+
 - **Mesh Preparation (`Mesh_0`)**:
   - Grounded so the bottom of the feet sit at `Z = 0.0` and centered on `X = 0.0` (`1.90 m` wide, `1.33 m` tall, facing `-Y`).
   - Single-material PBR setup (`Material_0` with 2048×2048 base color, ORM, and normal maps).
@@ -111,31 +113,33 @@ Rave_explorer/
 ---
 
 ## 2. Animations (`assets/models/Rave_Rigged.glb`)
+
 Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True`, `export_bake_animation=True`) so each action bakes cleanly without NLA track bleed:
 
-| Action | Frames (24 fps) | Description |
-| :--- | :--- | :--- |
-| **`Idle`** | `1–61` (2.5 s loop) | Natural standing posture with arms at sides, inward-facing palms, relaxed curled fingers, subtle breathing bob, gentle head look, and soft ear-flap motion. |
-| **`Walk`** | `1–25` (1.0 s loop) | Human-like stride with opposite forward/backward arm swing, natural forward elbow flexion, knee flexion, heel-to-toe foot pitch, pelvis bounce, and torso counter-twist. |
-| **`Run`** | `1–17` (0.67 s loop) | Athletic sprint cycle with opposite arm/leg swing, forward elbow flexion (+X), high knee drive, straight forward reach, double-bounce pelvis, and aerodynamic swept-back ear flaps. |
-| **`Jump_Start`** | `1–7` (0.25 s) | Anticipation crouch into explosive upward launch with forward-flung arms and lead knee drive. |
-| **`Jump_Air`** | `1–17` (0.67 s loop) | Hero mid-air tuck with high front knee, forward bent elbows, and fluttering ear flaps. |
-| **`Jump_Land`** | `1–9` (0.33 s) | Landing squash absorption and smooth recovery to `Idle`. |
-| **`Dash`** | `1–13` (0.50 s) | High-speed forward lunge burst with arms tucked along hips and ear flaps pinned back. |
-| **`Wave`** | `1–49` (2.0 s) | Arm-only friendly wave (left arm raises to head height with open fingers waving side-to-side; legs, hips, torso, and right arm remain still). |
-| **`Victory`** | `1–49` (2.0 s) | Celebratory anticipation crouch into joyful hop with dual-arm fist pump, perked ear flaps, second bounce pump, and smooth return to `Idle`. |
-| **`Punch_1`** | `1–11` (0.42 s) | Fast Left Jab with torso twist, pronated fist, and right hand guard (upper-body masked). |
-| **`Punch_2`** | `1–13` (0.50 s) | Hard Right Cross with counter-twist and left hand guard (upper-body masked). |
-| **`Punch_3`** | `1–17` (0.67 s) | Heavy Upward Shoryuken / Uppercut finisher with skyward drive (upper-body masked). |
-| **`Spin_Kick`** | `1–19` (0.75 s) | Full-body 360° spinning roundhouse leg sweep with radial knockback. |
-| **`Ground_Slam_Dive`** | `1–9` (0.33 s loop) | Aerodynamic downward dive with both fists aimed at the floor. |
-| **`Ground_Slam_Impact`** | `1–13` (0.50 s) | Deep superhero crouch smashing both fists into the floor with recovery. |
-| **`Guard`** | `1–13` (0.50 s loop) | Crossed-forearm defensive stance projecting a hexagonal cyan energy barrier (upper-body masked). |
-| **`Frontflip`** | `1–15` (0.58 s) | Tucked 360° forward somersault for double jump with cyan thruster ring. |
+| Action                   | Frames (24 fps)      | Description                                                                                                                                                                         |
+| :----------------------- | :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Idle`**               | `1–61` (2.5 s loop)  | Natural standing posture with arms at sides, inward-facing palms, relaxed curled fingers, subtle breathing bob, gentle head look, and soft ear-flap motion.                         |
+| **`Walk`**               | `1–25` (1.0 s loop)  | Human-like stride with opposite forward/backward arm swing, natural forward elbow flexion, knee flexion, heel-to-toe foot pitch, pelvis bounce, and torso counter-twist.            |
+| **`Run`**                | `1–17` (0.67 s loop) | Athletic sprint cycle with opposite arm/leg swing, forward elbow flexion (+X), high knee drive, straight forward reach, double-bounce pelvis, and aerodynamic swept-back ear flaps. |
+| **`Jump_Start`**         | `1–7` (0.25 s)       | Anticipation crouch into explosive upward launch with forward-flung arms and lead knee drive.                                                                                       |
+| **`Jump_Air`**           | `1–17` (0.67 s loop) | Hero mid-air tuck with high front knee, forward bent elbows, and fluttering ear flaps.                                                                                              |
+| **`Jump_Land`**          | `1–9` (0.33 s)       | Landing squash absorption and smooth recovery to `Idle`.                                                                                                                            |
+| **`Dash`**               | `1–13` (0.50 s)      | High-speed forward lunge burst with arms tucked along hips and ear flaps pinned back.                                                                                               |
+| **`Wave`**               | `1–49` (2.0 s)       | Arm-only friendly wave (left arm raises to head height with open fingers waving side-to-side; legs, hips, torso, and right arm remain still).                                       |
+| **`Victory`**            | `1–49` (2.0 s)       | Celebratory anticipation crouch into joyful hop with dual-arm fist pump, perked ear flaps, second bounce pump, and smooth return to `Idle`.                                         |
+| **`Punch_1`**            | `1–11` (0.42 s)      | Fast Left Jab with torso twist, pronated fist, and right hand guard (upper-body masked).                                                                                            |
+| **`Punch_2`**            | `1–13` (0.50 s)      | Hard Right Cross with counter-twist and left hand guard (upper-body masked).                                                                                                        |
+| **`Punch_3`**            | `1–17` (0.67 s)      | Heavy Upward Shoryuken / Uppercut finisher with skyward drive (upper-body masked).                                                                                                  |
+| **`Spin_Kick`**          | `1–19` (0.75 s)      | Full-body 360° spinning roundhouse leg sweep with radial knockback.                                                                                                                 |
+| **`Ground_Slam_Dive`**   | `1–9` (0.33 s loop)  | Aerodynamic downward dive with both fists aimed at the floor.                                                                                                                       |
+| **`Ground_Slam_Impact`** | `1–13` (0.50 s)      | Deep superhero crouch smashing both fists into the floor with recovery.                                                                                                             |
+| **`Guard`**              | `1–13` (0.50 s loop) | Crossed-forearm defensive stance projecting a hexagonal cyan energy barrier (upper-body masked).                                                                                    |
+| **`Frontflip`**          | `1–15` (0.58 s)      | Tucked 360° forward somersault for double jump with cyan thruster ring.                                                                                                             |
 
 ---
 
 ## 3. Browser Game Prototype (`index.html`, `style.css`, `main.js`)
+
 - **Rendering & Arena**: Three.js (`v0.170.0` via ES module importmap), soft shadows, ACES Filmic tone mapping, circular workshop floor with grid, perimeter pillars, elevated sci-fi platforms, floating metal pads, a sloped ramp, crate obstacles, and a Central Deposit Beacon.
 - **Collision & Platforming Physics**: AABB horizontal & vertical box collision plus sloped ramp interpolation (`getSupportHeight` and `resolveHorizontalCollisions`), allowing Rave to run up ramps, jump onto multi-tier platforms, and bonk ceilings.
 - **Character Controller & Locomotion State Machine**:
@@ -164,6 +168,7 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 ---
 
 ## 4. Multi-World Architecture & Sci-Fi Asset Exploration Playground
+
 - **World Switcher (`src/worlds/worldState.js`, `src/worlds/arenaWorld.js`, `src/worlds/scifiPlayground.js`)**:
   - Preserved the original circular platforming arena in `src/worlds/arenaWorld.js` and added a HUD **World Selector** (`#world-select`) to switch dynamically between **Arena Prototype** and **Sci-Fi Playground** without modifying `assets/models/Rave_Rigged.glb`.
   - Routed world colliders, dynamic physics props, interactables, and indoor camera-wall raycast clamping through `src/worlds/worldState.js`.
@@ -204,7 +209,7 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - Implemented the **Skybound** vertical parkour course featuring a safe practice deck, timed Start Gate, 5 sequential checkpoints, 2 upward launch pads (`launchPlayer`), 2 moving platforms with grounded player displacement carry, 2 optional advanced shortcuts, 6 collectible Sky Shards, a fall-out reset plane, `assets/kits/nature_ruins/` ruins props with tight colliders, and a Summit Finish Ring awarding the Skybound completion token.
   - Extended `src/player.js` (`baseFloorY` void support, `launchPlayer`), `src/scene.js` (`camera.far = 250`, `setAtmosphere` / `resetAtmosphere`, shadow frustum calibration), `src/audio.js` (`launch`, `checkpoint`, `fall` chimes), and `src/ui.js` (dynamic HUD stat labels).
 - **Wave 1 Mini-Game 02 — Catapult (`src/minigames/catapultWorld.js`, `src/player.js`, `src/minigames/manager.js`, `src/audio.js`)**:
-  - Implemented the **Catapult** 3D slingshot proving range featuring an orange industrial launch bay, 3 projectile dispenser types (fast Energy Orb, Heavy Impact Crate, AOE Blast Canister), 3 authored target layouts (*Open Proving Range*, *Elevated Towers*, *Armored Cover*) with 5 shots per layout, bullseye ring multiplier scoring (`100` / `200` / `350` pts + spare shot bonus), destructible crate/barrel stacks, swept segment collision checks preventing bounce double-scoring, and `setThrowObserver` / `locked` ammo hooks in `src/player.js`.
+  - Implemented the **Catapult** 3D slingshot proving range featuring an orange industrial launch bay, 3 projectile dispenser types (fast Energy Orb, Heavy Impact Crate, AOE Blast Canister), 3 authored target layouts (_Open Proving Range_, _Elevated Towers_, _Armored Cover_) with 5 shots per layout, bullseye ring multiplier scoring (`100` / `200` / `350` pts + spare shot bonus), destructible crate/barrel stacks, swept segment collision checks preventing bounce double-scoring, and `setThrowObserver` / `locked` ammo hooks in `src/player.js`.
 - **Wave 1 Mini-Game 03 — The Vault & Stuck Key Prevention (`src/minigames/vaultWorld.js`, `src/game.js`, `src/player.js`, `src/ui.js`, `src/audio.js`, `src/style.css`, `index.html`)**:
   - **Ghost Forward Walking / Stuck Keys Fix**: Added robust `window.blur`, `window.focus`, `document.visibilitychange`, and `pointercancel` listeners clearing active keys; prevented default on `AltLeft`/`AltRight` to avoid Windows browser focus hijacking; added self-healing guard in `readMovementInput()` clearing keys when focus is lost or modals are open; reset `moveVec`, `dashDir`, and `dodgeDir` in `resetPlayer()`.
   - **The Vault Escape Room**: Built the complete cyber-violet/cyan research security bunker world conforming to the unified mini-game lifecycle interface:
@@ -245,6 +250,7 @@ The browser still boots through `src/game.js`. Input, camera follow, interaction
 Each active world and mini-game has a feature folder with a `world.js` entry. The previous world module paths re-export their original APIs. Skybound, Catapult, The Vault, Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, and Bot Bash share resource/disposal helpers in `src/minigames/resources.js`. The Vault's HUD, atmosphere, modal input isolation, cell docking, and disposal flow were repaired alongside the restructuring, and automated verification lives in `tests/module-integrity.test.mjs` and `tests/e2e-browser.py`. The source map in `AGENTS.md` lists where to edit each feature.
 
 ## 5. Planned Next Steps
+
 1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
 2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.
 
@@ -268,6 +274,10 @@ The rebuilt playtest has a Visor tester with Neutral and 28 emoji-inspired expre
 
 The rebuilt visor tester pairs Happy with Thumbs-up, Angry with Angry reaction, and Fight mode with a looping upper-body guard. Gesture previews yield during combat, jumping, carrying and other active body actions. The rebuilt first jab adds anticipation and retracts into guard before blending back to locomotion. The animation source is saved as `06-gesture-previews.blend` in the ignored rebuild checkpoint directory.
 
-The hand-pose revision curls all four fingers toward each palm using mirrored local rotations, aligns the thumbs-up digit vertically, and spaces the Fight preview's fists apart. The source is `07-corrected-hand-poses.blend`. The history, accepted visor expressions and 40 gesture scenarios are in [Revo Rebuild](Revo%20Rebuild/README.md).
+The hand-pose revision curls all four fingers toward each palm using mirrored local rotations, aligns the thumbs-up digit vertically, and spaces the Fight preview's fists apart. The source is `07-corrected-hand-poses.blend`. The history, accepted visor expressions and 40 gesture scenarios are in [Rave Rebuild](Rave%20Rebuild/README.md).
 
-Gesture previews restore the underlying joint pose before the next animation update and when stopped or replaced. A movement input exits the stationary Fight stance. Gesture-owned visor expressions and camera framing reset when a preview ends, while separately selected faces and close-ups remain user-controlled.
+Gesture previews restore the underlying joint pose before the next animation update and when stopped or replaced. A movement input exits stationary looping stances (`FightPreview`, `TalkingPreview`). Gesture-owned visor expressions and camera framing reset when a preview ends, while separately selected faces and close-ups remain user-controlled.
+
+An expanded gesture pass (`08-more-gestures.blend`, exported to `assets/models/Rave_Rebuilt.glb?v=6`) adds five more previews to `src/player/gesturePreview.js`: `InspectPreview` (`Puzzled`, `leftOnly`), `SurprisedPreview` (`Surprised`), `TalkingPreview` (`Talking`, seamless `loop`), `PointPreview` (`Determined`, `leftOnly`), and `SadPreview` (`Sad`). `leftOnly` gestures also exclude `EarFlap.L` so both ears remain symmetrical with the live pose.
+
+The complete 40-scenario body-language first-draft pass (`09a-batch-a.blend` → `09-all-gestures.blend`, exported to `assets/models/Rave_Rebuilt.glb?v=7`, with `src/game.js?v=66`) adds the remaining 29 preview clips across two batches (`DoubleThumbsPreview`, `BeckonPreview`, `ThankYouPreview`, `EmbarrassedPreview`, `DabPreview`, `SingingPreview`, `SuspiciousPreview`, `ReadLabelPreview`, `IdeaPreview`, `CollectiblePreview`, `ScaredPreview`, `NearMissPreview`, `SlowClapPreview`, `BoredPreview`, `ExhaustedPreview`, `SleepyPreview`, `GuardWalkPreview`, `Punch2Preview`, `Punch3Preview`, `SwingMissPreview`, `BlockImpactPreview`, `SideSlipPreview`, `SideHitPreview`, `HardLandPreview`, `KnockdownRecoverPreview`, `StandDownPreview`, `SmallFistPumpPreview`, `HighFivePreview`, and `LoseRetryPreview` — bringing the `/rebuilt/` tester to 37 selectable previews while leaving the 17 MB main-game `Rave_Rigged.glb` untouched). `src/player/gesturePreview.js` and `src/player/visorTester.js` now support `fullBody` lower-body/pelvis pose playback (canceling on movement input and restoring all bone quaternions and `Root`/`Pelvis` positions cleanly back to `Idle` on finish/stop/replacement) and timed `faceSwitch` transitions (`NearMissPreview`, `SleepyPreview`, `StandDownPreview`, `LoseRetryPreview`), with `Pelvis` root-space grounding verified across all clips and tested in headless Chrome (`browser_check_all_gestures.py`).
