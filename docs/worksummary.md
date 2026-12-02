@@ -247,3 +247,27 @@ Each active world and mini-game has a feature folder with a `world.js` entry. Th
 ## 5. Planned Next Steps
 1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
 2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.
+
+### Low-poly Rave prototype
+
+The `/low-poly/` localhost route opens the Practice Arena with the low-poly variant using the shared Explorer controls and world menu.
+
+The playtest GLB is 4.80 MB after re-encoding the base color at 1280 × 1280 and resizing the packed metallic and roughness map to 512 × 512. The 1024 × 1024 baked normal texture and original low-poly rig data carry over byte for byte.
+
+`assets/models/Rave_LowPoly.glb` contains a 22,347-triangle rigged variant with the 17 original clip names and a 1024-pixel tangent-space normal bake. The head bone carries a Face node with independently transformable Eye.L, Eye.R and Mouth meshes above Visor_Display. The three-view Wave preview is in `assets/references/Rave_LowPoly_Wave.jpg`.
+
+### Articulated Rave rebuild
+
+`assets/models/Rave_Rebuilt.glb` is the third character variant. Its 20,910 triangles form a new shell built around the existing armature, with closed armor pieces, overlapping joint bearings and individually articulated finger segments. Every triangle in the skinned armor follows one bone. Both eyes and the mouth are independently transformable children of the Face node on the head. The GLB includes 17 animation clips and uses flat materials for its first appearance pass.
+
+Open `/rebuilt/` to try this model in the Practice Arena. Editable Blender milestones and verification renders live locally under `assets/blender/checkpoints/rave-rebuilt/`. Git ignores the checkpoint directory. A pose preview is available at `assets/references/Rave_Rebuilt_Playtest.jpg`.
+
+The armor palette pass concentrates yellow on the crown, ear guards, gauntlet faces, shin plates and boot accents. Charcoal covers the chest, hips, thighs and outer limb housings. The rebuilt GLB adds an eye-only Blink clip that loops roughly every 5.5 seconds alongside the 17 body clips. Editable and export-ready milestones are `04-colors-and-blink.blend` and `05-colors-and-blink-export.blend` in the ignored rebuild checkpoint directory.
+
+The rebuilt playtest has a Visor tester with Neutral and 28 emoji-inspired expressions. Use the selector, Previous and Next buttons, or the automatic demo. View face opens a close-up and Neutral restores the model's original blink. Talking, exhausted, sleepy and singing animate the mouth. Expressions are drawn on the visor by the playtest and can run alongside body actions.
+
+The rebuilt visor tester pairs Happy with Thumbs-up, Angry with Angry reaction, and Fight mode with a looping upper-body guard. Gesture previews yield during combat, jumping, carrying and other active body actions. The rebuilt first jab adds anticipation and retracts into guard before blending back to locomotion. The animation source is saved as `06-gesture-previews.blend` in the ignored rebuild checkpoint directory.
+
+The hand-pose revision curls all four fingers toward each palm using mirrored local rotations, aligns the thumbs-up digit vertically, and spaces the Fight preview's fists apart. The source is `07-corrected-hand-poses.blend`. The history, accepted visor expressions and 40 gesture scenarios are in [Revo Rebuild](Revo%20Rebuild/README.md).
+
+Gesture previews restore the underlying joint pose before the next animation update and when stopped or replaced. A movement input exits the stationary Fight stance. Gesture-owned visor expressions and camera framing reset when a preview ends, while separately selected faces and close-ups remain user-controlled.

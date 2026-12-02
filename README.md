@@ -14,6 +14,10 @@ python -m http.server 8080
 ```
 Then open `http://localhost:8080` in your browser.
 
+Open `http://localhost:8080/low-poly/` to spawn in the Practice Arena using the low-poly Rave model. Use the regular Explorer controls and the world menu to test it in other areas.
+
+Open `http://localhost:8080/rebuilt/` to test the separately rebuilt articulated Rave in the same arena.
+
 ### Option 2: Node.js (npx)
 ```bash
 npx serve .

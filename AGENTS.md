@@ -55,6 +55,10 @@ These rules are non-negotiable. Every agent must adhere to them on every task.
 - **Hinge Constraints**: Elbows only flex forward (around local `X`). Knees (`Shin`) only bend backward (around local `X`).
 - **Neutral Anatomical Posture**: Forearms twisted ~35° inward and hands ~40° inward so palms face thighs in neutral stance. Fingers remain naturally relaxed and slightly curled.
 - **Isolated Emotes**: Gestures like `Wave` must only animate the designated arm; pelvis, hips, and legs must remain motionless on the floor.
+- **Hands and Weight**: Curl fingers toward the palm on each side using the rig's local bend axes. Keep a visible thumb silhouette for thumbs-up gestures and check finger, wrist, and forearm clearance throughout the motion. For full-body gestures, place weight over the supporting foot and keep the stance balanced through anticipation, contact, and recovery.
+- **Animation Layer Cleanup**: Start each gesture from the live locomotion or idle pose. Explicitly restore every joint or temporary state the gesture owns on completion, cancellation, replacement, and reset. A gesture that uses one hand must inherit the other hand from the live pose.
+- **Gesture Priority**: Give gameplay actions priority over previews. Define how each gesture starts, loops, exits, and yields to movement, jumping, carrying, or combat. Release stationary preview stances on movement input and restore any expression or camera framing owned by the preview.
+- **Transition Verification**: Test each gesture in isolation and immediately after a pose with different joint ownership. Check both sides on entry and exit, then verify cancellation through movement, combat, and the explicit stop control in the playtest.
 - *Deep Dive*: See [Rigging & Animation Technical Specification](docs/rigging-and-animation.md).
 
 ### Rule 6: Proactive Escalation for Missing Assets, Animations & Tooling
