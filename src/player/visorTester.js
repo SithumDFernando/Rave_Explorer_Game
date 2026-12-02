@@ -39,7 +39,7 @@ export function mountVisorTester(rave, onInspect) {
   const picker = panel.querySelector('select');
   const counter = panel.querySelector('output');
   const cycle = panel.querySelector('[data-cycle]');
-  const gestures = createGesturePreview(endGesture);
+  const gestures = createGesturePreview(endGesture, switchGestureFace);
   const canvas = document.createElement('canvas');
   canvas.width = 640;
   canvas.height = 360;
@@ -93,6 +93,12 @@ export function mountVisorTester(rave, onInspect) {
     gestureFace = false;
     setDemo(false);
     select(index);
+  }
+
+  function switchGestureFace(label) {
+    if (!gestureFace) return;
+    const idx = visorExpressions.findIndex((item) => item.label === label);
+    if (idx >= 0) select(idx);
   }
 
   function endGesture() {
