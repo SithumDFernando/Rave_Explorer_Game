@@ -10,8 +10,11 @@ The Rave Rebuild is the playable reconstruction of Rave, the Robogames 2027 masc
 | Low-poly prototype | `assets/models/Rave_LowPoly.glb` | 22,347 triangles and 4.80 MB after texture optimization. It introduced independent eyes and mouth and retained the original surface detail through a normal bake. Some inherited gaps and Wave artifacts remained. |
 | Articulated rebuild | `assets/models/Rave_Rebuilt.glb` | New closed armor pieces, overlapping joint bearings, articulated fingers, an editable Face hierarchy and the existing skeleton. Development and review take place in the Practice Arena through `/rebuilt/`. |
 | Full-body texture test | `assets/models/Rave_Rebuilt_TextureTest.glb` | A separate 4.95 MB export with the same 20,990 triangles and 68 clips. Open `/texture-test/` to review the full-body finish. |
+| Sculpted armor | `assets/models/Rave_Rebuilt_ShapeTest.glb` | Separate 4.86 MB candidate with 27,634 triangles and 68 clips. Open `/shape-test/` for the new proportions and weathering. |
 
 ## Current status
+
+The latest candidate uses the layered torso, ribbed waist, compact pelvic cradle, separate rear hip shells, enlarged greaves and boots, continuous visor surround and framed rear helmet. See the [shape review and measurements](shape-transformation.md#sculpted-candidate-review) for checkpoint locations, checks and outstanding work.
 
 - The rebuilt character is playable through the existing Explorer controls. The model retains the 17 body clips, while the rebuilt version of the first jab adds anticipation, retraction, and a blend back from guard. Collision and hit timing still follow the game’s combat logic.
 - The full-body pass covers 20,375 triangles across the helmet, torso, back, arms, hands, hips, legs, boots and rubber joints. Charcoal covers the larger torso and upper-arm surfaces, with yellow accents on the shoulders, gauntlets, shins and boots. The visor and emissive indicators retain their dedicated materials.
@@ -22,3 +25,5 @@ The Rave Rebuild is the playable reconstruction of Rave, the Robogames 2027 masc
 - Editable Blender milestones live under `assets/blender/checkpoints/rave-rebuilt/`. The folder is Git-ignored. `04-colors-and-blink.blend` has editable armor parts, `06-gesture-previews.blend` captures the initial gesture pass, `07-corrected-hand-poses.blend` has the revised finger and guard poses, `08-more-gestures.blend` adds five expanded gesture previews, `09a-batch-a.blend` / `09-all-gestures.blend` add all 29 remaining first-draft body-language animations, and `10-combat-gestures.blend` adds all 13 kicking and combat body-language actions.
 
 See [Facial expressions and body language](expressions-and-body-language.md) for the implemented set, gesture scenarios and remaining motion work.
+
+The [armor and proportions transformation plan](shape-transformation.md) compares the original and textured GLBs, records measured cross-sections and lays out the next modeling and playtest passes.

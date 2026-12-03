@@ -6,6 +6,26 @@
 
 ---
 
+## Rave shape rebuild checkpoints
+
+The [sculpted candidate](Rave%20Rebuild/shape-transformation.md#sculpted-candidate-review) is playable at `/shape-test/`. Checkpoints 22–34 cover the replacement armor, curved rear helmet, and the revised weathering and cavity bake. The separate GLB is 4.86 MB with 27,634 triangles and 68 clips. The preview adds broader reflections, softer shadows, and boot grounding. Side Kick still needs clearance work.
+
+The clean and textured GLBs are the playable comparison models. Checkpoints 15–21 are local Blender studies. The user approved the direction and described the resemblance as still below expectations. Use the studies to isolate what works, then take a reference-led geometry pass with Astra. The [shape transformation plan](Rave%20Rebuild/shape-transformation.md) has matched measurements and individual modeling targets.
+
+| Checkpoint | Progress to carry forward | Rework for the reference match |
+| --- | --- | --- |
+| 15 — Chest and shoulders | More torso depth and rigid yellow clavicle bridges | Sculpt the bridge and pauldron transitions as a continuous armor silhouette. The first pass read as a slight change. |
+| 16 — Layered torso and pelvis | Angled ribs, vent, rear service panel, dark waist and tapered hip guard | Fit the undercut, side pods and rear cover against the original's profile. Blend their forms into the main chest mass. Tighten the hip outline where the side panels meet the thigh sockets. |
+| 17 — Knees, calves and boots | Raised greaves, rear plates and a much larger footprint | Integrate the add-on panels into a flared calf shell. Refine toe and heel shapes against the original and check foot-to-foot and floor clearance over full cycles. |
+| 18 — Helmet crown | Recognizable raised cross and center hub | Refit the rails into the dome, taper the crest ends and refine the hub and seam depth from matched top and oblique views. Keep this checkpoint as the current crown study. |
+| 19 — Chin guard | Wider lower frame with more forward projection and its original indicator | Extend that depth into the cheek posts and inner bezel. Refine the rear helmet panel and check the display from oblique angles with the whole expression set. |
+| 20 — Visor side rails | Head-weighted cheek rails with a machined inner bevel | Blend the rail ends into the brow and chin and match the casing thickness to the original. Verify the visor expressions after finalizing the frame. |
+| 21 — Visor brow | Shallow chamfered hood across the tops of the side rails | Refine the brow-to-cheek seams and check the display at oblique angles with the complete expression set. |
+
+Review geometry in matched gray front, side, rear and top views before rebaking. Validate rig clearances and browser expressions, then verify the separate GLB against the 5 MB target. Existing Blender renders show static comparisons and selected poses.
+
+---
+
 ## Main Menu, HUD Overhaul & Practice Arena Tutorial (2 December 2026)
 
 - Added a **Main Menu & Branded Loading Splash** (`src/ui/mainMenu.js`, `src/styles/menu.css`, `index.html`) layered over a live 3D showcase camera (`src/game.js`), featuring:
