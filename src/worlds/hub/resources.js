@@ -70,6 +70,7 @@ export function loadHubProps(world, epoch) {
       comp.scale.setScalar(0.95);
       comp.traverse((c) => {
         if (c.isMesh) {
+          c.customDepthMaterial = world.propDepth;
           c.castShadow = true;
           c.receiveShadow = true;
         }
@@ -101,7 +102,10 @@ export function loadHubProps(world, epoch) {
       bot.rotation.y = -Math.PI * 0.35;
       bot.scale.setScalar(0.85);
       bot.traverse((c) => {
-        if (c.isMesh) c.castShadow = true;
+        if (c.isMesh) {
+          c.customDepthMaterial = world.propDepth;
+          c.castShadow = true;
+        }
       });
       world.group.add(bot);
       cylinderColliders.push({ x: 2.0, z: 0.8, radius: 0.55, minY: 0.14, maxY: 1.45 });

@@ -45,6 +45,7 @@ export const hud = {
     }
     if (statLabel2El) {
       statLabel2El.textContent = coresLabel ?? 'Deposited:';
+      statLabel2El.parentElement.hidden = coresLabel === '' && cores === '';
     }
     if (carriedCountEl && carried !== undefined) {
       carriedCountEl.textContent = `${carried}`;

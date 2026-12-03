@@ -38,6 +38,9 @@ export function createHubWorld(manager) {
     resetButtonLabel: 'Center Spawn',
 
     mount(ui) {
+      // Isolate textured prop shadow uniforms so the shared depth pass cannot
+      // upload a disposed Hub map again after a world switch.
+      world.propDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
       world.uiRef = ui;
       world.mounted = true;
       const epoch = ++world.mountEpoch;
@@ -81,6 +84,14 @@ export function createHubWorld(manager) {
       world.disposableTextures.length = 0;
 
       if (world.group) {
+        world.propDepth.dispose();
+        world.propDepth = null;
+        // The Hub owns its loaded bot, including the GPU bone textures.
+        const skeletons = new Set();
+        world.group.traverse(node => {
+          if (node.isSkinnedMesh) skeletons.add(node.skeleton);
+        });
+        for (const skeleton of skeletons) skeleton.dispose();
         disposeObjectTree(world.group);
         scene.remove(world.group);
         world.group = null;

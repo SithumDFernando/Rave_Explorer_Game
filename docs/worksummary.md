@@ -6,6 +6,17 @@
 
 ---
 
+## Facility greybox (4 December 2026)
+
+The S01 art pass uses the V01 anchor, reverse and pod close-up in `assets/references/concept_art/v01/S01_activation_chamber/`. The browser builds a reusable wall kit, tiled composite floor, equipment rack, chamfered upright cradle, cyan console and warm ceiling fixtures. The chamber finish runs into the entry corridor before the cooler atrium approach. The reference cradle's wall placement is adapted to the right-hand gameplay position so the spawn, camera boom and path to the console still fit. Surface textures are generated locally at mount and disposed on exit.
+
+Open `?world=facility` on the local game server. Follow the amber floor marks to the left console and press **T** or tap **Use**. Follow the cyan lines through the two bends to the white rectangle on the first atrium balcony. The objective changes to **Atrium reached** and the route stays open in both directions. Walk up to the rail to see the low bridge. The Hub remains the default.
+
+- `src/worlds/facility/layout.js` holds the V01 floor intervals and structural bounds. The room, passage and protected overlook share one mount, instanced boxes and explicit support. The tower, bridge and galleries are scenery beyond the screens.
+- The door slides for 0.9 seconds. Its camera meshes move with the leaves, and a single blocker stays until the opening clears. Reset closes it and restores the initial objective. Fall recovery returns Rave and the camera to spawn without removing access. Nothing is saved.
+- Facility camera clearance runs after normal follow and menu positioning. Repeated world switches also exposed retained Hub textures. The Hub now owns the shadow material for its two loaded props and disposes the bot's skeleton on exit.
+- `tests/e2e-browser.py` covers the keyboard round trip, touch Use, door timing, recovery, containment, viewport changes, progress isolation and repeated Hub switches. Set `RAVE_QA_SCREENSHOTS` to an existing output directory to capture the route.
+
 ## Rave shape rebuild checkpoints
 
 The [sculpted candidate](Rave%20Rebuild/shape-transformation.md#sculpted-candidate-review) is playable at `/shape-test/` and promoted to the main game as `assets/models/Rave_Rebuilt_V1.glb` (loaded by default in `src/player/model.js` with `createBootGrounding` active in `src/game.js`). Checkpoints 22–34 cover the replacement armor, curved rear helmet, and the revised weathering and cavity bake. The separate GLB is 4.86 MB with 27,634 triangles and 68 clips. The preview uses standard external world lighting with boot grounding. Side Kick still needs clearance work.

@@ -1229,6 +1229,296 @@ def main():
             assert any('Maze Navigation' in best and 'Best: --' not in best for best in best_results[6:]), best_results
             assert any('Whack-a-Bot Arena' in best and 'Best: --' not in best for best in best_results[6:]), best_results
 
+            # Facility audit uses the same origin and saved results as the minigame run.
+            def viewport(w, h, mobile=False):
+                call('Emulation.setDeviceMetricsOverride', {
+                    'width': w, 'height': h, 'deviceScaleFactor': 1, 'mobile': mobile,
+                })
+                call('Emulation.setTouchEmulationEnabled', {'enabled': mobile})
+
+            def frames(n=2):
+                ev(f'new Promise(done => {{let n={n}; requestAnimationFrame(function tick() {{if (--n) requestAnimationFrame(tick); else done(true)}})}})')
+
+            def load_route(query, expected):
+                call('Page.navigate', {'url': url + '/?' + query})
+                for _ in range(100):
+                    time.sleep(.15)
+                    if ev("!!document.querySelector('canvas') && location.search === " + json.dumps('?' + query)):
+                        if ev("""(async () => {
+                          window.f = {
+                            ...await import('/src/scene.js'), ...await import('/src/game/worldSwitch.js'),
+                            ...await import('/src/worlds/worldState.js'), ...await import('/src/player.js'),
+                            ...await import('/src/ui.js'),
+                          };
+                          f.p = f.getRave()?.position;
+                          return !!f.p;
+                        })()"""):
+                            break
+                else:
+                    raise AssertionError(f'Route failed to load {query}: {errors}')
+                frames()
+                assert ev('f.activeWorld.id') == expected, query
+
+            viewport(800, 500)
+            load_route('world=facility', 'facility')
+            assert ev('!f.ui.isMainMenuOpen() && f.p.toArray().join() === "0,0,1"')
+            screenshot('facility-spawn')
+
+            saved = ev('JSON.stringify(localStorage)')
+            ev("""Object.assign(f, {
+              root: f.scene.getObjectByName('Facility'),
+              leaf: () => f.scene.getObjectByName('Access right').position.x,
+              blockers: () => f.boxColliders.filter(b => b.minX === -1.5 && b.maxX === 1.5).length,
+              objective: () => document.querySelector('#objective').textContent,
+              key: (code, down) => window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup', {code})),
+              place(x,y,z) {
+                f.p.set(x,y,z);
+                f.controls.target.set(x,y+.8,z);
+                f.camera.position.set(x,y+3,z+4.4);
+              },
+            }); true""")
+
+            def press(code):
+                call('Input.dispatchKeyEvent', {'type': 'keyDown', 'code': code})
+                call('Input.dispatchKeyEvent', {'type': 'keyUp', 'code': code})
+
+            def walk(code, axis, goal):
+                # Stop on a rendered frame so slower software GPUs walk the same path.
+                call('Input.dispatchKeyEvent', {'type': 'keyDown', 'code': 'Key' + code})
+                position = ev(f"""new Promise(done => {{
+                  const key = 'Key{code}', axis = '{axis}', end = {goal};
+                  const sign = Math.sign(end - f.p[axis]);
+                  let n = 0;
+                  requestAnimationFrame(function step() {{
+                    if (++n < 650 && (end - f.p[axis])*sign > .05) return requestAnimationFrame(step);
+                    f.key(key, false);
+                    done(f.p.toArray());
+                  }});
+                }})""")
+                call('Input.dispatchKeyEvent', {'type': 'keyUp', 'code': 'Key' + code})
+                assert abs(position['xyz'.index(axis)] - goal) < .17, (code, goal, position)
+                return position
+
+            def closed():
+                assert ev('f.leaf() === .75 && f.blockers() === 1 && f.interactables.length === 1')
+                assert ev("f.objective() === 'Use the access console'")
+
+            def reset():
+                ev('f.resetGame()')
+                frames()
+                closed()
+                assert ev('f.p.toArray().join() === "0,0,1" && Math.abs(f.camera.position.z-5.4)<.001')
+
+            closed()
+            press('KeyT')
+            frames()
+            closed()
+            ev('f.place(0,0,-5.5); f.key("KeyW",true)')
+            frames(3)
+            for code in ['KeyQ', 'KeyX', 'Space', 'Space']:
+                press(code)
+                frames(7 if code == 'Space' else 14)
+                assert ev('f.p.z >= -5.541 && f.p.z < -5 && f.blockers() === 1')
+            ev('f.key("KeyW",false)')
+            reset()
+
+            # One uninterrupted walk from spawn via the console and back.
+            walk('A', 'x', -3)
+            walk('W', 'z', -3)
+            assert ev("document.querySelector('#interact-prompt').textContent.includes('Open access door')")
+            screenshot('facility-console')
+            press('KeyT')
+            press('KeyT')
+            frames(3)
+            assert ev('f.leaf() > .75 && f.leaf() < 2.25 && !f.interactables.length && f.blockers() === 1')
+            screenshot('facility-activation')
+            walk('D', 'x', 0)
+            frames(4)
+            assert ev('Math.abs(f.leaf()-2.35)<.001 && !f.blockers() && f.objective()==="Reach the overlook"')
+            for code, axis, goal, name in [
+                ('W','z',-8,'door'), ('W','z',-12,'bend'), ('D','x',10,'turn'),
+                ('W','z',-19,'threshold'), ('W','z',-25,'overlook'),
+                ('S','z',-12,'reverse'), ('A','x',0,'return'), ('S','z',1,'home'),
+            ]:
+                pos = walk(code, axis, goal)
+                assert abs(pos[1]) < .01 and ev("f.root === f.scene.getObjectByName('Facility')")
+                frames(3)
+                screenshot('facility-' + name)
+                if name in ('overlook', 'home'):
+                    assert ev('f.objective() === "Atrium reached"')
+            print('Facility walk and reverse passed', flush=True)
+
+            for point_outside in ['0,-2,1', '0,0,-18']:
+                ev(f'f.key("KeyA",true); f.p.set({point_outside}); true')
+                frames(4)
+                assert ev('f.p.toArray().join() === "0,0,1" && !f.blockers() && f.leaf() > 2.34')
+                assert ev('Math.abs(f.camera.position.z-5.4) < .001 && f.objective()==="Atrium reached"')
+
+            reset()
+            reset()
+            # Sample exact simulation times in one task, without a rendering race.
+            assert ev("""(() => {
+              const w = f.activeWorld.instance;
+              w.update(.05,0,null,f.ui);
+              f.place(-3,0,-3);
+              w.update(0,0,f.getRave(),f.ui);
+              const use = f.interactables[0];
+              f.p.z = 1;
+              use.onInteract();
+              if (!f.interactables.length) return false;
+              f.p.z = -3;
+              use.onInteract();
+              use.onInteract();
+              for (let i=0; i<9; i++) w.update(.05,0,f.getRave(),f.ui);
+              const left = f.scene.getObjectByName('Access left');
+              if (Math.abs(left.matrixWorld.elements[12]+1.55)>.001 ||
+                  Math.abs(f.leaf()-1.55)>.001 || f.blockers()!==1) return false;
+              for (let i=0; i<9; i++) {
+                w.update(.05,0,f.getRave(),f.ui);
+                if (f.blockers() !== Number(f.leaf() < 2.25)) return false;
+              }
+              return !f.blockers();
+            })()""")
+            reset()
+            ev('f.place(-3,0,-3)')
+            frames()
+            press('KeyT')
+            frames(2)
+            assert ev('f.leaf() > .75 && f.blockers() === 1')
+            reset()
+            for zoom in (2, 15):
+                ev(f'f.place(5.64,0,5.64); f.camera.position.set(5.64+{zoom},2,5.64+{zoom}); true')
+                frames(3)
+                assert ev('f.camera.position.x<5.94 && f.camera.position.z<5.94 && f.camera.position.y<4')
+            screenshot('facility-corner')
+            ev('f.getRave().rotation.y=0')
+            press('Escape')
+            frames()
+            assert ev('f.ui.isMainMenuOpen() && f.camera.position.x<6 && f.camera.position.z<6')
+            screenshot('facility-menu')
+            press('Escape')
+            frames()
+            assert ev('!f.ui.isMainMenuOpen() && f.controls.enabled && f.camera.position.z<6')
+            reset()
+
+            for w, h in [(1920,1080), (2560,1080), (900,900), (390,844), (844,390)]:
+                mobile = min(w,h) == 390
+                viewport(w,h,mobile)
+                frames(3)
+                assert ev(f"""Math.abs(f.camera.aspect-{w}/{h})<.001 &&
+                  document.querySelector('#hud').getBoundingClientRect().right <= innerWidth &&
+                  document.querySelector('#actions').getBoundingClientRect().right <= innerWidth &&
+                  document.querySelector('#touch-controls').hidden !== {json.dumps(mobile)}"""), (w,h)
+                if mobile:
+                    point('#touch-stick')
+                    point(action('interact'))
+                    screenshot(f'facility-{w}')
+                    tap(action('interact'))
+                    closed()
+                    ev('f.place(-3,0,-3)')
+                    frames()
+                    assert ev("document.querySelector('#interact-prompt').textContent.includes('Use')")
+                    tap(action('interact'))
+                    assert ev('!f.interactables.length')
+                    if w == 390:
+                        press('Escape')
+                        frames()
+                        frozen = ev('f.leaf()')
+                        frames(4)
+                        assert ev('f.leaf()') == frozen
+                        press('Escape')
+                    ev('new Promise(done=>{function wait(){if(f.leaf()>2.349)done(true);else requestAnimationFrame(wait)}wait()})')
+                    assert ev('!f.blockers()')
+                    reset()
+
+            viewport(640, 400)
+            frames()
+            # Exercise collision at the clamped 50 ms tick, including airborne mantle probes.
+            assert ev("""(async () => {
+              const motion = await import('/src/player/motionState.js');
+              const { tryMantle } = await import('/src/player/locomotion.js');
+              const w = f.activeWorld.instance;
+              const tick = (forward, strafe) => {
+                f.updatePlayer(.05,0,{forward,strafe,sprinting:true},f.camera,w);
+                w.update(.05,0,f.getRave(),f.ui);
+              };
+              for (const [x,y,z,dx,dz] of [
+                [-3,1.6,-4.4,0,-1], [3.5,2.5,1,1,0],
+                [4.4,0,-27.6,-1,-1], [15.6,0,-27.6,1,-1],
+                [4.4,0,-20.4,-1,1], [15.6,0,-20.4,1,1],
+                [10,0,-27.6,0,-1], [0,0,-5.5,0,-1],
+              ]) {
+                f.resetGame();
+                f.place(x,y,z);
+                f.camera.lookAt(f.controls.target);
+                tick(-dz,dx);
+                f.triggerJump();
+                for (let i=0;i<7;i++) tick(-dz,dx);
+                f.triggerJump();
+                for (let i=0;i<4;i++) tick(-dz,dx);
+                if (tryMantle()) return false;
+                f.triggerDash();
+                for (let i=0;i<20;i++) {
+                  tick(-dz,dx);
+                  if (z<-20 ? (f.p.x<4.35 || f.p.x>15.65 || f.p.z<-27.65 || f.p.z>-20.35)
+                            : (f.p.z<-5.55 || f.p.x>5.65 || f.p.y>2.671)) return false;
+                }
+              }
+              return true;
+            })()""")
+            reset()
+            ev('f.place(10,0,-27.64)')
+            frames()
+            screenshot('facility-rail')
+            ev('f.camera.position.set(10,1.15,-23);true')
+            frames()
+            screenshot('facility-up')
+            assert saved == ev('JSON.stringify(localStorage)')
+            print('Facility recovery, camera, touch and containment passed', flush=True)
+
+            # Compare settled mounts after warming both render paths. Leave mid-slide.
+            reset()
+            ev('f.place(-3,0,-3)')
+            frames()
+            press('KeyT')
+            frames(2)
+            assert ev('f.leaf()>.75 && f.blockers()===1')
+            counts = {}
+            for cycle in range(6):
+                for world_id in ('hub', 'facility'):
+                    ev(f"f.switchWorld('{world_id}')")
+                    if world_id == 'hub':
+                        for _ in range(50):
+                            if ev('f.boxColliders.length===5 && f.cylinderColliders.length===78'):
+                                break
+                            time.sleep(.05)
+                    frames(4)
+                    if world_id == 'facility':
+                        closed()
+                        assert ev('f.scene.fog.far===75 && f.controls.enabled')
+                    else:
+                        assert ev("""!f.scene.getObjectByName('Facility') && f.scene.fog.far!==75 &&
+                          !f.interactables.some(i=>i.id==='facility-access') && !f.blockers()""")
+                    if cycle:
+                        call('HeapProfiler.collectGarbage')
+                        sample = ev("""[f.boxColliders.length, f.cameraColliders.length,
+                          f.interactables.length, f.scene.children.length, f.renderer.info.memory.geometries,
+                          f.renderer.info.memory.textures, f.scene.fog.far, f.controls.enabled]""")
+                        sample.append(call('Memory.getDOMCounters')['jsEventListeners'])
+                        expected = counts.setdefault(world_id, sample)
+                        if world_id == 'hub':
+                            # The renderer uploads geometry on demand. Hub's mounted
+                            # count can vary with visible props. The following facility
+                            # sample still checks that Hub geometry was released.
+                            assert expected[:4] == sample[:4] and expected[5:] == sample[5:], (world_id, expected, sample)
+                        else:
+                            assert expected == sample, (world_id, expected, sample)
+            assert saved == ev('JSON.stringify(localStorage)')
+            print('Facility switch samples:', counts, flush=True)
+            for route, expected in [('world=unknown','hub'), ('world=arena','arena'),
+                                    ('world=scifi','scifi'), ('world=outpost','outpost'),
+                                    ('model=rebuilt','arena'), ('model=low-poly','arena')]:
+                load_route(route, expected)
             assert not errors, f'Uncaught browser runtime exceptions: {errors}'
             assert not shader_errors, f'Shader validation errors: {shader_errors}'
             print('E2E browser verification PASSED:')

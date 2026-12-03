@@ -161,6 +161,7 @@ function animate() {
 
   if (menuOpen) {
     updateMenuShowcaseCamera(raveObj, elapsed);
+    activeWorld.instance?.clearShowcaseCamera?.(camera, controls, raveObj);
   } else if (!activeWorld.instance?.updateCamera?.(camera, controls, raveObj, dt)) {
     updateFollowCamera(raveObj, dt, visorCameraHeight);
   }

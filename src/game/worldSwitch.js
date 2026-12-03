@@ -1,4 +1,5 @@
 import { createHubWorld } from '../worlds/hub/world.js';
+import { createFacilityWorld } from '../worlds/facility/world.js';
 import { minigameManager } from '../minigames/manager.js';
 import { createArenaWorld } from '../worlds/arena/world.js';
 import { createScifiPlaygroundWorld } from '../worlds/scifi/world.js';
@@ -16,6 +17,11 @@ export const worlds = {
   arena: createArenaWorld(),
   scifi: createScifiPlaygroundWorld(),
   outpost: createOutpostWorld(),
+  facility: createFacilityWorld(() => {
+    if (activeWorld.instance !== worlds.facility) return;
+    clearInputKeys();
+    resetPlayerToWorld(worlds.facility);
+  }),
 };
 
 export function resetPlayerToWorld(world) {
