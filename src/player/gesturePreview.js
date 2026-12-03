@@ -44,6 +44,19 @@ export const gesturePreviews = [
   { clip: 'SmallFistPumpPreview', label: 'Small fist pump', face: 'Happy', fullBody: true },
   { clip: 'HighFivePreview', label: 'High-five', face: 'Victory', fullBody: true },
   { clip: 'LoseRetryPreview', label: 'Lose and retry', face: 'Sad', fullBody: true, faceSwitch: { at: 0.52, face: 'Determined' } },
+  { clip: 'FrontKickPreview', label: 'Front push kick', face: 'Determined', fullBody: true },
+  { clip: 'RoundhouseKickPreview', label: 'Roundhouse kick', face: 'Angry', fullBody: true },
+  { clip: 'SideKickPreview', label: 'Side kick', face: 'Determined', fullBody: true },
+  { clip: 'LowSweepPreview', label: 'Low sweep kick', face: 'Fight mode', fullBody: true },
+  { clip: 'FlyingKickPreview', label: 'Jump / flying kick', face: 'Angry', fullBody: true },
+  { clip: 'FighterBouncePreview', label: 'Fighter bounce stance', face: 'Fight mode', fullBody: true, loop: true },
+  { clip: 'BringItOnPreview', label: 'Bring it on taunt', face: 'Playful', fullBody: true },
+  { clip: 'ParryPreview', label: 'Parry / deflect', face: 'Fight mode', fullBody: true },
+  { clip: 'BackstepEvadePreview', label: 'Backstep evade', face: 'Surprised', fullBody: true, faceSwitch: { at: 0.52, face: 'Fight mode' } },
+  { clip: 'GuardBreakPreview', label: 'Guard break / stagger', face: 'Shocked', fullBody: true },
+  { clip: 'SpinBackfistPreview', label: 'Spinning backfist', face: 'Angry', fullBody: true },
+  { clip: 'BattleCryPreview', label: 'Power-up / battle cry', face: 'Determined', fullBody: true },
+  { clip: 'GloveTapPreview', label: 'Combat glove tap', face: 'Victory', fullBody: true },
 ];
 
 export function createGesturePreview(onStop, onFaceChange) {
