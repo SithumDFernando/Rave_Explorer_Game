@@ -118,7 +118,8 @@ Rave_explorer/
 │   ├── raw/
 │   │   └── Rave_T_Pose.glb     # Raw T-pose model before rigging
 │   ├── external/               # CC0 1.0 modular asset kits (Kenney Space/Nature/Conveyor, Quaternius)
-│   └── references/             # Concept art, reference sheets, and design iterations
+│   └── references/
+│       └── rave/               # Rave concept art, reference sheets, and design iterations
 └── docs/
     ├── improvements.md         # Planned game feel, audio & combat enhancement roadmap
     └── worksummary.md          # Comprehensive rig specs, bone hierarchy & export history

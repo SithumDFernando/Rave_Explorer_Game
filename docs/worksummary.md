@@ -107,7 +107,8 @@ Rave_explorer/
 │   │   └── Rave_Rigged.glb     # Exported glTF 2.0 character with skin + baked animations
 │   ├── raw/
 │   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose mesh before rigging
-│   └── references/             # Concept art and T-pose reference images
+│   └── references/
+│       └── rave/               # Rave concept art and T-pose reference images
 └── docs/
     ├── improvements.md         # Planned game feel & combat enhancement roadmap
     └── worksummary.md          # Comprehensive rig specs, bone hierarchy & export notes
@@ -280,13 +281,13 @@ The `/low-poly/` localhost route opens the Practice Arena with the low-poly vari
 
 The playtest GLB is 4.80 MB after re-encoding the base color at 1280 × 1280 and resizing the packed metallic and roughness map to 512 × 512. The 1024 × 1024 baked normal texture and original low-poly rig data carry over byte for byte.
 
-`assets/models/Rave_LowPoly.glb` contains a 22,347-triangle rigged variant with the 17 original clip names and a 1024-pixel tangent-space normal bake. The head bone carries a Face node with independently transformable Eye.L, Eye.R and Mouth meshes above Visor_Display. The three-view Wave preview is in `assets/references/Rave_LowPoly_Wave.jpg`.
+`assets/models/Rave_LowPoly.glb` contains a 22,347-triangle rigged variant with the 17 original clip names and a 1024-pixel tangent-space normal bake. The head bone carries a Face node with independently transformable Eye.L, Eye.R and Mouth meshes above Visor_Display. The three-view Wave preview is in `assets/references/rave/Rave_LowPoly_Wave.jpg`.
 
 ### Articulated Rave rebuild
 
 `assets/models/Rave_Rebuilt.glb` is the third character variant. Its 20,910 triangles form a new shell built around the existing armature, with closed armor pieces, overlapping joint bearings and individually articulated finger segments. Every triangle in the skinned armor follows one bone. Both eyes and the mouth are independently transformable children of the Face node on the head. The GLB includes 17 animation clips and uses flat materials for its first appearance pass.
 
-Open `/rebuilt/` to try this model in the Practice Arena. Editable Blender milestones and verification renders live locally under `assets/blender/checkpoints/rave-rebuilt/`. Git ignores the checkpoint directory. A pose preview is available at `assets/references/Rave_Rebuilt_Playtest.jpg`.
+Open `/rebuilt/` to try this model in the Practice Arena. Editable Blender milestones and verification renders live locally under `assets/blender/checkpoints/rave-rebuilt/`. Git ignores the checkpoint directory. A pose preview is available at `assets/references/rave/Rave_Rebuilt_Playtest.jpg`.
 
 The armor palette pass concentrates yellow on the crown, ear guards, gauntlet faces, shin plates and boot accents. Charcoal covers the chest, hips, thighs and outer limb housings. The rebuilt GLB adds an eye-only Blink clip that loops roughly every 5.5 seconds alongside the 17 body clips. Editable and export-ready milestones are `04-colors-and-blink.blend` and `05-colors-and-blink-export.blend` in the ignored rebuild checkpoint directory.
 

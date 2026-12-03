@@ -84,7 +84,7 @@ Chest sections use the central 280 mm strip to exclude the arms. Head readings u
 - Start from the rig and actions in `assets/blender/checkpoints/rave-rebuilt/milestones/14-full-body-texture.blend`. Use the earlier separate armor objects as modeling references. Verify that the current hands, face hierarchy and action slots survive any part transfer.
 - Save a new numbered checkpoint for each accepted stage under `assets/blender/checkpoints/rave-rebuilt/milestones/`. Keep comparison renders and temporary exports in the adjacent ignored folders.
 - Align the rig origins in rest pose. Lock orthographic front, side, rear, top and three-quarter cameras. Capture a gray material pass, a lit color pass and a floor-aligned Idle pose. Use the same camera scale for both characters.
-- Compare the projected outlines against `assets/references/symmetrical front facing.png` and `assets/references/Rave in T-Pose.png`. Use `assets/references/Waving Weathered Mecha Robot.png` for folded-arm clearance and the relative prominence of paint and metal.
+- Compare the projected outlines against `assets/references/rave/symmetrical front facing.png` and `assets/references/rave/Rave in T-Pose.png`. Use `assets/references/rave/Waving Weathered Mecha Robot.png` for folded-arm clearance and the relative prominence of paint and metal.
 
 ### 2. Chest, collar and shoulder bridges — first review
 
