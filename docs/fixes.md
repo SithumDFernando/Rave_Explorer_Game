@@ -50,3 +50,11 @@ The current throwing mechanic uses a rough forward camera pitch vector and basic
   - Support both lob arcs (for tossing over barriers onto elevated decks) and direct fast throws (for hitting combat targets or activating switches).
 - **Socket Alignment & Hand Attachment**:
   - Fine-tune object socket orientation so carried props rest naturally in Rave's palms rather than floating or clipping into forearms.
+
+---
+
+## 4. Rave Rebuild — Fighting & Kicking Body-Language Polish (Drafts Only)
+
+- **Kicking & Combat Actions (`#41`–`#53`) Not Finalized**:
+  - The 13 kicking and fighting/combat previews (`FrontKickPreview`, `RoundhouseKickPreview`, `SideKickPreview`, `LowSweepPreview`, `FlyingKickPreview`, `FighterBouncePreview`, `BringItOnPreview`, `ParryPreview`, `BackstepEvadePreview`, `GuardBreakPreview`, `SpinBackfistPreview`, `BattleCryPreview`, and `GloveTapPreview`) in `assets/models/Rave_Rebuilt.glb` (`10-combat-gestures.blend`, cataloged in `docs/Rave Rebuild/expressions-and-body-language.md`) are **first-draft passes only**—acceptable as temporary placeholders, not final quality.
+  - Revisit all 13 actions in a dedicated polish pass to refine anticipation, hip/torso torque, weight transfer, footwork/pivot grounding, limb extension silhouettes, and recovery timing.

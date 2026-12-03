@@ -54,19 +54,19 @@ Talking, Exhausted, Sleepy and Singing animate the mouth. Talking currently uses
 | 38 | Win a round | Victory. Raise the fists and lift the chest. | Victory clip exists. Automatic face pairing and pose review are planned. |
 | 39 | High-five the player | Victory. Lift an open palm toward the camera. | In the tester (`High-five`, `fullBody`, paired with `Victory`). |
 | 40 | Lose and retry | Sad to Determined. Dip the head, then straighten with a small fist pump. | In the tester (`Lose and retry`, `fullBody`, `Sad` → `Determined`). |
-| 41 | Front push kick | Determined. Chamber lead knee high, snap heel forward to push back, retract to guard. | Planned. |
-| 42 | Roundhouse kick | Angry. Pivot supporting foot and whip shin horizontally at torso height. | Planned. |
-| 43 | Side kick | Determined. Turn hips sideways, chamber knee, drive heel laterally toward target. | Planned. |
-| 44 | Low sweep kick | Fight mode. Drop weight onto supporting leg and sweep opposite leg low across the floor. | Planned. |
-| 45 | Jump / flying kick | Angry. Two-beat launch extending lead leg forward-downward mid-air, then grounded landing. | Planned. |
-| 46 | Fighter bounce stance | Fight mode. Light rhythmic boxing hop and weight shift on balls of the feet in compact guard. | Planned (loop). |
-| 47 | "Bring it on" taunt | Playful / Determined. Hold half-guard while one hand beckons the opponent forward. | Planned. |
-| 48 | Parry / deflect | Fight mode. Crisp forearm/palm slap across centerline to knock an incoming strike aside. | Planned. |
-| 49 | Backstep evade | Surprised to Fight mode. Fast grounded hop-step backward, leaning torso out of reach. | Planned. |
-| 50 | Guard break / stagger | Shocked. Crossed guard blown wide open, chest snaps back, wide recovery step. | Planned. |
-| 51 | Spinning backfist | Angry. Tight 360° pivot whipping the back of the lead fist at shoulder height. | Planned. |
-| 52 | Power-up / battle cry | Determined / Angry. Deep braced crouch pulling fists to ribs, then flare chest and arms outward. | Planned. |
-| 53 | Combat flourish / glove tap | Victory. Tap both fists together at chest height and drop smoothly back to neutral. | Planned. |
+| 41 | Front push kick | Determined. Chamber lead knee high, snap heel forward to push back, retract to guard. | In the tester (`Front push kick` / `FrontKickPreview`). |
+| 42 | Roundhouse kick | Angry. Pivot supporting foot and whip shin horizontally at torso height. | In the tester (`Roundhouse kick` / `RoundhouseKickPreview`). |
+| 43 | Side kick | Determined. Turn hips sideways, chamber knee, drive heel laterally toward target. | In the tester (`Side kick` / `SideKickPreview`). |
+| 44 | Low sweep kick | Fight mode. Drop weight onto supporting leg and sweep opposite leg low across the floor. | In the tester (`Low sweep kick` / `LowSweepPreview`). |
+| 45 | Jump / flying kick | Angry. Two-beat launch extending lead leg forward-downward mid-air, then grounded landing. | In the tester (`Jump / flying kick` / `FlyingKickPreview`). |
+| 46 | Fighter bounce stance | Fight mode. Light rhythmic boxing hop and weight shift on balls of the feet in compact guard. | In the tester (`Fighter bounce stance` / `FighterBouncePreview`, loop). |
+| 47 | "Bring it on" taunt | Playful / Determined. Hold half-guard while one hand beckons the opponent forward. | In the tester (`Bring it on taunt` / `BringItOnPreview`). |
+| 48 | Parry / deflect | Fight mode. Crisp forearm/palm slap across centerline to knock an incoming strike aside. | In the tester (`Parry / deflect` / `ParryPreview`). |
+| 49 | Backstep evade | Surprised to Fight mode. Fast grounded hop-step backward, leaning torso out of reach. | In the tester (`Backstep evade` / `BackstepEvadePreview`). |
+| 50 | Guard break / stagger | Shocked. Crossed guard blown wide open, chest snaps back, wide recovery step. | In the tester (`Guard break / stagger` / `GuardBreakPreview`). |
+| 51 | Spinning backfist | Angry. Tight 360° pivot whipping the back of the lead fist at shoulder height. | In the tester (`Spinning backfist` / `SpinBackfistPreview`). |
+| 52 | Power-up / battle cry | Determined / Angry. Deep braced crouch pulling fists to ribs, then flare chest and arms outward. | In the tester (`Power-up / battle cry` / `BattleCryPreview`). |
+| 53 | Combat flourish / glove tap | Victory. Tap both fists together at chest height and drop smoothly back to neutral. | In the tester (`Combat glove tap` / `GloveTapPreview`). |
 
 ## Motion work to review
 
