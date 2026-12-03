@@ -1,36 +1,6 @@
-import { Matrix4, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { isDodging, isGrounded, isMantling } from './motionState.js';
 import { visualRoot } from './rig.js';
-import { dirLight } from '../scene.js';
-
-export function softenPreviewShadows(renderer) {
-  // Use filtered samples across several texels for a softer contact edge.
-  renderer.shadowMap.type = PCFShadowMap;
-  dirLight.shadow.radius = 2.4;
-  dirLight.shadow.intensity = 0.78;
-  dirLight.shadow.normalBias = 0.012;
-}
-
-// The arena's direct lighting leaves the metallic visor frame in deep shadow.
-export async function lightShapePreview(renderer) {
-  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-  const room = new RoomEnvironment();
-  const generator = new PMREMGenerator(renderer);
-  try {
-    const reflection = generator.fromScene(room, 0.14);
-    visualRoot.traverse((object) => {
-      if (!object.isMesh || !object.material.isMeshStandardMaterial) return;
-      object.material.envMap = reflection.texture;
-      object.material.envMapIntensity = 0.64;
-      object.material.needsUpdate = true;
-    });
-    // The player and its materials persist across all world switches.
-    visualRoot.addEventListener('removed', () => reflection.dispose());
-  } finally {
-    room.dispose();
-    generator.dispose();
-  }
-}
 
 // Cache the rigid boots in ankle space so the soles follow the final mixed pose.
 export function createBootGrounding() {

@@ -10,8 +10,10 @@ export function loadRave(callbacks = {}) {
   const opts = typeof callbacks === 'function' ? { onLoaded: callbacks } : (callbacks || {});
   const { onLoaded, onProgress, onError } = opts;
   const loader = new GLTFLoader();
-  let modelUrl = './assets/models/Rave_Rigged.glb?v=10';
-  if (opts.model === 'rebuilt') {
+  let modelUrl = './assets/models/Rave_Rebuilt_V1.glb?v=1';
+  if (opts.model === 'original') {
+    modelUrl = './assets/models/Rave_Rigged.glb?v=10';
+  } else if (opts.model === 'rebuilt') {
     modelUrl = './assets/models/Rave_Rebuilt.glb?v=9';
     if (opts.textureTest) modelUrl = './assets/models/Rave_Rebuilt_TextureTest.glb?v=3';
     if (opts.shapeTest) modelUrl = './assets/models/Rave_Rebuilt_ShapeTest.glb?v=3';
@@ -57,7 +59,7 @@ export function loadRave(callbacks = {}) {
           } else if (isGuarding) {
             startUpperAction('Guard', 1.0);
           } else {
-            stopUpperAction({ fade: opts.model === 'rebuilt' && e.action === upperActions['Punch_1'] });
+            stopUpperAction({ fade: (!opts.model || opts.model === 'rebuilt') && e.action === upperActions['Punch_1'] });
           }
         }
       });

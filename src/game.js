@@ -22,7 +22,7 @@ import { updateEffects } from './effects.js';
 import { updateInteractPrompt } from './game/interactions.js';
 import { updateFollowCamera } from './game/cameraFollow.js';
 import { mountVisorTester } from './player/visorTester.js';
-import { createBootGrounding, lightShapePreview, softenPreviewShadows } from './player/shapePreview.js';
+import { createBootGrounding } from './player/shapePreview.js';
 
 let visorTester = null;
 let groundBoots;
@@ -189,17 +189,13 @@ if (playtest) {
   if (shapeTest) variant = 'Shape Test';
   document.title = `Rave Explorer — ${variant} Playtest`;
 }
-if (shapeTest) softenPreviewShadows(renderer);
 switchWorld(initialWorld);
 loadRave({
   model,
   textureTest,
   shapeTest,
   onLoaded: () => {
-    if (shapeTest) {
-      groundBoots = createBootGrounding();
-      lightShapePreview(renderer).catch((error) => console.warn('Preview reflections unavailable', error));
-    }
+    if (!model || shapeTest) groundBoots = createBootGrounding();
     ui.hideLoading();
     if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
     if (model === 'rebuilt') {

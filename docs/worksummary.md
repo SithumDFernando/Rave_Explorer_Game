@@ -8,7 +8,7 @@
 
 ## Rave shape rebuild checkpoints
 
-The [sculpted candidate](Rave%20Rebuild/shape-transformation.md#sculpted-candidate-review) is playable at `/shape-test/`. Checkpoints 22–34 cover the replacement armor, curved rear helmet, and the revised weathering and cavity bake. The separate GLB is 4.86 MB with 27,634 triangles and 68 clips. The preview adds broader reflections, softer shadows, and boot grounding. Side Kick still needs clearance work.
+The [sculpted candidate](Rave%20Rebuild/shape-transformation.md#sculpted-candidate-review) is playable at `/shape-test/` and promoted to the main game as `assets/models/Rave_Rebuilt_V1.glb` (loaded by default in `src/player/model.js` with `createBootGrounding` active in `src/game.js`). Checkpoints 22–34 cover the replacement armor, curved rear helmet, and the revised weathering and cavity bake. The separate GLB is 4.86 MB with 27,634 triangles and 68 clips. The preview uses standard external world lighting with boot grounding. Side Kick still needs clearance work.
 
 The clean and textured GLBs are the playable comparison models. Checkpoints 15–21 are local Blender studies. The user approved the direction and described the resemblance as still below expectations. Use the studies to isolate what works, then take a reference-led geometry pass with Astra. The [shape transformation plan](Rave%20Rebuild/shape-transformation.md) has matched measurements and individual modeling targets.
 

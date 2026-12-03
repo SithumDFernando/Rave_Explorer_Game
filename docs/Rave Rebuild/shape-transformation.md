@@ -28,7 +28,7 @@ Matched horizontal sections in millimeters use the method below.
 | Calf width × depth at 200 | 199 × 269 | 146 × 155 | 194 × 249 |
 | Boot width × depth at 40 | 254 × 425 | 190 × 270 | 249 × 427 |
 
-The 4,861,488-byte GLB includes a 1536 × 1536 base-color map and a 512 × 512 packed occlusion, roughness and metallic map. The pair occupies 578,814 bytes. Checkpoint `34-surface-and-cavity-bake.blend` reduces noisy chipping, adds rear-helmet scuffs and bakes short-range occlusion between rigid surfaces that move together. The preview uses broader reflections and softer directional shadows. The rig, inverse bind matrices and all 10,856 sampled channels match the released rebuild.
+The 4,861,488-byte GLB includes a 1536 × 1536 base-color map and a 512 × 512 packed occlusion, roughness and metallic map. The pair occupies 578,814 bytes. Checkpoint `34-surface-and-cavity-bake.blend` reduces noisy chipping, adds rear-helmet scuffs and bakes short-range occlusion between rigid surfaces that move together. The preview uses standard external world lighting and shadows without per-character environment reflections. The rig, inverse bind matrices and all 10,856 sampled channels match the released rebuild.
 
 The preview raises the visual root by the amount the lowest boot vertex would penetrate the support plane. This correction lives in `src/player/shapePreview.js` and applies after gesture mixing. Other viewers using the GLB directly may show sole penetration.
 

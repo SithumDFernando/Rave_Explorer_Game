@@ -229,7 +229,7 @@ export const hud = {
     if (!loadingEl) return;
     loadingEl.innerHTML =
       '<div style="text-align:center;padding:20px;background:#1e293b;border:1px solid #ef4444;border-radius:12px;">' +
-      '<div style="color:#ef4444;font-weight:bold;margin-bottom:8px;">Error loading Rave_Rigged.glb</div>' +
+      '<div style="color:#ef4444;font-weight:bold;margin-bottom:8px;">Error loading Rave_Rebuilt_V1.glb</div>' +
       '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">' + (err?.message || 'Network error') + '</div>' +
       '<button onclick="location.reload()" style="background:#ef4444;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Retry</button>' +
       '</div>';

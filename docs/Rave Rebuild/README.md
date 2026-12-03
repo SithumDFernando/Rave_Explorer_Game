@@ -11,6 +11,7 @@ The Rave Rebuild is the playable reconstruction of Rave, the Robogames 2027 masc
 | Articulated rebuild | `assets/models/Rave_Rebuilt.glb` | New closed armor pieces, overlapping joint bearings, articulated fingers, an editable Face hierarchy and the existing skeleton. Development and review take place in the Practice Arena through `/rebuilt/`. |
 | Full-body texture test | `assets/models/Rave_Rebuilt_TextureTest.glb` | A separate 4.95 MB export with the same 20,990 triangles and 68 clips. Open `/texture-test/` to review the full-body finish. |
 | Sculpted armor | `assets/models/Rave_Rebuilt_ShapeTest.glb` | Separate 4.86 MB candidate with 27,634 triangles and 68 clips. Open `/shape-test/` for the new proportions and weathering. |
+| Main game release (V1) | `assets/models/Rave_Rebuilt_V1.glb` | Duplicate of `Rave_Rebuilt_ShapeTest.glb` wired as the default main-game character in `src/player/model.js` (with boot grounding in `src/game.js`). |
 
 ## Current status
 

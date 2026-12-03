@@ -20,7 +20,7 @@ Open `http://localhost:8080/rebuilt/` to test the separately rebuilt articulated
 
 Open `http://localhost:8080/texture-test/` to compare the full-body weathered armor with the clean rebuild. In the Visor tester, choose **View face** for a close-up or play a gesture to inspect the finish in motion.
 
-Open `http://localhost:8080/shape-test/` for the sculpted torso, rear pelvis, legs, boots and helmet with the new weathered finish. The shape preview adds studio reflections to Rave and compensates for the larger soles during grounded movement.
+Open `http://localhost:8080/shape-test/` for the sculpted torso, rear pelvis, legs, boots and helmet with the new weathered finish. The shape preview compensates for the larger soles during grounded movement under standard world lighting.
 
 ### Option 2: Node.js (npx)
 ```bash

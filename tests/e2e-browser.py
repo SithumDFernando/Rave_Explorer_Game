@@ -167,14 +167,14 @@ def main():
               for (let i = 0; i < 120 && !p.getRave(); i++) {
                 await new Promise(r => setTimeout(r, 100));
               }
-              if (!p.getRave()) throw new Error('Rave_Rigged.glb failed to load');
+              if (!p.getRave()) throw new Error('Rave_Rebuilt_V1.glb failed to load');
               localStorage.clear();
 
               const exportsCount = Object.keys(p).length;
               const clipsCount = Object.keys(p.actions).length;
               const uiKeysCount = Object.keys(ui).length;
               if (exportsCount !== 109) throw new Error(`Expected 109 player exports, got ${exportsCount}`);
-              if (clipsCount !== 17) throw new Error(`Expected 17 animation clips, got ${clipsCount}`);
+              if (clipsCount !== 68) throw new Error(`Expected 68 animation clips, got ${clipsCount}`);
 
               // 0. Main Menu boot, Wave preview, and World Card switching
               const mainMenu = document.querySelector('#main-menu');

@@ -183,7 +183,7 @@ test('asset kit paths, cache-busting query params, and doc paths comply with AGE
   assert.match(indexHtml, /\.\/src\/game\.js\?v=\d+/, 'index.html must cache-bust game.js');
 
   const modelJs = fs.readFileSync(path.join(SRC_DIR, 'player', 'model.js'), 'utf8');
-  assert.match(modelJs, /\.\/assets\/models\/Rave_Rigged\.glb\?v=\d+/, 'model.js must cache-bust Rave_Rigged.glb');
+  assert.match(modelJs, /\.\/assets\/models\/Rave_Rebuilt_V1\.glb\?v=\d+/, 'model.js must cache-bust Rave_Rebuilt_V1.glb');
 
   // Verify no machine-specific paths in markdown docs (except negative example rule line in AGENTS.md)
   const mdFiles = [
