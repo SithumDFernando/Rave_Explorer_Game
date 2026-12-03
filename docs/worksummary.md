@@ -68,50 +68,41 @@ Review geometry in matched gray front, side, rear and top views before rebaking.
 ```text
 Rave_explorer/
 ├── index.html                  # HTML entry point, HUD markup, importmap
-├── README.md                   # Human-facing project overview and quick start guide
-├── AGENTS.md                   # AI agent rules, specs, and operation guidelines
-├── .gitignore                  # Git ignore rules for Blender backups and OS cache
+├── README.md                   # Concise project overview and quick start
+├── AGENTS.md                   # AI agent rules, storyline transition scope & doc pointers
+├── .gitignore                  # Git ignore rules for Blender backups, external kits, checkpoints
+├── low-poly/, rebuilt/, shape-test/, texture-test/
+│                               # Model preview routes loading Practice Arena variants
 ├── src/
-│   ├── style.css               # Cyberpunk HUD styling, overlay, buttons, modals
-│   ├── scene.js                # Three.js scene, camera, renderer, OrbitControls, lighting
-│   ├── audio.js                # Web Audio API synthesized chimes (pickup, deposit, combat, etc.)
-│   ├── effects.js              # Particle burst system and shockwave rings
-│   ├── ui.js                   # Encapsulated DOM HUD, modals, toasts, and loading screen
-│   ├── player.js               # Rave model load, mixers, upper-body mask, state machine, physics, triggers
-│   ├── game.js                 # HUD, game state, input, main animate() loop (entry point)
-│   ├── minigames/              # Shared mini-game lifecycle framework
-│   │   ├── manager.js          # Lifecycle state machine (HUB/READY/PLAYING/PAUSED/RESULT)
-│   │   ├── registry.js         # Selected 6 mini-game metadata & world factories
-│   │   └── progress.js         # LocalStorage completion tokens & personal bests
-│   └── worlds/                 # Decoupled 3D worlds & centralized asset paths
-│       ├── worldState.js       # Shared collider, dynamic prop, and interactable registries
-│       ├── assetPaths.js       # ASSET_KITS path registry for curated assets/kits/
-│       ├── hubWorld.js         # Central Hub atrium with 6 portals & progress kiosk
-│       ├── arenaWorld.js       # Arena Prototype (platforms, ramps, beacon, cores)
-│       ├── scifiPlayground.js  # Sci-Fi Playground (modular interior, blast door, terminal, NPCs)
-│       └── outpostWorld.js     # Scrapyard Oasis (nature, conveyors, camp, dynamic props)
+│   ├── game.js, game/          # Boot, loop, input, interactions, follow camera & world switching
+│   ├── player.js, player/      # Rave model loader, rig, animation, combat, carrying, slingshot, visor
+│   ├── physics/                # Collision resolution, constants and dynamic prop physics
+│   ├── scene.js, audio.js, effects.js
+│   ├── ui.js, ui/              # HUD, main menu, modals, touch controls & Vault keypad
+│   ├── style.css, styles/      # Ordered CSS modules
+│   ├── worlds/                 # worldState.js, assetPaths.js & hub/arena/scifi/outpost worlds
+│   └── minigames/              # manager.js, registry.js, progress.js, resources.js & 14 mini-games
+├── tests/
+│   ├── module-integrity.test.mjs  # Static ESM graph, export, CSS, asset & doc compliance tests
+│   └── e2e-browser.py             # Headless Chromium E2E & performance verification suite
 ├── assets/
-│   ├── blender/
-│   │   └── rave_v0.blend       # Master Blender project (mesh, Rave_Rig, actions)
-│   ├── kits/                   # Curated, git-tracked CC0/Standard 3D asset kits (112 models)
-│   │   ├── PROVENANCE.md       # Pack attributions, licenses, and asset optimization notes
-│   │   ├── licenses/           # Source pack license notices
-│   │   ├── textures/           # Shared PNG textures referenced via ../textures/
-│   │   ├── scifi_architecture/ # Rooms, corridors, doors, laser gates, ramps, platforms
-│   │   ├── industrial/         # Conveyors, pistons, robot arms, switches, barriers
-│   │   ├── scifi_props/        # Terminals, crates, barrels, lockers, chests, keycards
-│   │   ├── robots/             # enemy_quadshell.gltf, enemy_eyedrone.gltf
-│   │   ├── nature_ruins/       # Bridges, platforms, obelisks, columns, cliffs, trees
-│   │   └── clutter/            # Carryable/throwable objects & depot clutter
-│   ├── models/
-│   │   └── Rave_Rigged.glb     # Exported glTF 2.0 character with skin + baked animations
-│   ├── raw/
-│   │   └── Rave_T_Pose.glb     # Original Meshy AI T-pose mesh before rigging
-│   └── references/
-│       └── rave/               # Rave concept art and T-pose reference images
+│   ├── README.md               # Asset inventory, tracked vs ignored paths & character GLB mapping
+│   ├── blender/                # rave_v0.blend, archive/, scripts/fix_wave.py & ignored checkpoints/
+│   ├── kits/                   # Curated git-tracked CC0/Standard kits (172 files) + PROVENANCE.md
+│   ├── models/                 # Rave_Rebuilt_V1.glb (default), Rave_Rigged.glb & 4 preview GLBs
+│   ├── raw/                    # Rave_T_Pose.glb (original unrigged mesh)
+│   ├── references/             # rave/ (19 character refs) & concept_art/v01/ (21 drafts + MANIFEST)
+│   └── external/               # Gitignored raw source asset packs
 └── docs/
-    ├── improvements.md         # Planned game feel & combat enhancement roadmap
-    └── worksummary.md          # Comprehensive rig specs, bone hierarchy & export notes
+    ├── README.md               # Documentation index across specs, storyline, rebuild & mini-games
+    ├── spec/                   # Technical standards (rigging, rendering, physics, runtime architecture)
+    ├── narrative/              # Storyline campaign design, sector briefs & world_architecture_v01/
+    ├── Rave Rebuild/           # Character shape transformation, expressions & body language logs
+    ├── rave-explorer-design/   # Central Hub & 14 mini-game specs, implementation plan & tasklist
+    ├── archive/                # Completed historical plans (main-menu-transition.md)
+    ├── worksummary.md          # Detailed technical changelog & rig export history
+    ├── fixes.md                # Active visual defects & technical debt tracker
+    └── improvements.md         # Remaining polish & gameplay enhancement roadmap
 ```
 
 ---
@@ -216,9 +207,9 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
 - **Agent Guidelines & Documentation Modularization (`AGENTS.md`, `docs/`)**:
   - Refactored `AGENTS.md` into a high-priority constitution emphasizing binding agent rules (mandatory object colliders/physics, 3D rendering error reduction, asset reusability, decoupled architecture, accurate biomechanics, missing asset/tooling escalation, cross-device responsiveness, memory hygiene, multi-sensory game feel, cache busting).
   - Extracted detailed specifications into modular technical documentation:
-    - `docs/rigging-and-animation.md`: 62-bone armature hierarchy, bone constraints, neutral posture rules, 17-action animation catalog, and Blender export script.
-    - `docs/rendering-and-performance.md`: Anti-Z-fighting, shadow bias calibration, alpha sorting, viewport resize, mobile UI responsiveness, and GPU memory disposal.
-    - `docs/physics-and-world-building.md`: Collision registries, dynamic physics props, CC0 modular kits, instancing, and asset gap escalation protocol.
+    - `docs/spec/rigging-and-animation.md`: 62-bone armature hierarchy, bone constraints, neutral posture rules, 17-action animation catalog, and Blender export script.
+    - `docs/spec/rendering-and-performance.md`: Anti-Z-fighting, shadow bias calibration, alpha sorting, viewport resize, mobile UI responsiveness, and GPU memory disposal.
+    - `docs/spec/physics-and-world-building.md`: Collision registries, dynamic physics props, CC0 modular kits, instancing, and asset gap escalation protocol.
 - **Central Hub, Mini-Game Lifecycle Framework & Step-Up Physics (`src/worlds/hubWorld.js`, `src/minigames/`, `src/player.js`)**:
   - Added **Central Hub** (`src/worlds/hubWorld.js`) as the default spawn atrium featuring a raised central dais, `prop_computer.gltf` Progress Kiosk, decorative `enemy_quadshell.gltf`, 6 color-coded portals (`Skybound`, `Catapult`, `The Vault`, `Overdrive`, `Deadeye`, `Rampage`) with motif props and `[T]` prompts, while preserving all 3 existing sandbox worlds in `#world-select`.
   - Built shared mini-game infrastructure (`src/minigames/manager.js`, `registry.js`, `progress.js`) and HUD modals (`#portal-modal`, `#kiosk-modal`, `#pause-modal`, `#result-modal`) with `localStorage` persistence.
@@ -255,10 +246,6 @@ Exported via glTF 2.0 (`export_animation_mode='ACTIONS'`, `export_def_bones=True
   - Implemented the **Rampage** timed demolition arena in an amber industrial recycling warehouse with perimeter walls, interior partition bulkheads (providing genuine wall-occlusion checks), elevated target racks, marked Slam Zones, and curated CC0 kit props (`crane.glb`, `robot_arm_a.glb`, `conveyor_long_sides.glb`, `prop_light_floor.gltf`).
   - Added 24 authored destructible targets across 4 classes (`fragile` crates for punches, `cluster` glass energy tanks for 360° spin kicks, `reinforced` 3-HP armored cores for 1-hit aerial ground slams with `+2.0s` timer bonuses, and `distant` elevated targets for thrown scrap cubes), plus heavy physics crates, capped pooling/lifetime debris chunks, combo multiplier (`1.5x`/`2.0x`/`3.0x`), and a 60s / 1,800-pt challenge (with early full-clear bonus).
   - Added `setCombatObserver` in `src/player/combat.js` (re-exported via `src/player.js`, cleared in `manager.js` and `rampage/world.js`) for animation-window attack hit detection with per-attack & per-target deduplication, a 3-2-1-GO countdown overlay (`COUNTDOWN_DURATION = 2.4s`), shared `shockwaveGeo` in `src/effects.js`, synthesized `shatter`/`armorHit` chimes in `src/audio.js`, and bumped cache buster (`game.js?v=47`).
-- **Wave 2 Mini-Game 06 — Rampage (`src/minigames/rampage/`, `src/minigames/registry.js`, `src/player/combat.js`, `src/player/controller.js`, `src/effects.js`, `src/audio.js`, `index.html`)**:
-  - Implemented the **Rampage** timed demolition arena in an amber industrial recycling warehouse with perimeter walls, interior partition bulkheads (providing genuine wall-occlusion checks), elevated target racks, marked Slam Zones, and curated CC0 kit props (`crane.glb`, `robot_arm_a.glb`, `conveyor_long_sides.glb`, `prop_light_floor.gltf`).
-  - Added 24 authored destructible targets across 4 classes (`fragile` crates for punches, `cluster` glass energy tanks for 360° spin kicks, `reinforced` 3-HP armored cores for 1-hit aerial ground slams with `+2.0s` timer bonuses, and `distant` elevated targets for thrown scrap cubes), plus heavy physics crates, capped pooling/lifetime debris chunks, combo multiplier (`1.5x`/`2.0x`/`3.0x`), and a 60s / 1,800-pt challenge (with early full-clear bonus).
-  - Added `setCombatObserver` in `src/player/combat.js` (re-exported via `src/player.js`, cleared in `manager.js` and `rampage/world.js`) for animation-window attack hit detection with per-attack & per-target deduplication, a 3-2-1-GO countdown overlay (`COUNTDOWN_DURATION = 2.4s`), shared `shockwaveGeo` in `src/effects.js`, synthesized `shatter`/`armorHit` chimes in `src/audio.js`, and bumped cache buster (`game.js?v=47`).
 
 ---
 
@@ -268,11 +255,13 @@ The shared physics implementation lives in `src/physics/`. Existing callers can 
 
 The browser still boots through `src/game.js`. Input, camera follow, interaction prompts and world switching live in `src/game/`. The public API in `src/player.js` exposes movement, combat, carrying, aiming and animation from `src/player/`. HUD and dialog implementations live in `src/ui/`, and `src/style.css` loads the ordered CSS rules (including mobile viewport rules) from `src/styles/`.
 
-Each active world and mini-game has a feature folder with a `world.js` entry. The previous world module paths re-export their original APIs. Skybound, Catapult, The Vault, Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, and Bot Bash share resource/disposal helpers in `src/minigames/resources.js`. The Vault's HUD, atmosphere, modal input isolation, cell docking, and disposal flow were repaired alongside the restructuring, and automated verification lives in `tests/module-integrity.test.mjs` and `tests/e2e-browser.py`. The source map in `AGENTS.md` lists where to edit each feature.
+Each active world and mini-game has a feature folder with a `world.js` entry. The previous world module paths re-export their original APIs. Skybound, Catapult, The Vault, Floor Is Lava, Gravity Ball, Factory Frenzy, The Labyrinth, and Bot Bash share resource/disposal helpers in `src/minigames/resources.js`. The Vault's HUD, atmosphere, modal input isolation, cell docking, and disposal flow were repaired alongside the restructuring, and automated verification lives in `tests/module-integrity.test.mjs` and `tests/e2e-browser.py`. The runtime specification in `docs/spec/runtime-architecture.md` lists where to edit each feature.
 
-## 5. Planned Next Steps
+## 5. Character Rebuild Evolution & Superseded Milestones
 
-1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the current eyes/mouth are baked into `Image_0`).
+> **Historical note:** The two prototype items below (`Swappable Facial Expressions` and `Locomotion SFX`) were subsequently delivered across the Rave Rebuild passes and Phase 3 audio work. Remaining polish items live in `docs/improvements.md` and `docs/fixes.md`.
+
+1. **Swappable Facial Expressions**: Add a curved visor overlay quad parented to `Head` with a sprite sheet / UV offset shader (since the original `Rave_Rigged.glb` eyes/mouth were baked into `Image_0`).
 2. **Procedural Animation & Locomotion Audio**: Add dynamic leaning/banking, head look-at toward nearby cores, and footstep/jump/dash SFX.
 
 ### Low-poly Rave prototype

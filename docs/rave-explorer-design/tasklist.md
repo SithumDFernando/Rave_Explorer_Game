@@ -36,9 +36,9 @@
   - [x] Rule 9: Multi-sensory game feel (audio chimes, VFX particles, camera shake).
   - [x] Rule 10: Strict path conventions and version cache-busting.
 - [x] **Specialized Technical Documentation**
-  - [x] Rigging and animation technical spec created at `docs/rigging-and-animation.md`.
-  - [x] 3D rendering, performance, and responsiveness guidelines created at `docs/rendering-and-performance.md`.
-  - [x] Physics, world building, and asset discipline created at `docs/physics-and-world-building.md`.
+  - [x] Rigging and animation technical spec created at `docs/spec/rigging-and-animation.md`.
+  - [x] 3D rendering, performance, and responsiveness guidelines created at `docs/spec/rendering-and-performance.md`.
+  - [x] Physics, world building, and asset discipline created at `docs/spec/physics-and-world-building.md`.
   - [x] Technical changelog updated at `docs/worksummary.md`.
 
 ---
