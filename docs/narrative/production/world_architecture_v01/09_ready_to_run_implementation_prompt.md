@@ -1,0 +1,17 @@
+# 09 · Prompt for a future implementation session
+
+Copy the following block into a new coding session only when implementation is authorized.
+
+```text
+Implement the smallest playable Rave Explorer facility greybox in this repository. Read AGENTS.md and docs/narrative/production/world_architecture_v01/README.md, then the 02, 06 and 08 documents in that directory. Read docs/narrative/sectors/S01_activation_chamber.md and docs/narrative/sectors/S02_central_atrium.md as provisional context. Recheck current source and git status. Preserve unrelated edits and parallel art work. Do not commit, switch branches, edit existing assets, narrative or concept files, use Blender, regenerate Rave or change model/animation/controller tuning.
+
+Run baseline checks. Add createFacilityWorld under src/worlds/facility/ with layout, geometry and door modules as needed. Register facility in src/game/worldSwitch.js for ?world=facility. Preserve Hub default, menus, model playtests, minigames, saves and all existing worlds. Reuse src/game.js URL boot and game loop. No menu card, new game framework, external model dependency, NPC, dialogue, puzzle chain, new save system or cutscene.
+
+Build one continuously mounted group with shared primitives. Use 06's exact proposed intervals as the initial editable layout. Spawn (0,0,1), yaw Math.PI. Place the cradle to the right and console left. The only required action is opening the north door via existing T or touch Use. Follow the offset corridor to a protected balcony with an enclosed tower, low bridge, repeated bays and indirect overhead light. End at the marked overlook zone with a quiet objective change. Allow walking back. No view outside.
+
+Register solid geometry including decks, underside/head clearance, screens, props and background masses in src/worlds/worldState.js. Use separate opaque camera meshes that respect openings. Test double jumps, dash, mantle and corner camera collision. Use baseFloorY −30 with explicit support and an injected recovery callback to reset player and camera without clearing earned access. Keep normal camera behavior elsewhere. Fix facility camera clipping locally if demonstrated.
+
+Use one nearest interactable at (−3,0.9,−3.9), radius 1.8, label “[T] Open access door”. Guard distance and repeated input. Animate two rigid leaves from X ±0.75 to ±2.35 over 0.9 seconds with dt. Move camera occluders with the leaves. Release the full player blocker only after both inner edges clear ±1.5. Keep the door open. Give one synchronized audio and visual cue. Explicit Reset restores the closed start, prompt eligibility, objective, player and camera even mid-slide. Handle null player before load. Unmount cleanly, dispose owned resources, restore atmosphere and clear local state. Reuse switcher cleanup. No extra frame loop. Bump the current index.html game.js version and document the delivered world in docs/worksummary.md. Do not change character asset versions.
+
+Extend tests/e2e-browser.py. Execute node --test tests/module-integrity.test.mjs and python tests/e2e-browser.py. Follow the acceptance matrix in 08 including a real input walk, touch Use, blocked and open door, repeat reset, forced recovery, reverse route, menu near a wall, viewport changes, exit mid-slide, repeated Hub switches, progress isolation and existing minigames. Inspect browser screenshots for clipping, lighting, visibility and the reveal. Fix regressions within scope. Report changed files, launch URL, results, unverified items and any necessary departures from V01. Stop at the first balcony.
+```
