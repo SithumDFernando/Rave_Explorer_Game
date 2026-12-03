@@ -12,9 +12,9 @@ export function loadRave(callbacks = {}) {
   const loader = new GLTFLoader();
   let modelUrl = './assets/models/Rave_Rigged.glb?v=10';
   if (opts.model === 'rebuilt') {
-    modelUrl = opts.textureTest
-      ? './assets/models/Rave_Rebuilt_TextureTest.glb?v=3'
-      : './assets/models/Rave_Rebuilt.glb?v=9';
+    modelUrl = './assets/models/Rave_Rebuilt.glb?v=9';
+    if (opts.textureTest) modelUrl = './assets/models/Rave_Rebuilt_TextureTest.glb?v=3';
+    if (opts.shapeTest) modelUrl = './assets/models/Rave_Rebuilt_ShapeTest.glb?v=3';
   } else if (opts.model === 'low-poly' || opts.lowPoly) modelUrl = './assets/models/Rave_LowPoly.glb?v=2';
   loader.load(
     modelUrl,

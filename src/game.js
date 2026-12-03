@@ -22,8 +22,10 @@ import { updateEffects } from './effects.js';
 import { updateInteractPrompt } from './game/interactions.js';
 import { updateFollowCamera } from './game/cameraFollow.js';
 import { mountVisorTester } from './player/visorTester.js';
+import { createBootGrounding, lightShapePreview, softenPreviewShadows } from './player/shapePreview.js';
 
 let visorTester = null;
+let groundBoots;
 let visorCameraHeight;
 
 minigameManager.init({
@@ -168,6 +170,7 @@ function animate() {
     blocked: pausedOrResult || suppressed || customCam,
   });
   if (!pausedOrResult) visorTester?.update(dt);
+  if (!customCam && !pausedOrResult) groundBoots?.();
   renderer.render(scene, camera);
 }
 
@@ -176,18 +179,27 @@ const params = new URLSearchParams(window.location.search);
 const urlWorld = params.get('world');
 const model = params.get('model');
 const textureTest = model === 'rebuilt' && params.get('finish') === 'weathered';
+const shapeTest = model === 'rebuilt' && params.get('finish') === 'sculpted';
 const playtest = model === 'low-poly' || model === 'rebuilt';
 const defaultWorld = playtest ? 'arena' : 'hub';
 const initialWorld = Object.hasOwn(worlds, urlWorld) ? urlWorld : defaultWorld;
 if (playtest) {
-  const variant = textureTest ? 'Texture Test' : model === 'rebuilt' ? 'Rebuilt' : 'Low-poly';
+  let variant = model === 'rebuilt' ? 'Rebuilt' : 'Low-poly';
+  if (textureTest) variant = 'Texture Test';
+  if (shapeTest) variant = 'Shape Test';
   document.title = `Rave Explorer — ${variant} Playtest`;
 }
+if (shapeTest) softenPreviewShadows(renderer);
 switchWorld(initialWorld);
 loadRave({
   model,
   textureTest,
+  shapeTest,
   onLoaded: () => {
+    if (shapeTest) {
+      groundBoots = createBootGrounding();
+      lightShapePreview(renderer).catch((error) => console.warn('Preview reflections unavailable', error));
+    }
     ui.hideLoading();
     if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);
     if (model === 'rebuilt') {
