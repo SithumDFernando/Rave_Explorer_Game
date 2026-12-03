@@ -9,9 +9,8 @@ function remove(array, item) {
   if (index !== -1) array.splice(index, 1);
 }
 
-export function createDoor(build, ui, getPlayer, onAccess) {
+export function createDoor(build, ui, getPlayer, onAccess, state) {
   const blocker = collider(opening);
-  let t = 0, activated = false;
   const consoleUse = {
     id: 'facility-access',
     position: new THREE.Vector3(...anchor),
@@ -19,9 +18,9 @@ export function createDoor(build, ui, getPlayer, onAccess) {
     getLabel: () => '[T] Open access door',
     onInteract() {
       const player = getPlayer();
-      if (!player || activated || ui.isMainMenuOpen() || !interactables.includes(consoleUse)
+      if (!player || state.activated || ui.isMainMenuOpen() || !interactables.includes(consoleUse)
           || player.position.distanceTo(consoleUse.position) > consoleUse.radius) return;
-      activated = true;
+      state.activated = true;
       remove(interactables, consoleUse);
       ui.setInteractPrompt(null);
       build.setAccess(true);
@@ -31,6 +30,7 @@ export function createDoor(build, ui, getPlayer, onAccess) {
     },
   };
   function positionLeaves() {
+    const { t } = state;
     const offset = travel * t * t * (3 - 2*t);
     for (const leaf of build.leaves) {
       leaf.position.x = Math.sign(leaf.position.x) * (leaf.scale.x/2 + offset);
@@ -40,20 +40,24 @@ export function createDoor(build, ui, getPlayer, onAccess) {
       remove(boxColliders, blocker);
     }
   }
+  function restore() {
+    if (!boxColliders.includes(blocker)) boxColliders.push(blocker);
+    positionLeaves();
+    build.setAccess(state.activated);
+    if (!state.activated && !interactables.includes(consoleUse)) interactables.push(consoleUse);
+    ui.setInteractPrompt(null);
+  }
+  restore();
   return {
-    reset() {
-      activated = false;
-      t = 0;
-      positionLeaves();
-      build.setAccess(false);
-      if (!boxColliders.includes(blocker)) boxColliders.push(blocker);
-      if (!interactables.includes(consoleUse)) interactables.push(consoleUse);
-      ui.setInteractPrompt(null);
-    },
+    restore,
     update(dt) {
-      if (!activated || t === 1) return;
-      t = Math.min(1, t + dt/.9);
+      if (!state.activated || state.t === 1) return;
+      state.t = Math.min(1, state.t + dt/.9);
       positionLeaves();
+    },
+    dispose() {
+      remove(boxColliders, blocker);
+      remove(interactables, consoleUse);
     },
   };
 }

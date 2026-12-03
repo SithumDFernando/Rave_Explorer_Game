@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { cradle } from './layout.js';
 
-function surfaceTexture(draw) {
+export function surfaceTexture(draw) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
@@ -12,7 +12,7 @@ function surfaceTexture(draw) {
   return texture;
 }
 
-function wornSurface(color, floor = false) {
+export function wornSurface(color, floor = false) {
   return surfaceTexture(ctx => {
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, 256, 256);

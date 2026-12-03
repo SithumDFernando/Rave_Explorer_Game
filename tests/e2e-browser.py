@@ -1267,6 +1267,7 @@ def main():
             saved = ev('JSON.stringify(localStorage)')
             ev("""Object.assign(f, {
               root: f.scene.getObjectByName('Facility'),
+              sectors: () => f.root.children.map(group => group.name.slice(0,3)).sort().join(','),
               leaf: () => f.scene.getObjectByName('Access right').position.x,
               blockers: () => f.boxColliders.filter(b => b.minX === -1.5 && b.maxX === 1.5).length,
               objective: () => document.querySelector('#objective').textContent,
@@ -1282,7 +1283,7 @@ def main():
                 call('Input.dispatchKeyEvent', {'type': 'keyDown', 'code': code})
                 call('Input.dispatchKeyEvent', {'type': 'keyUp', 'code': code})
 
-            def walk(code, axis, goal):
+            def walk(code, axis, goal, tolerance=.17):
                 # Stop on a rendered frame so slower software GPUs walk the same path.
                 call('Input.dispatchKeyEvent', {'type': 'keyDown', 'code': 'Key' + code})
                 position = ev(f"""new Promise(done => {{
@@ -1296,12 +1297,41 @@ def main():
                   }});
                 }})""")
                 call('Input.dispatchKeyEvent', {'type': 'keyUp', 'code': 'Key' + code})
-                assert abs(position['xyz'.index(axis)] - goal) < .17, (code, goal, position)
+                assert abs(position['xyz'.index(axis)] - goal) < tolerance, (code, goal, position)
                 return position
 
             def closed():
                 assert ev('f.leaf() === .75 && f.blockers() === 1 && f.interactables.length === 1')
                 assert ev("f.objective() === 'Use the access console'")
+
+            def walk_atrium():
+                # Start with the normal north-facing camera at the overlook.
+                call('Input.dispatchKeyEvent', {'type': 'keyDown', 'code': 'ShiftLeft'})
+                try:
+                    for code, axis, goal, level, name in [
+                        ('D','x',28,0,'east-landing'),
+                        ('W','z',-39,-3.75,'descent'),
+                        ('W','z',-55,-8,'lower-court'),
+                        ('A','x',21,-8,None),
+                        ('S','z',-21,-8,'freight-approach'),
+                        ('S','z',-13,-8,None),
+                        ('D','x',29,-8,'s03-threshold'),
+                        ('A','x',21,-8,None),
+                        ('W','z',-55,-8,None),
+                        ('D','x',28,-8,None),
+                        ('S','z',-25,0,None),
+                        ('A','x',10,0,'overlook-return'),
+                    ]:
+                        position = walk(code, axis, goal, tolerance=.28)
+                        assert abs(position[1]-level) < .55, (name, position)
+                        if name:
+                            screenshot('facility-' + name)
+                        if name == 's03-threshold':
+                            assert ev('f.sectors()==="S02,S03" && f.objective()==="S03 freight threshold"')
+                        if name == 'overlook-return':
+                            assert ev('f.sectors()==="S01,S02" && f.leaf() > 2.34 && !f.blockers()')
+                finally:
+                    call('Input.dispatchKeyEvent', {'type': 'keyUp', 'code': 'ShiftLeft'})
 
             def reset():
                 ev('f.resetGame()')
@@ -1310,6 +1340,7 @@ def main():
                 assert ev('f.p.toArray().join() === "0,0,1" && Math.abs(f.camera.position.z-5.4)<.001')
 
             closed()
+            assert ev('f.sectors() === "S01"')
             press('KeyT')
             frames()
             closed()
@@ -1344,15 +1375,37 @@ def main():
                 assert abs(pos[1]) < .01 and ev("f.root === f.scene.getObjectByName('Facility')")
                 frames(3)
                 screenshot('facility-' + name)
-                if name in ('overlook', 'home'):
+                if name == 'overlook':
                     assert ev('f.objective() === "Atrium reached"')
+                    assert ev('f.sectors() === "S01,S02"')
+                    walk_atrium()
+                if name == 'home':
+                    assert ev('f.sectors() === "S01" && f.objective() === "S03 freight threshold"')
             print('Facility walk and reverse passed', flush=True)
 
             for point_outside in ['0,-2,1', '0,0,-18']:
                 ev(f'f.key("KeyA",true); f.p.set({point_outside}); true')
                 frames(4)
                 assert ev('f.p.toArray().join() === "0,0,1" && !f.blockers() && f.leaf() > 2.34')
-                assert ev('Math.abs(f.camera.position.z-5.4) < .001 && f.objective()==="Atrium reached"')
+                assert ev('Math.abs(f.camera.position.z-5.4) < .001 && f.objective()==="S03 freight threshold"')
+
+            # Stress mount/unmount without repeating the entire input walk.
+            sector_counts = {}
+            for _ in range(3):
+                for xyz, expected in [
+                    ('0,0,1', 'S01'), ('10,0,-24', 'S01,S02'), ('21,-8,-25', 'S02,S03'),
+                ]:
+                    ev(f'f.place({xyz})')
+                    frames(4)
+                    assert ev('f.sectors()') == expected
+                    sample = ev("""[f.boxColliders.length, f.cameraColliders.length,
+                      f.renderer.info.memory.geometries, f.renderer.info.memory.textures]""")
+                    assert sector_counts.setdefault(expected, sample) == sample, (expected, sector_counts, sample)
+            assert ev('!f.scene.getObjectByName("Access right") && !f.interactables.length')
+            ev('f.p.y = -10')
+            frames(4)
+            assert ev('f.sectors() === "S01" && f.leaf() > 2.34 && !f.blockers()')
+            print('Streamed sector samples:', sector_counts, flush=True)
 
             reset()
             reset()

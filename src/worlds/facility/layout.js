@@ -24,18 +24,22 @@ export const jambs = [
   [1.5, 3.25, -5.89, -5.75], [1.5, 3.25, -6.25, -6.11],
   [3.25, 6, -6.25, -5.75],
 ];
-export const enclosure = [
-  [-14, 34, -68, -20, -24.25, -24], [-14, 34, -68, -20, 24, 24.25],
-  [-14, 34, -68.25, -68, -24, 24],
-  [-14.25, -14, -68, -20, -24, 24], [34, 34.25, -68, -20, -24, 24],
-  [-14, 8, -20, -19.75, -24, 24], [12, 34, -20, -19.75, -24, 24],
-  [8, 12, -20, -19.75, -24, -.25], [8, 12, -20, -19.75, 4.25, 24],
-];
-export const tower = [10, 16, -51, -45, -20, 20];
-export const bridge = [-14, 10, -50, -46, -9, -8];
-export const screens = [
-  [3.8, 16.2, -28.2, -28], [3.8, 4, -28, -20], [16, 16.2, -28, -20],
-];
+export const court = [-14, 34, -68, -20];
+export const courtY = -8;
+export const roofY = 19;
+export const landing = [16, 30, -26, -22];
+export const stairs = [26, 30, -54, -26];
+export const stairCount = 32;
+export const freightEntry = [18, 24, -20, -11];
+export const freightTurn = [24, 32, -15, -11];
+
+export function onFacilityRoute(position) {
+  if (position.y < courtY - 1) return false;
+  if (position.y < -1) {
+    return [court, freightEntry, freightTurn].some(rect => contains(rect, position));
+  }
+  return [...decks, landing, stairs].some(rect => contains(rect, position));
+}
 
 export function contains([west, east, north, south], { x, z }) {
   return x >= west && x <= east && z >= north && z <= south;

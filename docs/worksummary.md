@@ -8,6 +8,14 @@
 
 ## Facility greybox (4 December 2026)
 
+### S02 atrium and S03 freight threshold
+
+Follow the amber markers east from the first overlook, down the protected stair and across the lower court to **S03 Freight**. The landing and stair descend eight game units. The route ends at a closed freight shutter after a blind turn. The production hall lies beyond this boundary.
+
+S02 follows the V01 atrium anchor in `assets/references/concept_art/v01/S02_central_atrium/`. A structural pier and overhead bridge divide the view, with three levels of backed gallery bays, cool enclosed roof diffusers and amber service fixtures. The S03 approach uses the industrial anchor's ochre service steel and warmer task lights.
+
+The facility now builds S01, S02 and the S03 threshold as independently owned sectors. It preloads S02 in the link and S03 during the descent. Returning to S01 or descending into the court releases geometry, textures and collision entries for sectors that leave range. Separate load and unload thresholds prevent repeated rebuilds on the boundary. The S01 access door keeps its state in memory across rebuilds until Reset or world exit. The browser suite checks the walk down and back, recovery and stable resource counts across repeated sector transitions.
+
 The S01 art pass uses the V01 anchor, reverse and pod close-up in `assets/references/concept_art/v01/S01_activation_chamber/`. The browser builds a reusable wall kit, tiled composite floor, equipment rack, chamfered upright cradle, cyan console and warm ceiling fixtures. The chamber finish runs into the entry corridor before the cooler atrium approach. The reference cradle's wall placement is adapted to the right-hand gameplay position so the spawn, camera boom and path to the console still fit. Surface textures are generated locally at mount and disposed on exit.
 
 Open `?world=facility` on the local game server. Follow the amber floor marks to the left console and press **T** or tap **Use**. Follow the cyan lines through the two bends to the white rectangle on the first atrium balcony. The objective changes to **Atrium reached** and the route stays open in both directions. Walk up to the rail to see the low bridge. The Hub remains the default.

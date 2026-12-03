@@ -9,7 +9,7 @@ const desiredTarget = new THREE.Vector3();
 const deltaTarget   = new THREE.Vector3();
 const shakeOffset   = new THREE.Vector3();
 
-export function updateFollowCamera(raveObj, dt, targetHeight = 0.8) {
+export function updateFollowCamera(raveObj, dt, targetHeight = 0.8, occlude = true) {
   if (raveObj) {
     // Smooth camera follow + Ground Slam shake
     getCameraShakeOffset(shakeOffset);
@@ -27,7 +27,7 @@ export function updateFollowCamera(raveObj, dt, targetHeight = 0.8) {
   controls.update();
 
   // Indoor camera-wall occlusion clamp
-  if (cameraColliders.length > 0 && raveObj) {
+  if (occlude && cameraColliders.length > 0 && raveObj) {
     camRayDir.subVectors(camera.position, controls.target);
     const camDist = camRayDir.length();
     if (camDist > 0.2) {

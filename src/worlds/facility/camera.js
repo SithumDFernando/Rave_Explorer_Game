@@ -57,17 +57,16 @@ export function createClearance() {
   return {
     follow(camera, controls, player, dt) {
       if (shortened && camera.position.equals(lastEye)) camera.position.copy(controls.target).add(boom);
-      // OrbitControls emits change after applying orbit/zoom, before the shared ray clamp.
-      const remember = () => boom.subVectors(camera.position, controls.target);
-      remember();
-      controls.addEventListener('change', remember);
-      try {
-        updateFollowCamera(player, dt);
-      } finally {
-        controls.removeEventListener('change', remember);
-      }
+      updateFollowCamera(player, dt, .8, false);
+      boom.subVectors(camera.position, controls.target);
       constrain(camera, controls, player);
       return true;
+    },
+    frameAtrium(camera, { target }) {
+      const run = Math.hypot(camera.position.x - target.x, camera.position.z - target.z);
+      const pitch = (camera.position.y - target.y) / run;
+      // Reframe the default follow boom on first entry. Preserve a deliberate orbit.
+      if (run > 3 && pitch > .42 && pitch < .58) camera.position.y = target.y + run * .21;
     },
     menu(camera, controls, player) {
       constrain(camera, controls, player, true);

@@ -1,51 +1,22 @@
 import * as THREE from 'three';
 import { boxColliders, cameraColliders } from '../worldState.js';
 import * as plan from './layout.js';
+import { createSectorGeometry } from './sectorGeometry.js';
 import { buildChamber, createChamberMaterials } from './chamber.js';
 
-export function buildFacility() {
-  const group = new THREE.Group();
-  group.name = 'Facility';
-  const cube = new THREE.BoxGeometry();
-  const steel = color => new THREE.MeshStandardMaterial({ color, roughness: .78 });
-  const glow = color => new THREE.MeshBasicMaterial({ color });
+export function buildActivationSector() {
+  const sector = createSectorGeometry('S01 Activation and link');
+  const { group, cube, steel, glow, mesh, opaque, solid, mark, register } = sector;
   const wall = steel(0x46576a), deck = steel(0x65788a), frame = steel(0x1d2d40);
-  const panel = steel(0xb3c6cf), cyan = glow(0x70efff), white = glow(0xe2faff);
-  const signal = glow(0xffad38);
-  const chamber = createChamberMaterials(steel, glow);
-  const glass = new THREE.MeshBasicMaterial({
-    color: 0x87eaff, transparent: true, opacity: .065, depthWrite: false,
-  });
-  const batches = new Map();
-
-  function mesh([x, X, z, Z, y, Y], material) {
-    const part = new THREE.Mesh(cube, material);
-    part.scale.set(X - x, Y - y, Z - z);
-    part.position.set((X+x)/2, (Y+y)/2, (Z+z)/2);
-    part.updateMatrixWorld();
-    return part;
-  }
-  function batch(part) {
-    if (!batches.has(part.material)) batches.set(part.material, []);
-    batches.get(part.material).push(part.matrix);
-  }
-  function opaque(bounds, material, moving = false) {
-    const part = mesh(bounds, material);
-    cameraColliders.push(part);
-    if (moving) group.add(part);
-    else batch(part);
-    return part;
-  }
-  function solid(bounds, material) {
-    boxColliders.push(plan.collider(bounds));
-    opaque(bounds, material);
-  }
-  // Flush paint and luminous inlays use their host's collision.
-  const mark = (bounds, material) => batch(mesh(bounds, material));
+  const cyan = glow(0x70efff), white = glow(0xe2faff), signal = glow(0xffad38);
+  const chamber = createChamberMaterials(
+    color => new THREE.MeshStandardMaterial({ color, roughness: .78 }),
+    color => new THREE.MeshBasicMaterial({ color }),
+  );
   function chamfer(bounds, material) {
-    boxColliders.push(plan.collider(bounds));
+    register(boxColliders, plan.collider(bounds));
     const proxy = mesh(bounds, material);
-    cameraColliders.push(proxy);
+    register(cameraColliders, proxy);
     // The shared profile faces west. Its axis-aligned proxy encloses the bevels.
     const part = new THREE.Mesh(chamber.chamfer, material);
     part.position.copy(proxy.position);
@@ -55,10 +26,9 @@ export function buildFacility() {
     group.add(part);
   }
 
-  for (const [i, rect] of plan.decks.entries()) {
-    const balcony = i === plan.decks.length - 1;
-    solid([...rect, balcony ? -.5 : -.25, 0], i === 0 ? chamber.flooring : deck);
-    if (!balcony) solid([...rect, 4, 4.25], frame);
+  for (const [i, rect] of plan.decks.slice(0, -1).entries()) {
+    solid([...rect, -.25, 0], i === 0 ? chamber.flooring : deck);
+    solid([...rect, 4, 4.25], frame);
   }
   for (const rect of plan.walls) solid([...rect, 0, 4], wall);
   for (const side of [-1, 1]) {
@@ -77,8 +47,8 @@ export function buildFacility() {
   group.add(consoleFace);
   // Encloses the sloping front and gives the camera a conservative solid boundary.
   const consoleTop = [west,east,-4.4,-3.92,.98,1.6];
-  boxColliders.push(plan.collider(consoleTop));
-  cameraColliders.push(mesh(consoleTop, chamber.dark));
+  register(boxColliders, plan.collider(consoleTop));
+  register(cameraColliders, mesh(consoleTop, chamber.dark));
   const display = new THREE.Mesh(cube, chamber.screen);
   display.position.set(0,.059,.51);
   display.scale.set(.82,.69,.035);
@@ -117,61 +87,13 @@ export function buildFacility() {
   }
   mark([-1.6, 7.6, -13.995, -13.99, 1.3, 1.42], cyan);
   mark([8.5, 11.5, -19, -15, 3.99, 3.995], white);
-  const [a, b, c, d] = plan.overlook;
-  for (const x of [a, b-.08]) mark([x, x+.08, c, d, .005, .009], white);
-  for (const z of [c, d-.08]) mark([a+.08, b-.08, z, z+.08, .005, .009], white);
-
-  for (const bounds of plan.enclosure) solid(bounds, wall);
-  solid(plan.tower, panel);
-  solid(plan.bridge, frame);
-  mark([-14, 10, -45.995, -45.99, -8.3, -8.1], cyan);
-  for (const x of [10.5, 15.25]) mark([x, x+.25, -44.995, -44.99, -19, 19], cyan);
-  for (let y = -16; y <= 16; y += 8) {
-    solid([9.6, 16.4, -45, -44.5, y-.8, y], frame);
-    solid([-14, 34, -68, -64, y-.75, y], frame);
-    for (let x = -14; x < 34; x += 12) {
-      mark([x+1, x+11, -63.995, -63.99, y-.35, y-.15], white);
-    }
-  }
-  for (let x = -8; x < 34; x += 12) {
-    solid([x-1, x+1, -64, -63, -24, 24], panel);
-    mark([x-2, x+2, -64, -24, 23.99, 23.995], white);
-  }
-  for (const rect of plan.screens) {
-    boxColliders.push(plan.collider([...rect, 0, 6]));
-    const pane = mesh([...rect, 0, 6], glass);
-    pane.renderOrder = 1;
-    group.add(pane);
-    opaque([...rect, 1, 1.1], frame);
-    opaque([...rect, 5.9, 6], frame);
-    const [x, X, z, Z] = rect;
-    const across = X-x > Z-z;
-    const count = across ? 3 : 2;
-    for (let i = 0; i <= count; i++) {
-      const p = (across ? X-x-.1 : Z-z-.1) * i / count;
-      const post = across ? [x+p, x+p+.1, z, Z] : [x, X, z+p, z+p+.1];
-      opaque([...post, 0, 1], frame);
-      opaque([...post, 1.1, 5.9], frame);
-    }
-  }
-  for (const [material, matrices] of batches) {
-    const parts = new THREE.InstancedMesh(cube, material, matrices.length);
-    matrices.forEach((matrix, i) => parts.setMatrixAt(i, matrix));
-    parts.receiveShadow = !material.isMeshBasicMaterial;
-    parts.computeBoundingSphere();
-    group.add(parts);
-  }
-  for (const [x, y, z, power, range, color = 0xb5edff] of [
+  for (const fixture of [
     [0, 3.72, -2.9, 40, 12, 0xffc587], [0, 3.72, 2.4, 31, 10, 0xffd0a0],
     [2.05, 1.9, 1, 2, 3, 0xff9b44], [-2.9, 1.65, -3.8, 3, 3, 0x7ce9ff],
     [0, 3.65, -7.6, 15, 6, 0xffd0a0],
     [2, 3, -12, 25, 9], [10, 3, -17, 32, 10],
-    [10, 10, -26, 260, 24], [8, 16, -36, 800, 38],
-  ]) {
-    const light = new THREE.PointLight(color, power, range);
-    light.position.set(x, y, z);
-    group.add(light);
-  }
+  ]) sector.light(...fixture);
+  sector.finish();
   return {
     group, leaves,
     setAccess(active) {
@@ -180,11 +102,8 @@ export function buildFacility() {
       indicator.scale.y = active ? .4 : .13;
     },
     dispose() {
-      group.removeFromParent();
-      for (const child of group.children) if (child.isInstancedMesh) child.dispose();
-      cube.dispose();
+      sector.dispose();
       chamber.dispose();
-      for (const material of [wall, deck, frame, panel, cyan, white, signal, glass]) material.dispose();
     },
   };
 }
