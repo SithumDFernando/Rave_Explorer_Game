@@ -18,6 +18,8 @@ Open `http://localhost:8080/low-poly/` to spawn in the Practice Arena using the 
 
 Open `http://localhost:8080/rebuilt/` to test the separately rebuilt articulated Rave in the same arena.
 
+Open `http://localhost:8080/texture-test/` to compare the full-body weathered armor with the clean rebuild. In the Visor tester, choose **View face** for a close-up or play a gesture to inspect the finish in motion.
+
 ### Option 2: Node.js (npx)
 ```bash
 npx serve .

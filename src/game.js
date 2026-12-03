@@ -175,13 +175,18 @@ function animate() {
 const params = new URLSearchParams(window.location.search);
 const urlWorld = params.get('world');
 const model = params.get('model');
+const textureTest = model === 'rebuilt' && params.get('finish') === 'weathered';
 const playtest = model === 'low-poly' || model === 'rebuilt';
 const defaultWorld = playtest ? 'arena' : 'hub';
 const initialWorld = Object.hasOwn(worlds, urlWorld) ? urlWorld : defaultWorld;
-if (playtest) document.title = `Rave Explorer — ${model === 'rebuilt' ? 'Rebuilt' : 'Low-poly'} Playtest`;
+if (playtest) {
+  const variant = textureTest ? 'Texture Test' : model === 'rebuilt' ? 'Rebuilt' : 'Low-poly';
+  document.title = `Rave Explorer — ${variant} Playtest`;
+}
 switchWorld(initialWorld);
 loadRave({
   model,
+  textureTest,
   onLoaded: () => {
     ui.hideLoading();
     if (activeWorld.instance) resetPlayerToWorld(activeWorld.instance);

@@ -11,8 +11,11 @@ export function loadRave(callbacks = {}) {
   const { onLoaded, onProgress, onError } = opts;
   const loader = new GLTFLoader();
   let modelUrl = './assets/models/Rave_Rigged.glb?v=10';
-  if (opts.model === 'rebuilt') modelUrl = './assets/models/Rave_Rebuilt.glb?v=9';
-  else if (opts.model === 'low-poly' || opts.lowPoly) modelUrl = './assets/models/Rave_LowPoly.glb?v=2';
+  if (opts.model === 'rebuilt') {
+    modelUrl = opts.textureTest
+      ? './assets/models/Rave_Rebuilt_TextureTest.glb?v=3'
+      : './assets/models/Rave_Rebuilt.glb?v=9';
+  } else if (opts.model === 'low-poly' || opts.lowPoly) modelUrl = './assets/models/Rave_LowPoly.glb?v=2';
   loader.load(
     modelUrl,
     (gltf) => {
