@@ -141,19 +141,22 @@ export function resolveHorizontalCollisions(pos) {
     });
   }
 
-  // Prevent sliding through ramps from sides or back
+  // Prevent sliding through ramps from sides or back (while permitting headroom underneath open stairs)
   for (const ramp of rampColliders) {
     const zMin = Math.min(ramp.zStart, ramp.zEnd);
     const zMax = Math.max(ramp.zStart, ramp.zEnd);
     const clampedZ = THREE.MathUtils.clamp(pos.z, zMin, zMax);
     const t = THREE.MathUtils.clamp((clampedZ - ramp.zStart) / (ramp.zEnd - ramp.zStart), 0, 1);
     const ry = THREE.MathUtils.lerp(ramp.yStart, ramp.yEnd, t);
-    if (pos.y < ry - 0.18 && pos.y + playerH > 0.02) {
+    const minY = ramp.undersideClearance
+      ? Math.max(Math.min(ramp.yStart, ramp.yEnd), ry - 0.55)
+      : 0;
+    if (pos.y < ry - 0.18 && pos.y + playerH > minY + 0.02) {
       allBoxes.push({
         minX: ramp.minX,
         maxX: ramp.maxX,
-        minY: 0,
-        maxY: Math.max(ry, 0.25),
+        minY,
+        maxY: Math.max(ry, minY + 0.25),
         minZ: zMin,
         maxZ: zMax,
       });

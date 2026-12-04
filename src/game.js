@@ -116,7 +116,7 @@ function animate() {
 
   const holding = isHoldingObject();
   const customCam = Boolean(activeWorld.instance?.overrideLocomotion);
-  if (suppressed || customCam) {
+  if (suppressed || (customCam && !activeWorld.instance?.allowOrbitControls)) {
     controls.enabled = false;
   } else if (!holding && !controls.enabled) {
     controls.enabled = true;

@@ -1,9 +1,11 @@
 import { createHubWorld } from '../worlds/hub/world.js';
 import { createFacilityWorld } from '../worlds/facility/world.js';
+import { createFacilityMasterWorld } from '../worlds/facilityMaster/world.js';
 import { minigameManager } from '../minigames/manager.js';
 import { createArenaWorld } from '../worlds/arena/world.js';
 import { createScifiPlaygroundWorld } from '../worlds/scifi/world.js';
 import { createOutpostWorld } from '../worlds/outpost/world.js';
+import { createAuroraWorld } from '../worlds/aurora/world.js';
 import { resetPlayer, getRave } from '../player.js';
 import { controls, camera } from '../scene.js';
 import { activeWorld, clearWorldArrays } from '../worlds/worldState.js';
@@ -17,6 +19,11 @@ export const worlds = {
   arena: createArenaWorld(),
   scifi: createScifiPlaygroundWorld(),
   outpost: createOutpostWorld(),
+  aurora: createAuroraWorld(),
+  'facility-master': createFacilityMasterWorld(() => {
+    clearInputKeys();
+    resetPlayerToWorld(worlds['facility-master']);
+  }),
   facility: createFacilityWorld(() => {
     if (activeWorld.instance !== worlds.facility) return;
     clearInputKeys();
