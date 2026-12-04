@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Facility Asset Viewer | Rave Explorer</title>
+  <link rel="stylesheet" href="./src/asset-viewer/viewer.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Facility asset viewer</h1>
+      <a href="./index.html">Back to Rave Explorer</a>
+    </header>
+    <div class="toolbar" aria-label="Viewer controls">
+      <label>Asset <select id="asset" disabled></select></label>
+      <label>View <select id="view" disabled>
+        <option value="angle">Three-quarter</option>
+        <option value="front">Front</option>
+        <option value="side">Side</option>
+        <option value="back">Back</option>
+        <option value="top">Top</option>
+      </select></label>
+      <button id="reset-view" type="button" disabled>Reset view</button>
+      <label><input type="checkbox" id="colliders" disabled> Show colliders</label>
+    </div>
+    <div id="viewport" aria-label="Orbitable 3D model"></div>
+    <footer>
+      <div id="status" role="status">Starting the viewer…</div>
+      <span>Drag to orbit · Scroll or pinch to zoom</span>
+    </footer>
+  </main>
+  <script type="module" src="./src/asset-viewer/viewer.js?v=2"></script>
+</body>
+</html>
