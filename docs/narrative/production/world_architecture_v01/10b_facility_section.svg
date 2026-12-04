@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="810" viewBox="0 0 1400 810" font-family="Arial, sans-serif"><title>Floor levels along the route</title><defs><marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#007668"/></marker></defs>
+<rect x="0" y="0" width="1400" height="810" fill="#f6f8f6" stroke="none" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="40" y="38" font-size="14" fill="#007668" font-weight="700" text-anchor="start">RAVE EXPLORER    /    FACILITY DESIGN                                      V01    •    PROVISIONAL</text>
+<text x="40" y="85" font-size="36" fill="#183342" font-weight="700" text-anchor="start">Floor levels along the route</text>
+<text x="40" y="116" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Unfolded section  /  Vertical scale in world units  /  Equal sector widths show sequence, not distance.</text>
+<path d="M40 138H1360" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M85 710H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="716" font-size="16" fill="#183342" font-weight="400" text-anchor="end">-8</text>
+<path d="M85 650H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="656" font-size="16" fill="#183342" font-weight="400" text-anchor="end">-4</text>
+<path d="M85 590H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="596" font-size="16" fill="#183342" font-weight="400" text-anchor="end">0</text>
+<path d="M85 530H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="536" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+4</text>
+<path d="M85 470H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="476" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+8</text>
+<path d="M85 410H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="416" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+12</text>
+<path d="M85 350H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="356" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+16</text>
+<path d="M85 290H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="296" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+20</text>
+<path d="M85 230H1360" stroke="#bbcaca" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="70" y="236" font-size="16" fill="#183342" font-weight="400" text-anchor="end">+24</text>
+<text x="55" y="190" font-size="17" fill="#007668" font-weight="700" text-anchor="start">Y</text>
+<text x="164" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S01</text>
+<text x="164" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Wake</text>
+<path d="M85 590V530H244V590" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="97" y="553" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +4</text>
+<text x="323" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S02</text>
+<text x="323" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Atrium</text>
+<path d="M244 710V305H403V710" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="256" y="328" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +19</text>
+<text x="482" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S03</text>
+<text x="482" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Industry</text>
+<path d="M403 710V530H562V710" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="none"/>
+<text x="415" y="553" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +4</text>
+<text x="641" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S04</text>
+<text x="641" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Transit</text>
+<path d="M562 710V410H721V710" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="none"/>
+<text x="574" y="433" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +12</text>
+<text x="800" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S05</text>
+<text x="800" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Gardens</text>
+<path d="M721 470V290H880V470" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="none"/>
+<text x="733" y="313" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +20</text>
+<text x="959" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S06</text>
+<text x="959" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Research</text>
+<path d="M880 470V350H1039V470" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="none"/>
+<text x="892" y="373" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +16</text>
+<text x="1118" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S07</text>
+<text x="1118" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Core</text>
+<path d="M1039 470V230H1198V470" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="none"/>
+<text x="1051" y="253" font-size="14" fill="#183342" font-weight="400" text-anchor="start">Cap +24</text>
+<text x="1277" y="178" font-size="17" fill="#007668" font-weight="700" text-anchor="middle">S08</text>
+<text x="1277" y="201" font-size="17" fill="#183342" font-weight="700" text-anchor="middle">Exterior</text>
+<text x="1216" y="308" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Open sky</text>
+<path d="M85 590H279L367 710H584V590H676V470H1075L1151 410H1346" stroke="#007668" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M266 526H374M421 650H545" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="none"/>
+<text x="101" y="578" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Console</text>
+<text x="261" y="515" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Bridge +4.25</text>
+<text x="266" y="677" font-size="15" fill="#183342" font-weight="400" text-anchor="start">32 steps</text>
+<text x="415" y="640" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Catwalk −4</text>
+<text x="599" y="577" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Checkpoint</text>
+<text x="703" y="456" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Upper lock</text>
+<text x="910" y="456" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Evidence</text>
+<text x="1084" y="392" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Ascent</text>
+<text x="1212" y="396" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Exit +12</text>
+<text x="405" y="741" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Freight floor −8</text>
+<text x="40" y="785" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Solid outline = built sector     /     Dashed outline = proposed sector     /     Teal = principal floor route     /     Dashed ledge = secondary level</text>
+</svg>

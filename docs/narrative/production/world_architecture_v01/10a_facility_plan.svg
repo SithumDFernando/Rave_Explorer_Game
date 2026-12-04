@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1240" viewBox="0 0 1080 1240" font-family="Arial, sans-serif"><title>Facility footprint</title><defs><marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#007668"/></marker></defs>
+<rect x="0" y="0" width="1080" height="1240" fill="#f6f8f6" stroke="none" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="40" y="38" font-size="14" fill="#007668" font-weight="700" text-anchor="start">RAVE EXPLORER    /    FACILITY DESIGN                                      V01    •    PROVISIONAL</text>
+<text x="40" y="85" font-size="36" fill="#183342" font-weight="700" text-anchor="start">Facility footprint</text>
+<text x="40" y="116" font-size="17" fill="#183342" font-weight="400" text-anchor="start">North up  /  Equal X and Z scale  /  Route inside each envelope is schematic.</text>
+<path d="M40 138H1040" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M60 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M150 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M240 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M330 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M420 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M510 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M600 170V1187" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<path d="M60 170.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="175.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-220</text>
+<path d="M60 260.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="265.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-200</text>
+<path d="M60 350.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="355.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-180</text>
+<path d="M60 440.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="445.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-160</text>
+<path d="M60 530.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="535.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-140</text>
+<path d="M60 620.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="625.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-120</text>
+<path d="M60 710.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="715.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-100</text>
+<path d="M60 800.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="805.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-80</text>
+<path d="M60 890.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="895.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-60</text>
+<path d="M60 980.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="985.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-40</text>
+<path d="M60 1070.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="1075.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">-20</text>
+<path d="M60 1160.0H600" stroke="#dce4e1" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="51" y="1165.0" font-size="13" fill="#183342" font-weight="400" text-anchor="end">0</text>
+<text x="60.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">-40</text>
+<text x="150.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">-20</text>
+<text x="240.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">0</text>
+<text x="330.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">20</text>
+<text x="420.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">40</text>
+<text x="510.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">60</text>
+<text x="600.0" y="1210" font-size="13" fill="#183342" font-weight="400" text-anchor="middle">80</text>
+<text x="620" y="1210" font-size="16" fill="#183342" font-weight="400" text-anchor="start">X</text>
+<text x="34" y="157" font-size="13" fill="#183342" font-weight="400" text-anchor="start">Z</text>
+<rect x="213.0" y="1133.0" width="54.0" height="54.0" fill="#dcebe8" stroke="#183342" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="177.0" y="854.0" width="216.0" height="216.0" fill="#dcebe8" stroke="#183342" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="402.0" y="980.0" width="180.0" height="198.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="438.0" y="764.0" width="108.0" height="216.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="294.0" y="692.0" width="144.0" height="135.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="114.0" y="674.0" width="180.0" height="153.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="177.0" y="512.0" width="126.0" height="162.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="60.0" y="170.0" width="450.0" height="342.0" fill="#fff" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="231.0" y="1115.0" width="18.0" height="18.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="231.0" y="1097.0" width="63.0" height="18.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="276.0" y="1070.0" width="18.0" height="27.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="321.0" y="1070.0" width="27.0" height="40.5" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="348.0" y="1092.5" width="36.0" height="18.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="384.0" y="1092.5" width="18.0" height="18.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="258.0" y="476.0" width="27.0" height="36.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="357.0" y="917.0" width="18.0" height="126.0" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<rect x="291.75" y="948.5" width="22.5" height="22.5" fill="#e2eae8" stroke="#809594" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="240" y="1179" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S01</text>
+<text x="214" y="888" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S02</text>
+<text x="525" y="1150" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S03</text>
+<text x="490" y="915" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S04</text>
+<text x="366" y="722" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S05</text>
+<text x="158" y="718" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S06</text>
+<text x="207" y="587" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S07</text>
+<text x="103" y="213" font-size="16" fill="#183342" font-weight="700" text-anchor="middle">S08</text>
+<path d="M240 1164V1106H285V1052H366V907" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M366 907V897H334V1101H384" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M384 1101H492V963" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M492 963V791H425" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M425 791H365V764H282" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M282 764H240V659" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M240 659V565H268V491" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M268 491V476H279V391H398V260" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M384 1092V1110" stroke="#183342" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="409" y="264" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Overlook</text>
+<text x="87" y="491" font-size="15" fill="#183342" font-weight="400" text-anchor="start">Open terrain</text>
+<path d="M87 319V250" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="81" y="239" font-size="17" fill="#007668" font-weight="700" text-anchor="start">N</text>
+<path d="M87 433V425H177V433" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="87" y="415" font-size="14" fill="#183342" font-weight="400" text-anchor="start">20 units</text>
+<text x="655" y="181" font-size="15" fill="#007668" font-weight="700" text-anchor="start">SECTORS   /   FLOOR Y</text>
+<text x="655" y="226" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S01</text>
+<text x="709" y="226" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Activation Chamber</text>
+<text x="709" y="253" font-size="16" fill="#183342" font-weight="400" text-anchor="start">0   /   North door to dogleg link</text>
+<text x="655" y="322" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S02</text>
+<text x="709" y="322" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Central Atrium</text>
+<text x="709" y="349" font-size="16" fill="#183342" font-weight="400" text-anchor="start">0 → −8   /   East stair to freight</text>
+<text x="655" y="418" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S03</text>
+<text x="709" y="418" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Industrial Zone</text>
+<text x="709" y="445" font-size="16" fill="#183342" font-weight="400" text-anchor="start">−8   /   Main hall starts at X +36</text>
+<text x="655" y="514" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S04</text>
+<text x="709" y="514" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Security and Transit</text>
+<text x="709" y="541" font-size="16" fill="#183342" font-weight="400" text-anchor="start">−8 → 0 → +8   /   West upper lock</text>
+<text x="655" y="610" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S05</text>
+<text x="709" y="610" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Forgotten Gardens</text>
+<text x="709" y="637" font-size="16" fill="#183342" font-weight="400" text-anchor="start">+8   /   West lab seal</text>
+<text x="655" y="706" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S06</text>
+<text x="709" y="706" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Research Wing</text>
+<text x="709" y="733" font-size="16" fill="#183342" font-weight="400" text-anchor="start">+8   /   North core gate</text>
+<text x="655" y="802" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S07</text>
+<text x="709" y="802" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Central Core</text>
+<text x="709" y="829" font-size="16" fill="#183342" font-weight="400" text-anchor="start">+8 → +12   /   Final bulkhead</text>
+<text x="655" y="898" font-size="18" fill="#007668" font-weight="700" text-anchor="start">S08</text>
+<text x="709" y="898" font-size="21" fill="#183342" font-weight="700" text-anchor="start">Exterior Epilogue</text>
+<text x="709" y="925" font-size="16" fill="#183342" font-weight="400" text-anchor="start">+12 → terrain   /   Baffled exit</text>
+<path d="M655 962H1040" stroke="#183342" stroke-width="1" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<rect x="656" y="993" width="32" height="18" fill="#dcebe8" stroke="#183342" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="705" y="1008" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Built through the freight shutter</text>
+<rect x="656" y="1032" width="32" height="18" fill="white" stroke="#183342" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="705" y="1047" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Planned sector envelope</text>
+<path d="M656 1081H690" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="705" y="1086" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Direction of travel</text>
+<text x="655" y="1140" font-size="15" fill="#183342" font-weight="400" text-anchor="start">The court route passes beneath the landing.</text>
+<text x="655" y="1166" font-size="15" fill="#183342" font-weight="400" text-anchor="start">The S03 vestibule spans X +32 to +36.</text>
+</svg>

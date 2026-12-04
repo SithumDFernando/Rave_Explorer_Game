@@ -19,6 +19,7 @@ The first build should answer one question. Does walking from a compact service 
 | [07 · Concept art to 3D](07_concept_art_to_3d_workflow.md) | Later reference intake, camera matching and art review |
 | [08 · Implementation plan](08_implementation_plan.md) | Code integration, reset semantics and acceptance matrix |
 | [09 · Future session prompt](09_ready_to_run_implementation_prompt.md) | Standalone coding brief, not executed |
+| [10 · Master facility plan (S01–S08)](10_master_facility_plan_S01_S08.md) | Multi-level floor plan, vertical section, sector coordinates, mechanic/NPC hooks & exterior massing |
 
 ## How to use the evidence
 

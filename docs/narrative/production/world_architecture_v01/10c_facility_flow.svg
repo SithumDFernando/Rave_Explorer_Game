@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1120" viewBox="0 0 1140 1120" font-family="Arial, sans-serif"><title>Traversal and access gates</title><defs><marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#007668"/></marker></defs>
+<rect x="0" y="0" width="1140" height="1120" fill="#f6f8f6" stroke="none" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="40" y="38" font-size="14" fill="#007668" font-weight="700" text-anchor="start">RAVE EXPLORER    /    FACILITY DESIGN                                      V01    •    PROVISIONAL</text>
+<text x="40" y="85" font-size="36" fill="#183342" font-weight="700" text-anchor="start">Traversal and access gates</text>
+<text x="40" y="116" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Follow the arrows from wake-up to credits. Gate actions beyond the freight shutter are proposals.</text>
+<path d="M40 138H1100" stroke="#183342" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="none"/>
+<text x="108" y="176" font-size="14" fill="#007668" font-weight="700" text-anchor="start">SECTOR</text>
+<text x="402" y="176" font-size="14" fill="#007668" font-weight="700" text-anchor="start">PLAYER ROUTE</text>
+<text x="785" y="176" font-size="14" fill="#007668" font-weight="700" text-anchor="start">EXIT CONDITION</text>
+<rect x="104" y="198" width="994" height="87" fill="#e2efeb" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 255V329" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="247" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S01</text>
+<text x="121" y="248" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Activation Chamber</text>
+<text x="402" y="235" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Wake at the cradle</text>
+<text x="402" y="259" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Inspect the console</text>
+<text x="785" y="235" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Use T at the console</text>
+<text x="785" y="259" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Take the north door</text>
+<path d="M746 242h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="307" width="994" height="87" fill="#e2efeb" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 364V438" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="356" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S02</text>
+<text x="121" y="357" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Central Atrium</text>
+<text x="402" y="344" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Cross the balcony and east landing</text>
+<text x="402" y="368" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Descend 32 steps to the court</text>
+<text x="785" y="344" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Follow the freight passage</text>
+<text x="785" y="368" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Closed shutter • build limit</text>
+<path d="M746 351h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="416" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 473V547" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="465" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S03</text>
+<text x="121" y="466" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Industrial Zone</text>
+<text x="402" y="453" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Survey the line from the catwalk</text>
+<text x="402" y="477" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Cross the assembly floor</text>
+<text x="785" y="453" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Route power to release</text>
+<text x="785" y="477" font-size="17" fill="#183342" font-weight="400" text-anchor="start">the north bulkhead</text>
+<path d="M746 460h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="525" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 582V656" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="574" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S04</text>
+<text x="121" y="575" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Security and Transit</text>
+<text x="402" y="562" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Pass the checkpoint and rail tunnel</text>
+<text x="402" y="586" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Ascend by lift or ramp</text>
+<text x="785" y="562" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Reach the upper lock</text>
+<text x="785" y="586" font-size="17" fill="#183342" font-weight="400" text-anchor="start">at Y +8</text>
+<path d="M746 569h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="634" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 691V765" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="683" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S05</text>
+<text x="121" y="684" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Forgotten Gardens</text>
+<text x="402" y="671" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Follow the water channel</text>
+<text x="402" y="695" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Restore the irrigation system</text>
+<text x="785" y="671" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Release the seal to</text>
+<text x="785" y="695" font-size="17" fill="#183342" font-weight="400" text-anchor="start">the research wing</text>
+<path d="M746 678h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="743" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 800V874" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="792" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S06</text>
+<text x="121" y="793" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Research Wing</text>
+<text x="402" y="780" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Search the archive</text>
+<text x="402" y="804" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Power the evidence console</text>
+<text x="785" y="780" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Review the evidence</text>
+<text x="785" y="804" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Open the core gate</text>
+<path d="M746 787h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="852" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M65 909V983" stroke="#007668" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="65" y="901" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S07</text>
+<text x="121" y="902" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Central Core</text>
+<text x="402" y="889" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Cross the entry partition</text>
+<text x="402" y="913" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Climb the core gantries</text>
+<text x="785" y="889" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Resolve the final directive</text>
+<text x="785" y="913" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Open the bulkhead</text>
+<path d="M746 896h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="104" y="961" width="994" height="87" fill="white" stroke="#b3c5c1" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="65" y="1010" font-size="18" fill="#007668" font-weight="700" text-anchor="middle">S08</text>
+<text x="121" y="1011" font-size="20" fill="#183342" font-weight="700" text-anchor="start">Exterior Epilogue</text>
+<text x="402" y="998" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Turn through the exit baffle</text>
+<text x="402" y="1022" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Walk to the overlook</text>
+<text x="785" y="998" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Camera pulls back</text>
+<text x="785" y="1022" font-size="17" fill="#183342" font-weight="400" text-anchor="start">Credits</text>
+<path d="M746 1005h21" stroke="#007668" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="105" y="1091" font-size="16" fill="#183342" font-weight="400" text-anchor="start">Shaded rows show the playable approach. The planned route continues east through the S03 shutter.</text>
+</svg>
