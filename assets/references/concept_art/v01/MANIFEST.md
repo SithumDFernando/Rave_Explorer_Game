@@ -1,5 +1,7 @@
 # Rave Explorer environment concept art V01
 
+[Facility viewpoints from the 180-shot prompt library](ENVIRONMENT_SHOTS.md)
+
 Exploratory draft collection generated with the built-in image generation tool. The preferred sector review images are the eight V01 anchors, with V01b preferred for S07 and S08. The pack contains 18 requested concepts and three retained first-pass alternatives. S08 contains the full-production exterior reveal.
 
 M01 is the style reference for the master studies and all eight original sector anchors. The S01 anchor is the spatial reference for all six additional S01 images. No measured greybox or character insert was used. Concept imagery establishes visual intent and provisional relationships. Dimensions, collision, and connector geometry must come from the game or Blender blockout.
