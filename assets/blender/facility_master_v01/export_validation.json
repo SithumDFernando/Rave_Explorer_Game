@@ -1,0 +1,9 @@
+{
+  "meshCount": 447,
+  "colliderCount": 441,
+  "roundTripMeshNames": "passed",
+  "embeddedTextures": "passed",
+  "sha256": "aadc9b142946670e15ce48418f50d49d271a32705f92155aee1a9f28a835fc4d",
+  "validationScope": "Blender export and reimport",
+  "raveRestPoseHeightMeters": 1.3492
+}

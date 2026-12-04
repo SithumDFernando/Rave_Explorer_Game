@@ -1,0 +1,4419 @@
+[
+  {
+    "name": "Floor",
+    "minX": -6,
+    "maxX": 6,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -6,
+    "maxZ": 6,
+    "surface": "metal"
+  },
+  {
+    "name": "S01 roof",
+    "minX": -6,
+    "maxX": 6,
+    "minY": 4,
+    "maxY": 4.5,
+    "minZ": -6,
+    "maxZ": 6,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall",
+    "minX": -6,
+    "maxX": -3.15,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6,
+    "maxZ": -5.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.001",
+    "minX": 3.15,
+    "maxX": 6,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6,
+    "maxZ": -5.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall",
+    "minX": -6,
+    "maxX": 6,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": 5.75,
+    "maxZ": 6,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall",
+    "minX": -6,
+    "maxX": -5.75,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6,
+    "maxZ": 6,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall",
+    "minX": 5.75,
+    "maxX": 6,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6,
+    "maxZ": 6,
+    "surface": "metal"
+  },
+  {
+    "name": "Link deck",
+    "minX": -2,
+    "maxX": 2,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -10,
+    "maxZ": -6,
+    "surface": "metal"
+  },
+  {
+    "name": "Link roof",
+    "minX": -2,
+    "maxX": 2,
+    "minY": 4,
+    "maxY": 4.25,
+    "minZ": -10,
+    "maxZ": -6,
+    "surface": "metal"
+  },
+  {
+    "name": "Link deck.001",
+    "minX": -2,
+    "maxX": 12,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -14,
+    "maxZ": -10,
+    "surface": "metal"
+  },
+  {
+    "name": "Link roof.001",
+    "minX": -2,
+    "maxX": 12,
+    "minY": 4,
+    "maxY": 4.25,
+    "minZ": -14,
+    "maxZ": -10,
+    "surface": "metal"
+  },
+  {
+    "name": "Link deck.002",
+    "minX": 8,
+    "maxX": 12,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -20,
+    "maxZ": -14,
+    "surface": "metal"
+  },
+  {
+    "name": "Link roof.002",
+    "minX": 8,
+    "maxX": 12,
+    "minY": 4,
+    "maxY": 4.25,
+    "minZ": -20,
+    "maxZ": -14,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle",
+    "minX": -2.25,
+    "maxX": -2,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -14,
+    "maxZ": -6,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle.001",
+    "minX": 2,
+    "maxX": 2.25,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -10,
+    "maxZ": -6,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle.002",
+    "minX": 2.25,
+    "maxX": 12.25,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -10,
+    "maxZ": -9.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle.003",
+    "minX": -2,
+    "maxX": 8,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -14.25,
+    "maxZ": -14,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle.004",
+    "minX": 12,
+    "maxX": 12.25,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -20,
+    "maxZ": -10,
+    "surface": "metal"
+  },
+  {
+    "name": "Link baffle.005",
+    "minX": 7.75,
+    "maxX": 8,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -20,
+    "maxZ": -14,
+    "surface": "metal"
+  },
+  {
+    "name": "Cradle plinth",
+    "minX": 2,
+    "maxX": 5,
+    "minY": 0,
+    "maxY": 0.42,
+    "minZ": 0,
+    "maxZ": 2,
+    "surface": "metal"
+  },
+  {
+    "name": "Cradle back",
+    "minX": 4.55,
+    "maxX": 5,
+    "minY": 0.42,
+    "maxY": 2.5,
+    "minZ": 0.15,
+    "maxZ": 1.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Boot console",
+    "minX": -3.5,
+    "maxX": -2.5,
+    "minY": 0,
+    "maxY": 1.6,
+    "minZ": -4.75,
+    "maxZ": -4,
+    "surface": "metal"
+  },
+  {
+    "name": "Door pocket trim",
+    "minX": -1.79,
+    "maxX": -1.5,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -5.88,
+    "maxZ": -5.61,
+    "surface": "metal"
+  },
+  {
+    "name": "Door pocket trim.001",
+    "minX": 1.5,
+    "maxX": 1.79,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -5.88,
+    "maxZ": -5.61,
+    "surface": "metal"
+  },
+  {
+    "name": "Room-side pocket skin",
+    "minX": -3.15,
+    "maxX": -1.5,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -5.87,
+    "maxZ": -5.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Corridor-side pocket skin",
+    "minX": -3.15,
+    "maxX": -1.5,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6.25,
+    "maxZ": -6.13,
+    "surface": "metal"
+  },
+  {
+    "name": "Room-side pocket skin.001",
+    "minX": 1.5,
+    "maxX": 3.15,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -5.87,
+    "maxZ": -5.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Corridor-side pocket skin.001",
+    "minX": 1.5,
+    "maxX": 3.15,
+    "minY": 0,
+    "maxY": 4,
+    "minZ": -6.25,
+    "maxZ": -6.13,
+    "surface": "metal"
+  },
+  {
+    "name": "Door leaf L",
+    "minX": -1.5,
+    "maxX": 0,
+    "minY": 0.04,
+    "maxY": 3.96,
+    "minZ": -6.09,
+    "maxZ": -5.91,
+    "surface": "metal",
+    "travelX": -1.6
+  },
+  {
+    "name": "Door leaf R",
+    "minX": 0,
+    "maxX": 1.5,
+    "minY": 0.04,
+    "maxY": 3.96,
+    "minZ": -6.09,
+    "maxZ": -5.91,
+    "surface": "metal",
+    "travelX": 1.6
+  },
+  {
+    "name": "Payload-independent service control",
+    "minX": -2.01,
+    "maxX": -1.81,
+    "minY": 1.2,
+    "maxY": 1.54,
+    "minZ": -5.74,
+    "maxZ": -5.59,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay main rib",
+    "minX": -6,
+    "maxX": -5.85,
+    "minY": 0,
+    "maxY": 3.99,
+    "minZ": -5.62,
+    "maxZ": -5.31,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay main rib.001",
+    "minX": -2,
+    "maxX": -1.85,
+    "minY": 0,
+    "maxY": 3.99,
+    "minZ": -5.62,
+    "maxZ": -5.31,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay panel",
+    "minX": -5.8,
+    "maxX": -2.09,
+    "minY": 0,
+    "maxY": 0.28,
+    "minZ": -5.71,
+    "maxZ": -5.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay panel.001",
+    "minX": -5.8,
+    "maxX": -2.09,
+    "minY": 0.32,
+    "maxY": 1.13,
+    "minZ": -5.71,
+    "maxZ": -5.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay panel.002",
+    "minX": -5.8,
+    "maxX": -2.09,
+    "minY": 1.26,
+    "maxY": 2.52,
+    "minZ": -5.71,
+    "maxZ": -5.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay panel.003",
+    "minX": -5.8,
+    "maxX": -2.09,
+    "minY": 2.57,
+    "maxY": 3.67,
+    "minZ": -5.71,
+    "maxZ": -5.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay utility channel",
+    "minX": -5.8,
+    "maxX": -2.09,
+    "minY": 1.13,
+    "maxY": 1.26,
+    "minZ": -5.75,
+    "maxZ": -5.68,
+    "surface": "metal"
+  },
+  {
+    "name": "Bay ceiling light frame",
+    "minX": -5.85,
+    "maxX": -2,
+    "minY": 3.7,
+    "maxY": 3.98,
+    "minZ": -5.5,
+    "maxZ": -5.22,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.001",
+    "minX": -14,
+    "maxX": 34,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -68,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S02 roof",
+    "minX": -14,
+    "maxX": 34,
+    "minY": 19,
+    "maxY": 19.5,
+    "minZ": -68,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.002",
+    "minX": -14,
+    "maxX": 34,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -68,
+    "maxZ": -67.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.001",
+    "minX": -14,
+    "maxX": 8,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.002",
+    "minX": 8,
+    "maxX": 12,
+    "minY": -8,
+    "maxY": 0,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.003",
+    "minX": 8,
+    "maxX": 12,
+    "minY": 4,
+    "maxY": 19,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.004",
+    "minX": 12,
+    "maxX": 18,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.005",
+    "minX": 18,
+    "maxX": 24,
+    "minY": -4,
+    "maxY": 19,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.006",
+    "minX": 24,
+    "maxX": 34,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -20.25,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.001",
+    "minX": -14,
+    "maxX": -13.75,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -68,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.001",
+    "minX": 33.75,
+    "maxX": 34,
+    "minY": -8,
+    "maxY": 19,
+    "minZ": -68,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "Entry balcony",
+    "minX": 4,
+    "maxX": 16,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -28,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "East landing",
+    "minX": 16,
+    "maxX": 30,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -26,
+    "maxZ": -22,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -0.5,
+    "maxY": -0.25,
+    "minZ": -26.875,
+    "maxZ": -26.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -0.25,
+    "maxY": 0.8500000000000001,
+    "minZ": -26.875,
+    "maxZ": -26.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.001",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -0.25,
+    "maxY": 0.8500000000000001,
+    "minZ": -26.875,
+    "maxZ": -26.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.001",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -0.75,
+    "maxY": -0.5,
+    "minZ": -27.75,
+    "maxZ": -26.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.002",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -0.5,
+    "maxY": 0.6000000000000001,
+    "minZ": -27.75,
+    "maxZ": -26.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.003",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -0.5,
+    "maxY": 0.6000000000000001,
+    "minZ": -27.75,
+    "maxZ": -26.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.002",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -1.0,
+    "maxY": -0.75,
+    "minZ": -28.625,
+    "maxZ": -27.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.004",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -0.75,
+    "maxY": 0.3500000000000001,
+    "minZ": -28.625,
+    "maxZ": -27.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.005",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -0.75,
+    "maxY": 0.3500000000000001,
+    "minZ": -28.625,
+    "maxZ": -27.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.003",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -1.25,
+    "maxY": -1.0,
+    "minZ": -29.5,
+    "maxZ": -28.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.006",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -1.0,
+    "maxY": 0.10000000000000009,
+    "minZ": -29.5,
+    "maxZ": -28.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.007",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -1.0,
+    "maxY": 0.10000000000000009,
+    "minZ": -29.5,
+    "maxZ": -28.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.004",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -1.5,
+    "maxY": -1.25,
+    "minZ": -30.375,
+    "maxZ": -29.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.008",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -1.25,
+    "maxY": -0.1499999999999999,
+    "minZ": -30.375,
+    "maxZ": -29.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.009",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -1.25,
+    "maxY": -0.1499999999999999,
+    "minZ": -30.375,
+    "maxZ": -29.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.005",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -1.75,
+    "maxY": -1.5,
+    "minZ": -31.25,
+    "maxZ": -30.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.010",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -1.5,
+    "maxY": -0.3999999999999999,
+    "minZ": -31.25,
+    "maxZ": -30.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.011",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -1.5,
+    "maxY": -0.3999999999999999,
+    "minZ": -31.25,
+    "maxZ": -30.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.006",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -2.0,
+    "maxY": -1.75,
+    "minZ": -32.125,
+    "maxZ": -31.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.012",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -1.75,
+    "maxY": -0.6499999999999999,
+    "minZ": -32.125,
+    "maxZ": -31.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.013",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -1.75,
+    "maxY": -0.6499999999999999,
+    "minZ": -32.125,
+    "maxZ": -31.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.007",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -2.25,
+    "maxY": -2.0,
+    "minZ": -33.0,
+    "maxZ": -32.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.014",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -2.0,
+    "maxY": -0.8999999999999999,
+    "minZ": -33.0,
+    "maxZ": -32.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.015",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -2.0,
+    "maxY": -0.8999999999999999,
+    "minZ": -33.0,
+    "maxZ": -32.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.008",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -2.5,
+    "maxY": -2.25,
+    "minZ": -33.875,
+    "maxZ": -33.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.016",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -2.25,
+    "maxY": -1.15,
+    "minZ": -33.875,
+    "maxZ": -33.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.017",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -2.25,
+    "maxY": -1.15,
+    "minZ": -33.875,
+    "maxZ": -33.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.009",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -2.75,
+    "maxY": -2.5,
+    "minZ": -34.75,
+    "maxZ": -33.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.018",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -2.5,
+    "maxY": -1.4,
+    "minZ": -34.75,
+    "maxZ": -33.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.019",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -2.5,
+    "maxY": -1.4,
+    "minZ": -34.75,
+    "maxZ": -33.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.010",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -3.0,
+    "maxY": -2.75,
+    "minZ": -35.625,
+    "maxZ": -34.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.020",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -2.75,
+    "maxY": -1.65,
+    "minZ": -35.625,
+    "maxZ": -34.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.021",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -2.75,
+    "maxY": -1.65,
+    "minZ": -35.625,
+    "maxZ": -34.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.011",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -3.25,
+    "maxY": -3.0,
+    "minZ": -36.5,
+    "maxZ": -35.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.022",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -3.0,
+    "maxY": -1.9,
+    "minZ": -36.5,
+    "maxZ": -35.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.023",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -3.0,
+    "maxY": -1.9,
+    "minZ": -36.5,
+    "maxZ": -35.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.012",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -3.5,
+    "maxY": -3.25,
+    "minZ": -37.375,
+    "maxZ": -36.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.024",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -3.25,
+    "maxY": -2.15,
+    "minZ": -37.375,
+    "maxZ": -36.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.025",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -3.25,
+    "maxY": -2.15,
+    "minZ": -37.375,
+    "maxZ": -36.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.013",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -3.75,
+    "maxY": -3.5,
+    "minZ": -38.25,
+    "maxZ": -37.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.026",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -3.5,
+    "maxY": -2.4,
+    "minZ": -38.25,
+    "maxZ": -37.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.027",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -3.5,
+    "maxY": -2.4,
+    "minZ": -38.25,
+    "maxZ": -37.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.014",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -4.0,
+    "maxY": -3.75,
+    "minZ": -39.125,
+    "maxZ": -38.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.028",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -3.75,
+    "maxY": -2.65,
+    "minZ": -39.125,
+    "maxZ": -38.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.029",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -3.75,
+    "maxY": -2.65,
+    "minZ": -39.125,
+    "maxZ": -38.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.015",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -4.25,
+    "maxY": -4.0,
+    "minZ": -40.0,
+    "maxZ": -39.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.030",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -4.0,
+    "maxY": -2.9,
+    "minZ": -40.0,
+    "maxZ": -39.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.031",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -4.0,
+    "maxY": -2.9,
+    "minZ": -40.0,
+    "maxZ": -39.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.016",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -4.5,
+    "maxY": -4.25,
+    "minZ": -40.875,
+    "maxZ": -40.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.032",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -4.25,
+    "maxY": -3.15,
+    "minZ": -40.875,
+    "maxZ": -40.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.033",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -4.25,
+    "maxY": -3.15,
+    "minZ": -40.875,
+    "maxZ": -40.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.017",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -4.75,
+    "maxY": -4.5,
+    "minZ": -41.75,
+    "maxZ": -40.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.034",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -4.5,
+    "maxY": -3.4,
+    "minZ": -41.75,
+    "maxZ": -40.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.035",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -4.5,
+    "maxY": -3.4,
+    "minZ": -41.75,
+    "maxZ": -40.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.018",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -5.0,
+    "maxY": -4.75,
+    "minZ": -42.625,
+    "maxZ": -41.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.036",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -4.75,
+    "maxY": -3.65,
+    "minZ": -42.625,
+    "maxZ": -41.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.037",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -4.75,
+    "maxY": -3.65,
+    "minZ": -42.625,
+    "maxZ": -41.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.019",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -5.25,
+    "maxY": -5.0,
+    "minZ": -43.5,
+    "maxZ": -42.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.038",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -5.0,
+    "maxY": -3.9,
+    "minZ": -43.5,
+    "maxZ": -42.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.039",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -5.0,
+    "maxY": -3.9,
+    "minZ": -43.5,
+    "maxZ": -42.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.020",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -5.5,
+    "maxY": -5.25,
+    "minZ": -44.375,
+    "maxZ": -43.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.040",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -5.25,
+    "maxY": -4.15,
+    "minZ": -44.375,
+    "maxZ": -43.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.041",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -5.25,
+    "maxY": -4.15,
+    "minZ": -44.375,
+    "maxZ": -43.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.021",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -5.75,
+    "maxY": -5.5,
+    "minZ": -45.25,
+    "maxZ": -44.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.042",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -5.5,
+    "maxY": -4.4,
+    "minZ": -45.25,
+    "maxZ": -44.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.043",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -5.5,
+    "maxY": -4.4,
+    "minZ": -45.25,
+    "maxZ": -44.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.022",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -6.0,
+    "maxY": -5.75,
+    "minZ": -46.125,
+    "maxZ": -45.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.044",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -5.75,
+    "maxY": -4.65,
+    "minZ": -46.125,
+    "maxZ": -45.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.045",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -5.75,
+    "maxY": -4.65,
+    "minZ": -46.125,
+    "maxZ": -45.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.023",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -6.25,
+    "maxY": -6.0,
+    "minZ": -47.0,
+    "maxZ": -46.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.046",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -6.0,
+    "maxY": -4.9,
+    "minZ": -47.0,
+    "maxZ": -46.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.047",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -6.0,
+    "maxY": -4.9,
+    "minZ": -47.0,
+    "maxZ": -46.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.024",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -6.5,
+    "maxY": -6.25,
+    "minZ": -47.875,
+    "maxZ": -47.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.048",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -6.25,
+    "maxY": -5.15,
+    "minZ": -47.875,
+    "maxZ": -47.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.049",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -6.25,
+    "maxY": -5.15,
+    "minZ": -47.875,
+    "maxZ": -47.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.025",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -6.75,
+    "maxY": -6.5,
+    "minZ": -48.75,
+    "maxZ": -47.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.050",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -6.5,
+    "maxY": -5.4,
+    "minZ": -48.75,
+    "maxZ": -47.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.051",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -6.5,
+    "maxY": -5.4,
+    "minZ": -48.75,
+    "maxZ": -47.875,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.026",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -7.0,
+    "maxY": -6.75,
+    "minZ": -49.625,
+    "maxZ": -48.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.052",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -6.75,
+    "maxY": -5.65,
+    "minZ": -49.625,
+    "maxZ": -48.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.053",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -6.75,
+    "maxY": -5.65,
+    "minZ": -49.625,
+    "maxZ": -48.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.027",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -7.25,
+    "maxY": -7.0,
+    "minZ": -50.5,
+    "maxZ": -49.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.054",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -7.0,
+    "maxY": -5.9,
+    "minZ": -50.5,
+    "maxZ": -49.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.055",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -7.0,
+    "maxY": -5.9,
+    "minZ": -50.5,
+    "maxZ": -49.625,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.028",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -7.5,
+    "maxY": -7.25,
+    "minZ": -51.375,
+    "maxZ": -50.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.056",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -7.25,
+    "maxY": -6.15,
+    "minZ": -51.375,
+    "maxZ": -50.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.057",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -7.25,
+    "maxY": -6.15,
+    "minZ": -51.375,
+    "maxZ": -50.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.029",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -7.75,
+    "maxY": -7.5,
+    "minZ": -52.25,
+    "maxZ": -51.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.058",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -7.5,
+    "maxY": -6.4,
+    "minZ": -52.25,
+    "maxZ": -51.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.059",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -7.5,
+    "maxY": -6.4,
+    "minZ": -52.25,
+    "maxZ": -51.375,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.030",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -8.0,
+    "maxY": -7.75,
+    "minZ": -53.125,
+    "maxZ": -52.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.060",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -7.75,
+    "maxY": -6.65,
+    "minZ": -53.125,
+    "maxZ": -52.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.061",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -7.75,
+    "maxY": -6.65,
+    "minZ": -53.125,
+    "maxZ": -52.25,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair.031",
+    "minX": 26,
+    "maxX": 30,
+    "minY": -8.25,
+    "maxY": -8.0,
+    "minZ": -54.0,
+    "maxZ": -53.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.062",
+    "minX": 26,
+    "maxX": 26.1,
+    "minY": -8.0,
+    "maxY": -6.9,
+    "minZ": -54.0,
+    "maxZ": -53.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Court stair edge guard.063",
+    "minX": 29.9,
+    "maxX": 30.0,
+    "minY": -8.0,
+    "maxY": -6.9,
+    "minZ": -54.0,
+    "maxZ": -53.125,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard",
+    "minX": 4,
+    "maxX": 16,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -28,
+    "maxZ": -27.88,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.001",
+    "minX": 4,
+    "maxX": 4.12,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -28,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.002",
+    "minX": 15.88,
+    "maxX": 16,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -28,
+    "maxZ": -26,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.003",
+    "minX": 15.88,
+    "maxX": 16,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -22,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.004",
+    "minX": 16,
+    "maxX": 26,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -26,
+    "maxZ": -25.88,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.005",
+    "minX": 16,
+    "maxX": 30,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -22.12,
+    "maxZ": -22,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.006",
+    "minX": 29.88,
+    "maxX": 30,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -26,
+    "maxZ": -22,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.007",
+    "minX": 4,
+    "maxX": 8,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -20.12,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "Overlook guard.008",
+    "minX": 12,
+    "maxX": 16,
+    "minY": 0,
+    "maxY": 1.15,
+    "minZ": -20.12,
+    "maxZ": -20,
+    "surface": "metal"
+  },
+  {
+    "name": "Tower spine",
+    "minX": 11.5,
+    "maxX": 16.5,
+    "minY": -8,
+    "maxY": 18.75,
+    "minZ": -47,
+    "maxZ": -42,
+    "surface": "metal"
+  },
+  {
+    "name": "Bridge",
+    "minX": -14,
+    "maxX": 34,
+    "minY": 4.0,
+    "maxY": 4.25,
+    "minZ": -46.7,
+    "maxZ": -42.3,
+    "surface": "metal"
+  },
+  {
+    "name": "Bridge guard",
+    "minX": -14,
+    "maxX": 34,
+    "minY": 4.25,
+    "maxY": 5.35,
+    "minZ": -46.7,
+    "maxZ": -46.57,
+    "surface": "metal"
+  },
+  {
+    "name": "Bridge guard.001",
+    "minX": -14,
+    "maxX": 34,
+    "minY": 4.25,
+    "maxY": 5.35,
+    "minZ": -42.43,
+    "maxZ": -42.3,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -65,
+    "maxZ": -64.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.001",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -65,
+    "maxZ": -64.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.002",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -61,
+    "maxZ": -60.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.003",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -61,
+    "maxZ": -60.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.004",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -57,
+    "maxZ": -56.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.005",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -57,
+    "maxZ": -56.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.006",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -53,
+    "maxZ": -52.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.007",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -53,
+    "maxZ": -52.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.008",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -49,
+    "maxZ": -48.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.009",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -49,
+    "maxZ": -48.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.010",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -45,
+    "maxZ": -44.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.011",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -45,
+    "maxZ": -44.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.012",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -41,
+    "maxZ": -40.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.013",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -41,
+    "maxZ": -40.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.014",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -37,
+    "maxZ": -36.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.015",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -37,
+    "maxZ": -36.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.016",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -33,
+    "maxZ": -32.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.017",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -33,
+    "maxZ": -32.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.018",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -29,
+    "maxZ": -28.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.019",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -29,
+    "maxZ": -28.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.020",
+    "minX": -13.75,
+    "maxX": -13.25,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -25,
+    "maxZ": -24.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Atrium bay rib.021",
+    "minX": 33.25,
+    "maxX": 33.75,
+    "minY": -8,
+    "maxY": 18.99,
+    "minZ": -25,
+    "maxZ": -24.58,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight deck",
+    "minX": 18,
+    "maxX": 24,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -20,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight roof",
+    "minX": 18,
+    "maxX": 24,
+    "minY": -4,
+    "maxY": -3.75,
+    "minZ": -20,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight deck.001",
+    "minX": 24,
+    "maxX": 36,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -15,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight roof.001",
+    "minX": 24,
+    "maxX": 36,
+    "minY": -4,
+    "maxY": -3.75,
+    "minZ": -15,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight passage skin",
+    "minX": 17.75,
+    "maxX": 18,
+    "minY": -8,
+    "maxY": -4,
+    "minZ": -20,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight passage skin.001",
+    "minX": 24,
+    "maxX": 24.25,
+    "minY": -8,
+    "maxY": -4,
+    "minZ": -20,
+    "maxZ": -15,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight passage skin.002",
+    "minX": 24,
+    "maxX": 36,
+    "minY": -8,
+    "maxY": -4,
+    "minZ": -15.25,
+    "maxZ": -15,
+    "surface": "metal"
+  },
+  {
+    "name": "Freight passage skin.003",
+    "minX": 18,
+    "maxX": 36,
+    "minY": -8,
+    "maxY": -4,
+    "minZ": -11,
+    "maxZ": -10.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.002",
+    "minX": 36,
+    "maxX": 76,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -40,
+    "maxZ": 4,
+    "surface": "metal"
+  },
+  {
+    "name": "S03 roof",
+    "minX": 36,
+    "maxX": 76,
+    "minY": 4,
+    "maxY": 4.5,
+    "minZ": -40,
+    "maxZ": 4,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.003",
+    "minX": 36,
+    "maxX": 52,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": -40,
+    "maxZ": -39.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.004",
+    "minX": 52,
+    "maxX": 60,
+    "minY": -3,
+    "maxY": 4,
+    "minZ": -40,
+    "maxZ": -39.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.005",
+    "minX": 60,
+    "maxX": 76,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": -40,
+    "maxZ": -39.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.007",
+    "minX": 36,
+    "maxX": 76,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": 3.75,
+    "maxZ": 4,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.002",
+    "minX": 36,
+    "maxX": 36.25,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": -40,
+    "maxZ": -15,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.003",
+    "minX": 36,
+    "maxX": 36.25,
+    "minY": -4,
+    "maxY": 4,
+    "minZ": -15,
+    "maxZ": -11,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.004",
+    "minX": 36,
+    "maxX": 36.25,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": -11,
+    "maxZ": 4,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.002",
+    "minX": 75.75,
+    "maxX": 76,
+    "minY": -8,
+    "maxY": 4,
+    "minZ": -40,
+    "maxZ": 4,
+    "surface": "metal"
+  },
+  {
+    "name": "Observation catwalk",
+    "minX": 38,
+    "maxX": 61,
+    "minY": -4.25,
+    "maxY": -4,
+    "minZ": -22,
+    "maxZ": -18,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -8.05,
+    "maxY": -7.8,
+    "minZ": -6.6,
+    "maxZ": -6.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -7.8,
+    "maxY": -6.699999999999999,
+    "minZ": -6.6,
+    "maxZ": -6.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.001",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -7.8,
+    "maxY": -6.699999999999999,
+    "minZ": -6.6,
+    "maxZ": -6.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.001",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -7.85,
+    "maxY": -7.6,
+    "minZ": -7.199999999999999,
+    "maxZ": -6.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.002",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -7.6,
+    "maxY": -6.5,
+    "minZ": -7.199999999999999,
+    "maxZ": -6.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.003",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -7.6,
+    "maxY": -6.5,
+    "minZ": -7.199999999999999,
+    "maxZ": -6.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.002",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -7.65,
+    "maxY": -7.4,
+    "minZ": -7.8,
+    "maxZ": -7.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.004",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -7.4,
+    "maxY": -6.300000000000001,
+    "minZ": -7.8,
+    "maxZ": -7.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.005",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -7.4,
+    "maxY": -6.300000000000001,
+    "minZ": -7.8,
+    "maxZ": -7.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.003",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -7.45,
+    "maxY": -7.2,
+    "minZ": -8.4,
+    "maxZ": -7.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.006",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -7.2,
+    "maxY": -6.1,
+    "minZ": -8.4,
+    "maxZ": -7.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.007",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -7.2,
+    "maxY": -6.1,
+    "minZ": -8.4,
+    "maxZ": -7.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.004",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -7.25,
+    "maxY": -7.0,
+    "minZ": -9.0,
+    "maxZ": -8.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.008",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -7.0,
+    "maxY": -5.9,
+    "minZ": -9.0,
+    "maxZ": -8.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.009",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -7.0,
+    "maxY": -5.9,
+    "minZ": -9.0,
+    "maxZ": -8.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.005",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -7.05,
+    "maxY": -6.8,
+    "minZ": -9.6,
+    "maxZ": -9.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.010",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -6.8,
+    "maxY": -5.699999999999999,
+    "minZ": -9.6,
+    "maxZ": -9.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.011",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -6.8,
+    "maxY": -5.699999999999999,
+    "minZ": -9.6,
+    "maxZ": -9.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.006",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -6.85,
+    "maxY": -6.6,
+    "minZ": -10.2,
+    "maxZ": -9.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.012",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -6.6,
+    "maxY": -5.5,
+    "minZ": -10.2,
+    "maxZ": -9.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.013",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -6.6,
+    "maxY": -5.5,
+    "minZ": -10.2,
+    "maxZ": -9.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.007",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -6.65,
+    "maxY": -6.4,
+    "minZ": -10.799999999999999,
+    "maxZ": -10.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.014",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -6.4,
+    "maxY": -5.300000000000001,
+    "minZ": -10.799999999999999,
+    "maxZ": -10.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.015",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -6.4,
+    "maxY": -5.300000000000001,
+    "minZ": -10.799999999999999,
+    "maxZ": -10.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.008",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -6.45,
+    "maxY": -6.2,
+    "minZ": -11.4,
+    "maxZ": -10.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.016",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -6.2,
+    "maxY": -5.1,
+    "minZ": -11.4,
+    "maxZ": -10.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.017",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -6.2,
+    "maxY": -5.1,
+    "minZ": -11.4,
+    "maxZ": -10.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.009",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -6.25,
+    "maxY": -6.0,
+    "minZ": -11.999999999999998,
+    "maxZ": -11.399999999999999,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.018",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -6.0,
+    "maxY": -4.9,
+    "minZ": -11.999999999999998,
+    "maxZ": -11.399999999999999,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.019",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -6.0,
+    "maxY": -4.9,
+    "minZ": -11.999999999999998,
+    "maxZ": -11.399999999999999,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.010",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -6.05,
+    "maxY": -5.8,
+    "minZ": -12.6,
+    "maxZ": -12.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.020",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -5.8,
+    "maxY": -4.699999999999999,
+    "minZ": -12.6,
+    "maxZ": -12.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.021",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -5.8,
+    "maxY": -4.699999999999999,
+    "minZ": -12.6,
+    "maxZ": -12.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.011",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -5.85,
+    "maxY": -5.6,
+    "minZ": -13.2,
+    "maxZ": -12.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.022",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -5.6,
+    "maxY": -4.5,
+    "minZ": -13.2,
+    "maxZ": -12.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.023",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -5.6,
+    "maxY": -4.5,
+    "minZ": -13.2,
+    "maxZ": -12.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.012",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -5.65,
+    "maxY": -5.4,
+    "minZ": -13.799999999999999,
+    "maxZ": -13.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.024",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -5.4,
+    "maxY": -4.300000000000001,
+    "minZ": -13.799999999999999,
+    "maxZ": -13.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.025",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -5.4,
+    "maxY": -4.300000000000001,
+    "minZ": -13.799999999999999,
+    "maxZ": -13.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.013",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -5.45,
+    "maxY": -5.2,
+    "minZ": -14.4,
+    "maxZ": -13.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.026",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -5.2,
+    "maxY": -4.1,
+    "minZ": -14.4,
+    "maxZ": -13.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.027",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -5.2,
+    "maxY": -4.1,
+    "minZ": -14.4,
+    "maxZ": -13.8,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.014",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -5.25,
+    "maxY": -5.0,
+    "minZ": -15.0,
+    "maxZ": -14.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.028",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -5.0,
+    "maxY": -3.9,
+    "minZ": -15.0,
+    "maxZ": -14.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.029",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -5.0,
+    "maxY": -3.9,
+    "minZ": -15.0,
+    "maxZ": -14.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.015",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -5.05,
+    "maxY": -4.8,
+    "minZ": -15.6,
+    "maxZ": -15.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.030",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -4.8,
+    "maxY": -3.6999999999999997,
+    "minZ": -15.6,
+    "maxZ": -15.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.031",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -4.8,
+    "maxY": -3.6999999999999997,
+    "minZ": -15.6,
+    "maxZ": -15.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.016",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -4.85,
+    "maxY": -4.6,
+    "minZ": -16.2,
+    "maxZ": -15.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.032",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -4.6,
+    "maxY": -3.4999999999999996,
+    "minZ": -16.2,
+    "maxZ": -15.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.033",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -4.6,
+    "maxY": -3.4999999999999996,
+    "minZ": -16.2,
+    "maxZ": -15.6,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.017",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -4.65,
+    "maxY": -4.4,
+    "minZ": -16.8,
+    "maxZ": -16.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.034",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -4.4,
+    "maxY": -3.3000000000000003,
+    "minZ": -16.8,
+    "maxZ": -16.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.035",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -4.4,
+    "maxY": -3.3000000000000003,
+    "minZ": -16.8,
+    "maxZ": -16.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.018",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -4.45,
+    "maxY": -4.2,
+    "minZ": -17.4,
+    "maxZ": -16.799999999999997,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.036",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -4.2,
+    "maxY": -3.1,
+    "minZ": -17.4,
+    "maxZ": -16.799999999999997,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.037",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -4.2,
+    "maxY": -3.1,
+    "minZ": -17.4,
+    "maxZ": -16.799999999999997,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access.019",
+    "minX": 59,
+    "maxX": 61,
+    "minY": -4.25,
+    "maxY": -4.0,
+    "minZ": -18.0,
+    "maxZ": -17.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.038",
+    "minX": 59,
+    "maxX": 59.1,
+    "minY": -4.0,
+    "maxY": -2.9,
+    "minZ": -18.0,
+    "maxZ": -17.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk access edge guard.039",
+    "minX": 60.9,
+    "maxX": 61.0,
+    "minY": -4.0,
+    "maxY": -2.9,
+    "minZ": -18.0,
+    "maxZ": -17.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk guard",
+    "minX": 38,
+    "maxX": 61,
+    "minY": -4,
+    "maxY": -2.9,
+    "minZ": -22,
+    "maxZ": -21.9,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk guard.001",
+    "minX": 38,
+    "maxX": 59,
+    "minY": -4,
+    "maxY": -2.9,
+    "minZ": -18.1,
+    "maxZ": -18,
+    "surface": "metal"
+  },
+  {
+    "name": "Catwalk guard.002",
+    "minX": 38,
+    "maxX": 38.1,
+    "minY": -4,
+    "maxY": -2.9,
+    "minZ": -22,
+    "maxZ": -18,
+    "surface": "metal"
+  },
+  {
+    "name": "Conveyor body",
+    "minX": 46,
+    "maxX": 69,
+    "minY": -8,
+    "maxY": -6.7,
+    "minZ": -31,
+    "maxZ": -28,
+    "surface": "metal"
+  },
+  {
+    "name": "Manipulator pedestal",
+    "minX": 48,
+    "maxX": 49,
+    "minY": -8,
+    "maxY": -5,
+    "minZ": -33,
+    "maxZ": -32,
+    "surface": "metal"
+  },
+  {
+    "name": "Manipulator pedestal.001",
+    "minX": 56,
+    "maxX": 57,
+    "minY": -8,
+    "maxY": -5,
+    "minZ": -33,
+    "maxZ": -32,
+    "surface": "metal"
+  },
+  {
+    "name": "Manipulator pedestal.002",
+    "minX": 64,
+    "maxX": 65,
+    "minY": -8,
+    "maxY": -5,
+    "minZ": -33,
+    "maxZ": -32,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.003",
+    "minX": 44,
+    "maxX": 68,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -88,
+    "maxZ": -86.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.004",
+    "minX": 44,
+    "maxX": 68,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -77.5,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.005",
+    "minX": 44,
+    "maxX": 54,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -86.5,
+    "maxZ": -77.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.006",
+    "minX": 60,
+    "maxX": 68,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -86.5,
+    "maxZ": -77.5,
+    "surface": "metal"
+  },
+  {
+    "name": "S04 roof",
+    "minX": 44,
+    "maxX": 68,
+    "minY": 11.5,
+    "maxY": 12.0,
+    "minZ": -88,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.006",
+    "minX": 44,
+    "maxX": 68,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -88,
+    "maxZ": -87.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.008",
+    "minX": 44,
+    "maxX": 52,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -40.25,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.009",
+    "minX": 52,
+    "maxX": 60,
+    "minY": -3,
+    "maxY": 11.5,
+    "minZ": -40.25,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.010",
+    "minX": 60,
+    "maxX": 68,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -40.25,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.005",
+    "minX": 44,
+    "maxX": 44.25,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -88,
+    "maxZ": -86,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.006",
+    "minX": 44,
+    "maxX": 44.25,
+    "minY": -8,
+    "maxY": 8,
+    "minZ": -86,
+    "maxZ": -78,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.007",
+    "minX": 44,
+    "maxX": 44.25,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -78,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.003",
+    "minX": 67.75,
+    "maxX": 68,
+    "minY": -8,
+    "maxY": 11.5,
+    "minZ": -88,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "Rail",
+    "minX": 52,
+    "maxX": 52.1,
+    "minY": -8,
+    "maxY": -7.92,
+    "minZ": -77,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "Rail.001",
+    "minX": 55,
+    "maxX": 55.1,
+    "minY": -8,
+    "maxY": -7.92,
+    "minZ": -77,
+    "maxZ": -40,
+    "surface": "metal"
+  },
+  {
+    "name": "Checkpoint deck",
+    "minX": 44,
+    "maxX": 54,
+    "minY": -0.25,
+    "maxY": 0,
+    "minZ": -87,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard",
+    "minX": 44,
+    "maxX": 54,
+    "minY": 0,
+    "maxY": 1.1,
+    "minZ": -87,
+    "maxZ": -86.9,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.001",
+    "minX": 44,
+    "maxX": 54,
+    "minY": 0,
+    "maxY": 1.1,
+    "minZ": -77.1,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.002",
+    "minX": 53.9,
+    "maxX": 54,
+    "minY": 0,
+    "maxY": 1.1,
+    "minZ": -87,
+    "maxZ": -86.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.003",
+    "minX": 53.9,
+    "maxX": 54,
+    "minY": 0,
+    "maxY": 1.1,
+    "minZ": -77.5,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Upper arrival",
+    "minX": 44,
+    "maxX": 54,
+    "minY": 7.75,
+    "maxY": 8,
+    "minZ": -87,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.004",
+    "minX": 44,
+    "maxX": 54,
+    "minY": 8,
+    "maxY": 9.1,
+    "minZ": -87,
+    "maxZ": -86.9,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.005",
+    "minX": 44,
+    "maxX": 54,
+    "minY": 8,
+    "maxY": 9.1,
+    "minZ": -77.1,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.006",
+    "minX": 53.9,
+    "maxX": 54,
+    "minY": 8,
+    "maxY": 9.1,
+    "minZ": -87,
+    "maxZ": -86.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Landing guard.007",
+    "minX": 53.9,
+    "maxX": 54,
+    "minY": 8,
+    "maxY": 9.1,
+    "minZ": -77.5,
+    "maxZ": -77,
+    "surface": "metal"
+  },
+  {
+    "name": "Cargo lift platform",
+    "minX": 54,
+    "maxX": 60,
+    "minY": -8.25,
+    "maxY": -8,
+    "minZ": -86.5,
+    "maxZ": -77.5,
+    "surface": "metal",
+    "stopsY": [
+      -8,
+      0,
+      8
+    ]
+  },
+  {
+    "name": "Lift guide",
+    "minX": 60,
+    "maxX": 60.3,
+    "minY": -8,
+    "maxY": 11.49,
+    "minZ": -86.5,
+    "maxZ": -86.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Lift guide.001",
+    "minX": 60,
+    "maxX": 60.3,
+    "minY": -8,
+    "maxY": 11.49,
+    "minZ": -77.85,
+    "maxZ": -77.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Lift guide.002",
+    "minX": 54,
+    "maxX": 54.3,
+    "minY": -8,
+    "maxY": 11.49,
+    "minZ": -86.85,
+    "maxZ": -86.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Lift guide.003",
+    "minX": 54,
+    "maxX": 54.3,
+    "minY": -8,
+    "maxY": 11.49,
+    "minZ": -77.5,
+    "maxZ": -77.2,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.007",
+    "minX": 12,
+    "maxX": 44,
+    "minY": 7.75,
+    "maxY": 8,
+    "minZ": -104,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "S05 roof",
+    "minX": 12,
+    "maxX": 44,
+    "minY": 19.5,
+    "maxY": 20.0,
+    "minZ": -104,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.007",
+    "minX": 12,
+    "maxX": 44,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -104,
+    "maxZ": -103.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.011",
+    "minX": 12,
+    "maxX": 44,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -74.25,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.008",
+    "minX": 12,
+    "maxX": 12.25,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -104,
+    "maxZ": -92,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.009",
+    "minX": 12,
+    "maxX": 12.25,
+    "minY": 12,
+    "maxY": 19.5,
+    "minZ": -92,
+    "maxZ": -84,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.010",
+    "minX": 12,
+    "maxX": 12.25,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -84,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.004",
+    "minX": 43.75,
+    "maxX": 44,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -104,
+    "maxZ": -86,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.005",
+    "minX": 43.75,
+    "maxX": 44,
+    "minY": 11.5,
+    "maxY": 19.5,
+    "minZ": -86,
+    "maxZ": -78,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.006",
+    "minX": 43.75,
+    "maxX": 44,
+    "minY": 8,
+    "maxY": 19.5,
+    "minZ": -78,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree planter",
+    "minX": 21,
+    "maxX": 28,
+    "minY": 8,
+    "maxY": 8.75,
+    "minZ": -101,
+    "maxZ": -97,
+    "surface": "metal"
+  },
+  {
+    "name": "Preserved tree trunk proxy",
+    "minX": 24,
+    "maxX": 25,
+    "minY": 8.75,
+    "maxY": 14.8,
+    "minZ": -99.5,
+    "maxZ": -98.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree canopy volume",
+    "minX": 21,
+    "maxX": 28,
+    "minY": 13.7,
+    "maxY": 16,
+    "minZ": -101,
+    "maxZ": -97,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree canopy volume.001",
+    "minX": 22,
+    "maxX": 27,
+    "minY": 16,
+    "maxY": 17.4,
+    "minZ": -100.6,
+    "maxZ": -97.4,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.008",
+    "minX": -28,
+    "maxX": 12,
+    "minY": 7.75,
+    "maxY": 8,
+    "minZ": -108,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "S06 roof",
+    "minX": -28,
+    "maxX": 12,
+    "minY": 15.5,
+    "maxY": 16.0,
+    "minZ": -108,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.008",
+    "minX": -28,
+    "maxX": -4,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -108,
+    "maxZ": -107.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.009",
+    "minX": -4,
+    "maxX": 4,
+    "minY": 12,
+    "maxY": 15.5,
+    "minZ": -108,
+    "maxZ": -107.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.010",
+    "minX": 4,
+    "maxX": 12,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -108,
+    "maxZ": -107.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.012",
+    "minX": -28,
+    "maxX": 12,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -74.25,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.011",
+    "minX": -28,
+    "maxX": -27.75,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -108,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.007",
+    "minX": 11.75,
+    "maxX": 12,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -108,
+    "maxZ": -92,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.008",
+    "minX": 11.75,
+    "maxX": 12,
+    "minY": 12,
+    "maxY": 15.5,
+    "minZ": -92,
+    "maxZ": -84,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.009",
+    "minX": 11.75,
+    "maxX": 12,
+    "minY": 8,
+    "maxY": 15.5,
+    "minZ": -84,
+    "maxZ": -74,
+    "surface": "metal"
+  },
+  {
+    "name": "Decon return",
+    "minX": 7,
+    "maxX": 7.25,
+    "minY": 8,
+    "maxY": 12.5,
+    "minZ": -95,
+    "maxZ": -85,
+    "surface": "metal"
+  },
+  {
+    "name": "Archive rack",
+    "minX": -22,
+    "maxX": -20,
+    "minY": 8,
+    "maxY": 11.2,
+    "minZ": -93,
+    "maxZ": -86,
+    "surface": "metal"
+  },
+  {
+    "name": "Archive rack.001",
+    "minX": -17,
+    "maxX": -15,
+    "minY": 8,
+    "maxY": 11.2,
+    "minZ": -93,
+    "maxZ": -86,
+    "surface": "metal"
+  },
+  {
+    "name": "Archive rack.002",
+    "minX": -12,
+    "maxX": -10,
+    "minY": 8,
+    "maxY": 11.2,
+    "minZ": -93,
+    "maxZ": -86,
+    "surface": "metal"
+  },
+  {
+    "name": "Observation panel proxy",
+    "minX": -24,
+    "maxX": -11,
+    "minY": 8,
+    "maxY": 12,
+    "minZ": -103,
+    "maxZ": -102.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Evidence console",
+    "minX": -16,
+    "maxX": -13,
+    "minY": 8,
+    "maxY": 9.5,
+    "minZ": -101,
+    "maxZ": -100,
+    "surface": "metal"
+  },
+  {
+    "name": "Floor.009",
+    "minX": -14,
+    "maxX": 14,
+    "minY": 7.75,
+    "maxY": 8,
+    "minZ": -144,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "S07 roof",
+    "minX": -14,
+    "maxX": 14,
+    "minY": 23.5,
+    "maxY": 24.0,
+    "minZ": -144,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.011",
+    "minX": -14,
+    "maxX": 4,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -144,
+    "maxZ": -143.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.012",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8,
+    "maxY": 12,
+    "minZ": -144,
+    "maxZ": -143.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.013",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 16,
+    "maxY": 23.5,
+    "minZ": -144,
+    "maxZ": -143.75,
+    "surface": "metal"
+  },
+  {
+    "name": "N wall.014",
+    "minX": 10,
+    "maxX": 14,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -144,
+    "maxZ": -143.75,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.013",
+    "minX": -14,
+    "maxX": -4,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -108.25,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.014",
+    "minX": -4,
+    "maxX": 4,
+    "minY": 12,
+    "maxY": 23.5,
+    "minZ": -108.25,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "S wall.015",
+    "minX": 4,
+    "maxX": 14,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -108.25,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "W wall.012",
+    "minX": -14,
+    "maxX": -13.75,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -144,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "E wall.010",
+    "minX": 13.75,
+    "maxX": 14,
+    "minY": 8,
+    "maxY": 23.5,
+    "minZ": -144,
+    "maxZ": -108,
+    "surface": "metal"
+  },
+  {
+    "name": "Entry baffle",
+    "minX": -7,
+    "maxX": 4,
+    "minY": 8,
+    "maxY": 13.25,
+    "minZ": -112,
+    "maxZ": -111.5,
+    "surface": "metal"
+  },
+  {
+    "name": "Core spine",
+    "minX": -6,
+    "maxX": 2,
+    "minY": 8,
+    "maxY": 23.49,
+    "minZ": -138,
+    "maxZ": -124,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 7.916666666666666,
+    "maxY": 8.166666666666666,
+    "minZ": -120.66666666666667,
+    "maxZ": -120.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 8.166666666666666,
+    "maxY": 9.266666666666666,
+    "minZ": -120.66666666666667,
+    "maxZ": -120.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.001",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 8.166666666666666,
+    "maxY": 9.266666666666666,
+    "minZ": -120.66666666666667,
+    "maxZ": -120.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.001",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.083333333333334,
+    "maxY": 8.333333333333334,
+    "minZ": -121.33333333333334,
+    "maxZ": -120.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.002",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 8.333333333333334,
+    "maxY": 9.433333333333334,
+    "minZ": -121.33333333333334,
+    "maxZ": -120.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.003",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 8.333333333333334,
+    "maxY": 9.433333333333334,
+    "minZ": -121.33333333333334,
+    "maxZ": -120.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.002",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.25,
+    "maxY": 8.5,
+    "minZ": -122.0,
+    "maxZ": -121.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.004",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 8.5,
+    "maxY": 9.6,
+    "minZ": -122.0,
+    "maxZ": -121.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.005",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 8.5,
+    "maxY": 9.6,
+    "minZ": -122.0,
+    "maxZ": -121.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.003",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.416666666666666,
+    "maxY": 8.666666666666666,
+    "minZ": -122.66666666666667,
+    "maxZ": -122.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.006",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 8.666666666666666,
+    "maxY": 9.766666666666666,
+    "minZ": -122.66666666666667,
+    "maxZ": -122.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.007",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 8.666666666666666,
+    "maxY": 9.766666666666666,
+    "minZ": -122.66666666666667,
+    "maxZ": -122.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.004",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.583333333333334,
+    "maxY": 8.833333333333334,
+    "minZ": -123.33333333333334,
+    "maxZ": -122.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.008",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 8.833333333333334,
+    "maxY": 9.933333333333334,
+    "minZ": -123.33333333333334,
+    "maxZ": -122.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.009",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 8.833333333333334,
+    "maxY": 9.933333333333334,
+    "minZ": -123.33333333333334,
+    "maxZ": -122.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.005",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.75,
+    "maxY": 9.0,
+    "minZ": -124.0,
+    "maxZ": -123.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.010",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.0,
+    "maxY": 10.1,
+    "minZ": -124.0,
+    "maxZ": -123.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.011",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.0,
+    "maxY": 10.1,
+    "minZ": -124.0,
+    "maxZ": -123.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.006",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 8.916666666666666,
+    "maxY": 9.166666666666666,
+    "minZ": -124.66666666666667,
+    "maxZ": -124.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.012",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.166666666666666,
+    "maxY": 10.266666666666666,
+    "minZ": -124.66666666666667,
+    "maxZ": -124.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.013",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.166666666666666,
+    "maxY": 10.266666666666666,
+    "minZ": -124.66666666666667,
+    "maxZ": -124.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.007",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.083333333333334,
+    "maxY": 9.333333333333334,
+    "minZ": -125.33333333333334,
+    "maxZ": -124.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.014",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.333333333333334,
+    "maxY": 10.433333333333334,
+    "minZ": -125.33333333333334,
+    "maxZ": -124.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.015",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.333333333333334,
+    "maxY": 10.433333333333334,
+    "minZ": -125.33333333333334,
+    "maxZ": -124.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.008",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.25,
+    "maxY": 9.5,
+    "minZ": -126.0,
+    "maxZ": -125.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.016",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.5,
+    "maxY": 10.6,
+    "minZ": -126.0,
+    "maxZ": -125.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.017",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.5,
+    "maxY": 10.6,
+    "minZ": -126.0,
+    "maxZ": -125.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.009",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.416666666666666,
+    "maxY": 9.666666666666666,
+    "minZ": -126.66666666666667,
+    "maxZ": -126.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.018",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.666666666666666,
+    "maxY": 10.766666666666666,
+    "minZ": -126.66666666666667,
+    "maxZ": -126.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.019",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.666666666666666,
+    "maxY": 10.766666666666666,
+    "minZ": -126.66666666666667,
+    "maxZ": -126.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.010",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.583333333333334,
+    "maxY": 9.833333333333334,
+    "minZ": -127.33333333333334,
+    "maxZ": -126.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.020",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 9.833333333333334,
+    "maxY": 10.933333333333334,
+    "minZ": -127.33333333333334,
+    "maxZ": -126.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.021",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 9.833333333333334,
+    "maxY": 10.933333333333334,
+    "minZ": -127.33333333333334,
+    "maxZ": -126.66666666666667,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.011",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.75,
+    "maxY": 10.0,
+    "minZ": -128.0,
+    "maxZ": -127.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.022",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.0,
+    "maxY": 11.1,
+    "minZ": -128.0,
+    "maxZ": -127.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.023",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.0,
+    "maxY": 11.1,
+    "minZ": -128.0,
+    "maxZ": -127.33333333333333,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.012",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 9.916666666666666,
+    "maxY": 10.166666666666666,
+    "minZ": -128.66666666666666,
+    "maxZ": -128.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.024",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.166666666666666,
+    "maxY": 11.266666666666666,
+    "minZ": -128.66666666666666,
+    "maxZ": -128.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.025",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.166666666666666,
+    "maxY": 11.266666666666666,
+    "minZ": -128.66666666666666,
+    "maxZ": -128.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.013",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.083333333333334,
+    "maxY": 10.333333333333334,
+    "minZ": -129.33333333333331,
+    "maxZ": -128.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.026",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.333333333333334,
+    "maxY": 11.433333333333334,
+    "minZ": -129.33333333333331,
+    "maxZ": -128.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.027",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.333333333333334,
+    "maxY": 11.433333333333334,
+    "minZ": -129.33333333333331,
+    "maxZ": -128.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.014",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.25,
+    "maxY": 10.5,
+    "minZ": -130.0,
+    "maxZ": -129.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.028",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.5,
+    "maxY": 11.6,
+    "minZ": -130.0,
+    "maxZ": -129.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.029",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.5,
+    "maxY": 11.6,
+    "minZ": -130.0,
+    "maxZ": -129.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.015",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.416666666666666,
+    "maxY": 10.666666666666666,
+    "minZ": -130.66666666666666,
+    "maxZ": -130.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.030",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.666666666666666,
+    "maxY": 11.766666666666666,
+    "minZ": -130.66666666666666,
+    "maxZ": -130.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.031",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.666666666666666,
+    "maxY": 11.766666666666666,
+    "minZ": -130.66666666666666,
+    "maxZ": -130.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.016",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.583333333333334,
+    "maxY": 10.833333333333334,
+    "minZ": -131.33333333333331,
+    "maxZ": -130.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.032",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 10.833333333333334,
+    "maxY": 11.933333333333334,
+    "minZ": -131.33333333333331,
+    "maxZ": -130.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.033",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 10.833333333333334,
+    "maxY": 11.933333333333334,
+    "minZ": -131.33333333333331,
+    "maxZ": -130.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.017",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.75,
+    "maxY": 11.0,
+    "minZ": -132.0,
+    "maxZ": -131.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.034",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.0,
+    "maxY": 12.1,
+    "minZ": -132.0,
+    "maxZ": -131.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.035",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.0,
+    "maxY": 12.1,
+    "minZ": -132.0,
+    "maxZ": -131.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.018",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 10.916666666666666,
+    "maxY": 11.166666666666666,
+    "minZ": -132.66666666666666,
+    "maxZ": -132.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.036",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.166666666666666,
+    "maxY": 12.266666666666666,
+    "minZ": -132.66666666666666,
+    "maxZ": -132.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.037",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.166666666666666,
+    "maxY": 12.266666666666666,
+    "minZ": -132.66666666666666,
+    "maxZ": -132.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.019",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.083333333333334,
+    "maxY": 11.333333333333334,
+    "minZ": -133.33333333333331,
+    "maxZ": -132.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.038",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.333333333333334,
+    "maxY": 12.433333333333334,
+    "minZ": -133.33333333333331,
+    "maxZ": -132.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.039",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.333333333333334,
+    "maxY": 12.433333333333334,
+    "minZ": -133.33333333333331,
+    "maxZ": -132.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.020",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.25,
+    "maxY": 11.5,
+    "minZ": -134.0,
+    "maxZ": -133.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.040",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.5,
+    "maxY": 12.6,
+    "minZ": -134.0,
+    "maxZ": -133.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.041",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.5,
+    "maxY": 12.6,
+    "minZ": -134.0,
+    "maxZ": -133.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.021",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.416666666666666,
+    "maxY": 11.666666666666666,
+    "minZ": -134.66666666666666,
+    "maxZ": -134.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.042",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.666666666666666,
+    "maxY": 12.766666666666666,
+    "minZ": -134.66666666666666,
+    "maxZ": -134.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.043",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.666666666666666,
+    "maxY": 12.766666666666666,
+    "minZ": -134.66666666666666,
+    "maxZ": -134.0,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.022",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.583333333333334,
+    "maxY": 11.833333333333334,
+    "minZ": -135.33333333333331,
+    "maxZ": -134.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.044",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 11.833333333333334,
+    "maxY": 12.933333333333334,
+    "minZ": -135.33333333333331,
+    "maxZ": -134.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.045",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 11.833333333333334,
+    "maxY": 12.933333333333334,
+    "minZ": -135.33333333333331,
+    "maxZ": -134.66666666666666,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent.023",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.75,
+    "maxY": 12.0,
+    "minZ": -136.0,
+    "maxZ": -135.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.046",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 12.0,
+    "maxY": 13.1,
+    "minZ": -136.0,
+    "maxZ": -135.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Core ascent edge guard.047",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 12.0,
+    "maxY": 13.1,
+    "minZ": -136.0,
+    "maxZ": -135.33333333333334,
+    "surface": "metal"
+  },
+  {
+    "name": "Final gate landing",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.75,
+    "maxY": 12,
+    "minZ": -144,
+    "maxZ": -136,
+    "surface": "metal"
+  },
+  {
+    "name": "Final deck guard",
+    "minX": 4,
+    "maxX": 4.1,
+    "minY": 12,
+    "maxY": 13.1,
+    "minZ": -144,
+    "maxZ": -136,
+    "surface": "metal"
+  },
+  {
+    "name": "Final deck guard.001",
+    "minX": 9.9,
+    "maxX": 10.0,
+    "minY": 12,
+    "maxY": 13.1,
+    "minZ": -144,
+    "maxZ": -136,
+    "surface": "metal"
+  },
+  {
+    "name": "Vestibule floor",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 11.75,
+    "maxY": 12,
+    "minZ": -148,
+    "maxZ": -144,
+    "surface": "metal"
+  },
+  {
+    "name": "Exit canopy",
+    "minX": 4,
+    "maxX": 10,
+    "minY": 16,
+    "maxY": 16.25,
+    "minZ": -148,
+    "maxZ": -144,
+    "surface": "metal"
+  },
+  {
+    "name": "Vestibule floor.001",
+    "minX": 4,
+    "maxX": 16,
+    "minY": 11.75,
+    "maxY": 12,
+    "minZ": -152,
+    "maxZ": -148,
+    "surface": "metal"
+  },
+  {
+    "name": "Exit canopy.001",
+    "minX": 4,
+    "maxX": 16,
+    "minY": 16,
+    "maxY": 16.25,
+    "minZ": -152,
+    "maxZ": -148,
+    "surface": "metal"
+  },
+  {
+    "name": "Opaque vestibule return",
+    "minX": 4,
+    "maxX": 4.25,
+    "minY": 12,
+    "maxY": 16,
+    "minZ": -152,
+    "maxZ": -144,
+    "surface": "metal"
+  },
+  {
+    "name": "Opaque vestibule return.001",
+    "minX": 9.75,
+    "maxX": 10,
+    "minY": 12,
+    "maxY": 16,
+    "minZ": -148,
+    "maxZ": -144,
+    "surface": "metal"
+  },
+  {
+    "name": "Opaque vestibule return.002",
+    "minX": 4,
+    "maxX": 11,
+    "minY": 12,
+    "maxY": 16,
+    "minZ": -152,
+    "maxZ": -151.75,
+    "surface": "metal"
+  },
+  {
+    "name": "Opaque vestibule return.003",
+    "minX": 10,
+    "maxX": 16,
+    "minY": 12,
+    "maxY": 16,
+    "minZ": -148.25,
+    "maxZ": -148,
+    "surface": "metal"
+  },
+  {
+    "name": "Opaque vestibule return.004",
+    "minX": 15.75,
+    "maxX": 16,
+    "minY": 12,
+    "maxY": 16,
+    "minZ": -152,
+    "maxZ": -148,
+    "surface": "metal"
+  },
+  {
+    "name": "Terrace approach",
+    "minX": 11,
+    "maxX": 36,
+    "minY": 11.75,
+    "maxY": 12,
+    "minZ": -199,
+    "maxZ": -152,
+    "surface": "metal"
+  },
+  {
+    "name": "Reverse overlook",
+    "minX": 27,
+    "maxX": 44,
+    "minY": 11.5,
+    "maxY": 11.75,
+    "minZ": -205,
+    "maxZ": -196,
+    "surface": "metal"
+  },
+  {
+    "name": "Terrain massing",
+    "minX": -40,
+    "maxX": 60,
+    "minY": 3,
+    "maxY": 11.5,
+    "minZ": -220,
+    "maxZ": -152,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy",
+    "minX": -29,
+    "maxX": -28.55,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -189,
+    "maxZ": -188.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy",
+    "minX": -30.6,
+    "maxX": -26.85,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -190.6,
+    "maxZ": -186.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy.001",
+    "minX": -15,
+    "maxX": -14.55,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -172,
+    "maxZ": -171.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy.001",
+    "minX": -16.6,
+    "maxX": -12.85,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -173.6,
+    "maxZ": -169.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy.002",
+    "minX": 2,
+    "maxX": 2.45,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -204,
+    "maxZ": -203.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy.002",
+    "minX": 0.3999999999999999,
+    "maxX": 4.15,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -205.6,
+    "maxZ": -201.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy.003",
+    "minX": 45,
+    "maxX": 45.45,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -177,
+    "maxZ": -176.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy.003",
+    "minX": 43.4,
+    "maxX": 47.15,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -178.6,
+    "maxZ": -174.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy.004",
+    "minX": 49,
+    "maxX": 49.45,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -208,
+    "maxZ": -207.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy.004",
+    "minX": 47.4,
+    "maxX": 51.15,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -209.6,
+    "maxZ": -205.85,
+    "surface": "metal"
+  },
+  {
+    "name": "Tree trunk proxy.005",
+    "minX": -22,
+    "maxX": -21.55,
+    "minY": 11.5,
+    "maxY": 15,
+    "minZ": -211,
+    "maxZ": -210.55,
+    "surface": "metal"
+  },
+  {
+    "name": "Forest canopy proxy.005",
+    "minX": -23.6,
+    "maxX": -19.85,
+    "minY": 14,
+    "maxY": 18.7,
+    "minZ": -212.6,
+    "maxZ": -208.85,
+    "surface": "metal"
+  }
+]
