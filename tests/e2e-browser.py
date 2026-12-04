@@ -51,6 +51,183 @@ class QuietServer(http.server.ThreadingHTTPServer):
         super().handle_error(request, client_address)
 
 
+def check_asset_viewer(call, ev, url):
+    call('Emulation.setDeviceMetricsOverride', {
+        'width': 1100, 'height': 740, 'deviceScaleFactor': 1, 'mobile': False,
+    })
+    call('Page.navigate', {'url': url + '/asset-viewer.html'})
+    for _ in range(100):
+        status = ev("document.querySelector('#status')?.textContent") or ''
+        if 'collision boxes' in status or 'Could not load' in status:
+            break
+        time.sleep(.2)
+    assert '13 collision boxes' in status, status
+    assert ev("document.querySelector('#asset').value") == 'HR01'
+    assert ev("!document.querySelector('#colliders').disabled && Boolean(document.querySelector('canvas'))")
+    ev("document.querySelector('#view').value = 'back'; "
+       "document.querySelector('#view').dispatchEvent(new Event('change')); "
+       "document.querySelector('#colliders').click()")
+    assert ev("document.querySelector('#colliders').checked")
+    call('Emulation.setDeviceMetricsOverride', {
+        'width': 390, 'height': 700, 'deviceScaleFactor': 3, 'mobile': True,
+    })
+    time.sleep(.4)
+    assert ev("document.documentElement.scrollWidth === window.innerWidth")
+    assert ev("document.querySelector('canvas').width <= document.querySelector('#viewport').clientWidth * 2")
+    call('Emulation.setDeviceMetricsOverride', {
+        'width': 1100, 'height': 740, 'deviceScaleFactor': 1, 'mobile': False,
+    })
+    ev("document.querySelector('#colliders').click(); "
+       "document.querySelector('#view').value = 'angle'; "
+       "document.querySelector('#reset-view').click()")
+    if folder := os.environ.get('RAVE_QA_SCREENSHOTS'):
+        path = pathlib.Path(folder) / 'facility-asset-viewer.png'
+        path.write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+    call('Emulation.clearDeviceMetricsOverride')
+    print('Facility asset viewer passed GLB, controls and mobile viewport checks')
+
+
+def check_facility_master(call, ev, url):
+    call('Page.navigate', {'url': url + '/?world=facility-master'})
+    for _ in range(100):
+        if ev("document.querySelector('#objective')?.textContent.includes('Use the access console')"):
+            break
+        time.sleep(.2)
+    if folder := os.environ.get('RAVE_QA_SCREENSHOTS'):
+        call('Emulation.setDeviceMetricsOverride', {
+            'width': 1120, 'height': 720, 'deviceScaleFactor': 1, 'mobile': False,
+        })
+        for name, feet, eye in [
+            ('activation', [1.1, 0, .3], [-4.2, 1.48, 1.3]),
+            ('atrium', [11.4, 0, -26.4], [10.3, 1.35, -20.75]),
+            ('court', [12.4, -8, -37.6], [9.1, -7.55, -30.9]),
+            ('industry', [47, -8, -23.6], [40.8, -6.65, -19.2]),
+            ('transit', [56, -8, -52], [54.9, -6.58, -44.3]),
+            ('lift', [57, -8, -81.5], [61,-6.2,-75.45]),
+        ]:
+            ev(f"""(async () => {{
+              const {{ camera, controls }} = await import('/src/scene.js');
+              const {{ resetPlayer, getRave }} = await import('/src/player.js');
+              const {{ ui }} = await import('/src/ui.js');
+              ui.closeMainMenu();
+              const point = getRave().position.clone().set(...{feet});
+              resetPlayer(point, Math.PI);
+              controls.target.copy(point).y += .8;
+              camera.position.set(...{eye});
+              camera.lookAt(controls.target);
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }})()""")
+            path = pathlib.Path(folder) / f'facility-detail-{name}.png'
+            path.write_bytes(base64.b64decode(call('Page.captureScreenshot')['data']))
+        ev("import('/src/game/worldSwitch.js').then(({resetGame}) => resetGame())")
+    call('Emulation.setDeviceMetricsOverride', {
+        'width': 390, 'height': 844, 'deviceScaleFactor': 2, 'mobile': True,
+    })
+    ev('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+    state = ev("""(async () => {
+      const { camera, scene, controls } = await import('/src/scene.js');
+      const { ui } = await import('/src/ui.js');
+      const { getRave, updatePlayer } = await import('/src/player.js');
+      const { switchWorld, resetGame } = await import('/src/game/worldSwitch.js');
+      const { activeWorld, boxColliders, cameraColliders, interactables } = await import('/src/worlds/worldState.js');
+      const { route } = await import('/src/worlds/facilityMaster/route.js');
+      const rave = getRave();
+      const world = activeWorld.instance;
+      if (!rave || world?.id !== 'facility-master' || world.overrideLocomotion) return 'not loaded';
+      const feet = rave.position;
+      if (Math.abs(camera.aspect - innerWidth/innerHeight) > .001) throw new Error('Camera projection did not resize');
+      const tick = forward => {
+        updatePlayer(1/60, 0, {forward, strafe:0, sprinting:false}, camera, world);
+        world.update(1/60, 0, rave, ui);
+      };
+      const walk = (x,z) => {
+        for (let i=0; i<1800; i++) {
+          const dx=x-feet.x, dz=z-feet.z;
+          if (Math.hypot(dx,dz)<.09) return;
+          camera.position.set(feet.x, feet.y+2, feet.z);
+          camera.lookAt(feet.x+dx,feet.y+2,feet.z+dz);
+          tick(1);
+        }
+        throw new Error('Walk stopped at '+feet.toArray()+' going to '+[x,z]);
+      };
+      const settle = n => { for (let i=0; i<n; i++) tick(0); };
+      const use = id => interactables.find(item => item.id===id).onInteract();
+      ui.closeMainMenu();
+      controls.target.set(0,.8,1);
+      camera.position.set(-10,1.7,1);
+      world.updateCamera(camera, controls, rave, 1/60);
+      if (camera.position.x <= -5.75) throw new Error('Camera crossed the chamber wall');
+      walk(-3,1);
+      walk(-3,-3.25);
+      use('master-door');
+      settle(62);
+      if (boxColliders.find(box => box.travelX>0).minX<1.59) throw new Error('Door collider did not move');
+      walk(0,-3.25);
+      for (const [[x,y,z],label] of route) {
+        if (label.startsWith('Leave the lift')) {
+          walk(57,-82);
+          const deck = scene.getObjectByName('Cargo_lift_platform');
+          const trim = deck?.getObjectByName('Cargo lift surface details');
+          if (!trim) throw new Error('Lift trim is not mounted to the platform');
+          use('master-lift-ride');
+          settle(60);
+          if (feet.y <= -7 || feet.y >= -3 || Math.abs(feet.y-deck.position.y-.125)>.06) {
+            throw new Error('Rave did not stay with the moving lift: '+feet.toArray());
+          }
+          settle(242);
+          if (Math.abs(feet.y)>0.04) throw new Error('Checkpoint: '+feet.toArray());
+          walk(51.8,-82);
+          walk(57,-82);
+          use('master-lift-ride');
+          settle(242);
+          if (Math.abs(feet.y-8)>0.04) throw new Error('Upper lift: '+feet.toArray());
+          use('master-lift-ride');
+          settle(420);
+          if (Math.abs(feet.y+8)>0.04) throw new Error('Lift return: '+feet.toArray());
+          use('master-lift-ride');
+          settle(242);
+          use('master-lift-ride');
+          settle(242);
+        }
+        walk(x,z);
+        settle(10);
+        if (Math.abs(feet.y-y)>.35) throw new Error(label+': '+feet.toArray());
+        if (label.startsWith('Follow the factory')) {
+          walk(42,-5);
+          walk(60,-5);
+          walk(60,-20);
+          walk(51,-20);
+          if (Math.abs(feet.y+4)>.04) throw new Error('Catwalk: '+feet.toArray());
+          walk(60,-20);
+          walk(60,-5);
+          walk(42,-5);
+          walk(42,-13);
+        }
+      }
+      if (document.querySelector('#objective').textContent!=='Overlook reached') throw new Error('Route objective did not finish');
+      const counts = [boxColliders.length,cameraColliders.length,interactables.length];
+      const detail = scene.getObjectByName('S01–S02 architectural detail');
+      const industry = scene.getObjectByName('S03–S04 industry and transit detail');
+      const oldGuard = scene.getObjectByName('Overlook_guard');
+      if (!detail?.children.length || !industry?.children.length || oldGuard?.visible !== false ||
+          counts[0] <= 441 || counts[1] !== counts[0] || counts[2] !== 5) {
+        throw new Error('Unexpected detailed slice registrations: '+counts);
+      }
+      resetGame();
+      if (feet.toArray().join()!=='0,0,1' || boxColliders.find(box=>box.travelX>0).minX!==0) throw new Error('Reset did not restore entry');
+      switchWorld('hub');
+      if (scene.getObjectByName('Full Facility Review') || detail.parent || industry.parent || interactables.some(item=>item.id.startsWith('master-')) ||
+          boxColliders.some(box=>box.travelX || box.stopsY)) throw new Error('Facility state leaked into Hub');
+      switchWorld('facility-master');
+      switchWorld('hub');
+      await new Promise(resolve=>setTimeout(resolve,350));
+      if (scene.getObjectByName('Full Facility Review')) throw new Error('Late load remounted the facility');
+      return 'Full facility traversal, door, lift, reset and exit passed';
+    })()""")
+    assert state and state.endswith('passed'), state
+    print(state, flush=True)
+
+
 def main():
     browser = find_browser_exe()
     hardware = os.environ.get('RAVE_QA_HARDWARE') == '1'
@@ -125,6 +302,14 @@ def main():
 
             call('Runtime.enable')
             call('Log.enable')
+            if os.environ.get('RAVE_QA_ASSET_VIEWER') == '1':
+                check_asset_viewer(call, ev, url)
+                assert not errors and not shader_errors, (errors, shader_errors)
+                return
+            if os.environ.get('RAVE_QA_FACILITY_MASTER') == '1':
+                check_facility_master(call, ev, url)
+                assert not errors and not shader_errors, (errors, shader_errors)
+                return
             call('Page.navigate', {'url': url})
             for _ in range(60):
                 time.sleep(0.4)

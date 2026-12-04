@@ -1,8 +1,45 @@
 # Rave Explorer — Work Summary
 
+## Standalone activation cradle and facility asset viewer (5 December 2026)
+
+The first checklist asset, HR01, has an editable Blender collection at `assets/blender/facility/rave_activation_cradle.blend` and a standalone model at `assets/models/facility/rave_activation_cradle.glb`. The origin is floor-level, the Blender front faces −Y (+Z in Three.js), and the GLB contains named latch pivots and local collision box metadata. Its dimensions are a first pass based on Rave's measured height and the S01 close-ups. World placement, gameplay collision and any latch motion are pending.
+
+The menu links to `asset-viewer.html` for orbit, preset views, dimensions and collision box overlays. Open it through the same local HTTP server as the game. Add standalone facility exports to `src/worlds/facilityAssets.js` so they appear in the selector, and bump the relevant URL versions after updates. The focused browser check uses `RAVE_QA_ASSET_VIEWER=1`.
+
+## Detailed S03–S04 browser slice (5 December 2026)
+
+The full facility route at `?world=facility-master` adds warm roof bays, an ochre overhead crane, a guarded conveyor, and three fixed manipulator arms in the industrial hall. The transit tunnel uses cool structural frames, rail sleepers, and amber walkway markers. The cargo lift has a textured deck, a status strip that moves with it, a lined shaft, and destination prompts for the checkpoint and garden levels.
+
+The detail layer lives in `src/worlds/facilityMaster/industry.js`. Machinery registers static collision volumes. Lift trim uses the moving platform's existing collider. The focused browser test walks onto the factory catwalk, leaves and boards the lift at the checkpoint, rides the return trip, and continues through S08.
+
+## Detailed S01–S02 browser slice (5 December 2026)
+
+The `?world=facility-master` route now has an upright service cradle, lower access console, wall panels and vents, and warm ceiling fixtures leading through the dogleg. The atrium uses the concept anchor's cool overhead diffusers, backed galleries, tower collars, and bridge fascia. The balcony now uses a low panel and open rails across its existing collision volume so Rave and the camera can see more of the court.
+
+The detail pass mounts from `src/worlds/facilityMaster/detail.js` over the master GLB. Repeated parts share geometries and materials. Solid additions register with the facility's collision and camera arrays, and the detail group releases its geometry and textures on exit. The focused browser test walks the detailed opening and the existing route through S08 with Rave.
+
+## Full facility browser review (4 December 2026)
+
+Open `?world=facility-master` to walk the textured S01–S08 assembly with Rave. Use **T** or the mobile **Use** button to open the S01 door, then follow the amber floor markers and objective prompts. Board the S04 lift and use it twice to reach the garden deck via the checkpoint. The exterior overlook is the end of the route. Sector lighting and floor markers are review aids.
+
+The full assembly loads as one review asset using its 441 collision boxes. The existing facility vertical slice and Project Aurora keep their own routes. Run the focused browser test with `RAVE_QA_FACILITY_MASTER=1`. It exercises the route with the actual player controller and checks the door, lift, camera, reset, and late-load cleanup.
+
+## Full facility Blender export (4 December 2026)
+
+The dedicated production directory at `assets/blender/facility_master_v01/` now includes the complete `facility_master.glb`, a character scale review scene and render, and an export validation report. All 447 environment mesh names survived a fresh GLB import, textures are embedded, and 441 source collision volumes match the assembly. The visible Rave model measures approximately 1.35 m high in its imported rest pose. The scale render places the boots on the S01 floor and excludes the hidden glTF bone display guide from the measurement. Browser integration and character-sized traversal tests remain pending. Aurora is concurrently editing the shared runtime entry files, so this pass writes the full-facility assets in their dedicated production directory.
+
 ## Project Overview
 
 **Rave Explorer** is a 3D character & browser-game prototype featuring **Rave**, a chibi humanoid mecha robot, built in **Blender 5.0** and rendered in the browser with **Three.js**.
+
+---
+
+## Project Aurora smaller facility draft (4 December 2026)
+
+Built the first draft 3D model of the **Project Aurora** multi-story facility in Blender (`assets/blender/project_aurora_v0_draft.blend`) and exported it to `assets/models/Project_Aurora_Draft.glb` based on `assets/references/concept_art/Project Aurora (smaller version)/make_plans.py`, `Project Aurora Facility Cutaway.png`, and V01 material/style sheets.
+
+- **World & Runtime Integration (`?world=aurora` & Main Menu card)**: Added `src/worlds/aurora/` (`config.js`, `colliders.js`, `inspector.js`, `world.js`), registered in `src/game/worldSwitch.js` and `index.html` (`src/game.js?v=81`).
+- **Two Modes (`Explore (Rave)` / `Free Orbit`) & Auto-Cutaway**: Scaled the facility `1.5×` (`90 × 60 m`) for spacious third-person traversal and camera clearance. Added `undersideClearance` ramp support in `src/physics/collisions.js` so Rave can walk underneath open stairs (`Stair A` & `Stair B`), auto-generated exact world-space `Box3` colliders for every solid and glass mesh in `assets/models/Project_Aurora_Draft.glb`, enabled Free Orbit panning (`enablePan`), and restricted Explore camera occlusion to currently visible vertical walls so the camera stays inside Rave's room without ceiling snapping. Pressing `[Tab]` or using the top-right **Project Aurora Inspector** switches between **Explore (Rave)** and **Free Orbit** with layer cutaway checkboxes (`Roof & Facade`, `L02 Upper Floor`, `L01 Ground Floor`, `B01 Basement`), `Open All` / `Close All` doors, 8 area camera presets, and **Move Rave to Selected Area** teleportation.
 
 ---
 
